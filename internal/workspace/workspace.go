@@ -65,7 +65,11 @@ func (w *Workspace) Lock() (func(), error) {
 
 // WriteFileAtomic replaces path with data so readers see the old or the new
 // file, never a partial one, also across a crash.
-func WriteFileAtomic(path string, data []byte) (err error) {
+func WriteFileAtomic(path string, data []byte) error {
+	return writeFileAtomicMode(path, data, 0o644)
+}
+
+func writeFileAtomicMode(path string, data []byte, mode os.FileMode) (err error) {
 	dir := filepath.Dir(path)
 	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".tmp-*")
 	if err != nil {
@@ -80,7 +84,7 @@ func WriteFileAtomic(path string, data []byte) (err error) {
 	if _, err = tmp.Write(data); err != nil {
 		return err
 	}
-	if err = tmp.Chmod(0o644); err != nil {
+	if err = tmp.Chmod(mode); err != nil {
 		return err
 	}
 	if err = tmp.Sync(); err != nil {
@@ -173,6 +177,13 @@ func (w *Workspace) CreateJob(j job.Job, body string) error {
 // UpdateJob reads a job under the lock, applies fn and writes the result.
 // Nothing is written when fn returns an error.
 func (w *Workspace) UpdateJob(id string, fn func(*job.Job) error) (job.Job, error) {
+	return w.UpdateJobEmit(id, func(j *job.Job) (*Event, error) { return nil, fn(j) })
+}
+
+// UpdateJobEmit is UpdateJob with an event: when fn returns one, it is
+// appended under the same lock once the job is written. Nothing is written
+// when fn returns an error, and no event when the job write fails.
+func (w *Workspace) UpdateJobEmit(id string, fn func(*job.Job) (*Event, error)) (job.Job, error) {
 	path, err := w.jobPath(id)
 	if err != nil {
 		return job.Job{}, err
@@ -186,12 +197,21 @@ func (w *Workspace) UpdateJob(id string, fn func(*job.Job) error) (job.Job, erro
 	if err != nil {
 		return job.Job{}, err
 	}
-	if err := fn(&j); err != nil {
+	ev, err := fn(&j)
+	if err != nil {
 		return job.Job{}, err
 	}
 	data, err := job.Encode(j, body)
 	if err != nil {
 		return job.Job{}, err
 	}
-	return j, WriteFileAtomic(path, data)
+	if err := WriteFileAtomic(path, data); err != nil {
+		return job.Job{}, err
+	}
+	if ev != nil {
+		if _, err := w.appendEventLocked(*ev); err != nil {
+			return job.Job{}, err
+		}
+	}
+	return j, nil
 }
