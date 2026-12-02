@@ -17,7 +17,7 @@ Prettier, `node --test`) through the Makefile and CI. Details in [research.md](r
 **Language/Version**: Go 1.26 (`CGO_ENABLED=0`); browser JS as native ES modules; Node 25 for
 dev tooling only
 
-**Primary Dependencies**: Go: cobra, go.yaml.in/yaml/v3, fsnotify (new, on the approved list).
+**Primary Dependencies**: Go: cobra, go.yaml.in/yaml/v3, fsnotify and go-chi/chi v5 (both new, on the approved list since constitution 1.3.0).
 Browser: system.css 0.1.11 vendored. Dev: eslint, @eslint/js, globals, prettier (pinned)
 
 **Storage**: workspace files: `.clanker/events.jsonl`, `.clanker/cursor`, `.clanker/server.json`
@@ -47,7 +47,7 @@ modules
 | II. Deterministic binary | No network beyond loopback; events and cursor are plain files; `events` output is JSON lines; exit 2 documented | Pass |
 | III. Plain files | Events append-only under the workspace lock; job write and event in one lock; server info and cursor written atomically | Pass |
 | IV. Local-only | 127.0.0.1, token to HttpOnly SameSite=Strict cookie, Host and Origin checks, 0600 server.json, ids validated; every rule has an HTTP test ([contracts/http.md](contracts/http.md)) | Pass |
-| V. Simplicity and frontend rules | One new Go dependency from the approved list; stdlib router; partial templates; ES modules by responsibility with pure modules tested; Node dev-only, pinned; system.css vendored with license and a written reason (R8) | Pass |
+| V. Simplicity and frontend rules | Two new Go dependencies from the approved list (fsnotify, chi, R1); partial templates; ES modules by responsibility with pure modules tested; Node dev-only, pinned; system.css vendored with license and a written reason (R8) | Pass |
 | Development Workflow | `make lint`/`fmt`/`test` gain the JS steps; CI installs Node and runs the same targets | Pass |
 | Distribution | Embedded files served as committed; `go install` unaffected | Pass |
 

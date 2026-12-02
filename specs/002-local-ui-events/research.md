@@ -1,12 +1,22 @@
 # Research: local UI foundations and events
 
-## R1. HTTP server
+## R1. HTTP server and routing
 
-- Decision: `net/http` from the standard library with Go 1.22 method patterns
-  (`GET /`, `POST /jobs/{id}/status`). One `server.New(Options) (*Server, error)` builds the
-  handler; `cmd/clanker/ui.go` wires it.
-- Rationale: no router dependency needed for six routes; `r.PathValue("id")` covers parameters.
-- Alternatives: chi or gorilla/mux (new dependency, constitution V).
+- Decision: `net/http` server with `github.com/go-chi/chi/v5` as router (maintainer's choice,
+  constitution 1.3.0). Routes are declared with route groups so each group carries its own
+  middleware:
+  - all routes: `middleware.Recoverer` from chi (a panic becomes a 500 instead of a dropped
+    connection), the Host guard and the security headers;
+  - `GET /auth`: no session;
+  - session group: `GET /`, `GET /rows`, `GET /stream`, `/static/*`, and
+    `POST /jobs/{id}/status` with the Origin guard added via `r.With`.
+  Parameters via `chi.URLParam(r, "id")`. One `server.New(Options) (*Server, error)` builds
+  the router; `cmd/clanker/ui.go` wires it.
+- chi middlewares deliberately not used: `Logger` (slog is the logger), `RealIP` (loopback only,
+  forwarded headers must be ignored), `Timeout` (would cut the SSE stream).
+- Checked 2026-12-02: go-chi/chi active, v5.5.0 released 2026-10-14, last commit 2026-11-07.
+- Alternatives: stdlib `ServeMux` with method patterns (enough for six routes, but groups are
+  hand-made wrappers; the maintainer preferred chi for the routes the apply pipeline adds).
 
 ## R2. Authorization
 

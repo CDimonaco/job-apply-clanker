@@ -57,7 +57,8 @@ person's name; other local processes and web pages must not reach it.
 ### V. Simplicity and Explicit Wiring
 
 - Standard library first. A new dependency needs a written reason in the plan; the approved
-  set is cobra, go.yaml.in/yaml/v3, fsnotify and goldmark.
+  set is cobra, go.yaml.in/yaml/v3, fsnotify, goldmark and go-chi/chi (HTTP routing and
+  route groups for the UI server, so middleware per group stays declarative as routes grow).
 - The web UI uses no framework and no build step: Go `html/template` with partial templates
   (one file per page and per reusable fragment), CSS, and vanilla JS as native ES modules, all
   embedded with `go:embed` and served exactly as they are in the repository. No bundler, no
@@ -136,4 +137,4 @@ with a new version:
 
 Runtime guidance for agents lives in `docs/design.md` and `skills/job-apply/SKILL.md`.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.3.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02

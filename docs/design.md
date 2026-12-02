@@ -190,7 +190,7 @@ The server is reachable only by the person, even from other local processes and 
 - Platforms: macOS and Linux, amd64 and arm64. No Windows for now: flock and the Chrome lookup are written for Unix only.
 - Module `github.com/cdimonaco/job-apply-clanker`, binary in `cmd/clanker`.
 - Packages under `internal/`: `workspace` (layout, lock, atomic writes), `job` (schema, parse, validate), `events`, `server` (HTTP, SSE, embedded UI), `cv` (markdown to PDF), `ats` (Ashby, Greenhouse, Lever clients), `importer`, `skill`.
-- Dependencies: cobra (CLI), go.yaml.in/yaml/v3, fsnotify, goldmark. The docx extraction uses `archive/zip` and `encoding/xml` from the standard library on `word/document.xml`. Logging with `log/slog`.
+- Dependencies: cobra (CLI), go.yaml.in/yaml/v3, fsnotify, goldmark, go-chi/chi (UI server routing). The docx extraction uses `archive/zip` and `encoding/xml` from the standard library on `word/document.xml`. Logging with `log/slog`.
 - Config enters through one validated struct built from flags and env in `cmd/clanker`; packages receive it by injection.
 - Tests: table tests per package, golden files for the job format and the importer, an HTTP test for the server auth rules, `go test -race`.
 - Tooling: golangci-lint, GitHub Actions (lint, test, build on Linux and macOS), goreleaser for release archives, checksums and a Homebrew cask in `cdimonaco/homebrew-tap` (goreleaser deprecates formulas for prebuilt binaries); `go install` works because nothing is generated and cgo is off.
