@@ -127,7 +127,10 @@ No open NEEDS CLARIFICATION came from the spec. These are the decisions the plan
 - Rationale: `goreleaser check` with v2.16.0 reports `brews` as deprecated (checked locally on
   2026-12-02). The user asked for a "formula"; with current goreleaser the supported output is a
   cask in the same tap, installed with the same `brew install cdimonaco/tap/clanker`.
-- To verify during implementation: cask install on Linux Homebrew. If unsupported, Linux users
-  use `go install` or the archive, and the README says so.
+- Linux (checked 2026-12-02): the Homebrew Cask Cookbook (docs.brew.sh/Cask-Cookbook) says a
+  `binary` artifact "works on either operating system" and supported OSes come from `depends_on`,
+  so a binary-only cask installs on Linux Homebrew. The goreleaser snapshot generates `on_linux`
+  blocks for amd64 and arm64. Not yet tried on a real Linux brew; first release will tell.
+- The quarantine hook follows the goreleaser docs for unsigned binaries; it only runs on macOS.
 - Alternatives: keep deprecated `brews` (works today, will be removed), hand-written formula
   (manual step per release, against SC-007).

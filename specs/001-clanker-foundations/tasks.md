@@ -139,9 +139,9 @@ they cover.
 ### Implementation for User Story 4
 
 - [x] T041 [US4] Implement `version` with `version`, `commit`, `date` vars and the `debug.ReadBuildInfo` fallback (research R12, FR-024) in cmd/clanker/version.go
-- [ ] T042 [P] [US4] Create goreleaser v2 config: builds for darwin and linux on amd64 and arm64 with `CGO_ENABLED=0` and ldflags for version, commit, date; archives; checksums; changelog from conventional commits; `homebrew_casks` for `cdimonaco/homebrew-tap` with `HOMEBREW_TAP_TOKEN` and a post-install hook removing the macOS quarantine attribute (research R14); must pass `goreleaser check` with no deprecation, in .goreleaser.yaml
-- [ ] T043 [P] [US4] Create the release workflow on `v*` tags running goreleaser with `GITHUB_TOKEN` and `HOMEBREW_TAP_TOKEN` in .github/workflows/release.yml
-- [ ] T044 [US4] Check whether Homebrew casks install on Linux; record the result in research.md R14 and, if unsupported, say so in the README install section in specs/001-clanker-foundations/research.md
+- [x] T042 [P] [US4] Create goreleaser v2 config: builds for darwin and linux on amd64 and arm64 with `CGO_ENABLED=0` and ldflags for version, commit, date; archives; checksums; changelog from conventional commits; `homebrew_casks` for `cdimonaco/homebrew-tap` with `HOMEBREW_TAP_TOKEN` and a post-install hook removing the macOS quarantine attribute (research R14); must pass `goreleaser check` with no deprecation, in .goreleaser.yaml
+- [x] T043 [P] [US4] Create the release workflow on `v*` tags running goreleaser with `GITHUB_TOKEN` and `HOMEBREW_TAP_TOKEN` in .github/workflows/release.yml
+- [x] T044 [US4] Check whether Homebrew casks install on Linux; record the result in research.md R14 and, if unsupported, say so in the README install section in specs/001-clanker-foundations/research.md
 
 **Checkpoint**: `make snapshot` produces four archives, checksums and the cask.
 
