@@ -56,12 +56,16 @@ type env struct {
 // app is what every command receives once flags are parsed.
 type app struct {
 	cfg     Config
+	getenv  func(string) string
 	ctx     context.Context
 	log     *slog.Logger
 	now     func() time.Time
 	openURL func(string) error
 	stdout  io.Writer
 	stderr  io.Writer
+	// started is set once a command's pre-run hook ran, which separates
+	// usage errors raised by the parser from failures of a command.
+	started bool
 }
 
 type usageError struct{ err error }
@@ -76,6 +80,7 @@ func run(args []string, e env) int {
 		e.openURL = func(string) error { return nil }
 	}
 	a := &app{
+		getenv:  e.getenv,
 		ctx:     e.ctx,
 		log:     slog.New(slog.NewTextHandler(e.stderr, nil)),
 		now:     e.now,
@@ -83,39 +88,8 @@ func run(args []string, e env) int {
 		stdout:  e.stdout,
 		stderr:  e.stderr,
 	}
-	var (
-		workspaceFlag string
-		jsonFlag      bool
-		started       bool
-	)
-	root := &cobra.Command{
-		Use:           "clanker",
-		Short:         "Job applications driven by a coding agent, kept in plain files",
-		SilenceErrors: true,
-		SilenceUsage:  true,
-		PersistentPreRunE: func(*cobra.Command, []string) error {
-			started = true
-			cfg, err := newConfig(workspaceFlag, e.getenv, e.cwd, jsonFlag)
-			a.cfg = cfg
-			return err
-		},
-	}
-	root.PersistentFlags().StringVar(&workspaceFlag, "workspace", "", "workspace folder (default $"+workspaceEnv+", then the current directory)")
-	root.PersistentFlags().BoolVar(&jsonFlag, "json", false, "print machine-readable JSON on stdout")
-	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return usageError{err} })
-	root.SetOut(e.stdout)
-	root.SetErr(e.stderr)
+	root := newRoot(a, e)
 	root.SetArgs(args)
-	root.AddCommand(
-		newInitCmd(a),
-		newImportCmd(a),
-		newJobCmd(a),
-		newValidateCmd(a),
-		newVersionCmd(a),
-		newUICmd(a),
-		newEventsCmd(a),
-	)
-
 	err := root.Execute()
 	if err == nil {
 		return exitOK
@@ -132,10 +106,10 @@ func run(args []string, e env) int {
 	var usage usageError
 	// Errors returned before any command started (unknown command, bad
 	// arguments, flag parsing) are usage errors.
-	if errors.As(err, &usage) || !started {
+	if errors.As(err, &usage) || !a.started {
 		code = exitUsage
 	}
-	if jsonFlag {
+	if jsonFlag, _ := root.PersistentFlags().GetBool("json"); jsonFlag {
 		_ = json.NewEncoder(e.stderr).Encode(map[string]string{"error": err.Error()})
 	} else {
 		_, _ = fmt.Fprintf(e.stderr, "clanker: %v\n", err)
@@ -144,6 +118,42 @@ func run(args []string, e env) int {
 		}
 	}
 	return code
+}
+
+// newRoot builds the command tree; run executes it and tests walk it.
+func newRoot(a *app, e env) *cobra.Command {
+	var (
+		workspaceFlag string
+		jsonFlag      bool
+	)
+	root := &cobra.Command{
+		Use:           "clanker",
+		Short:         "Job applications driven by a coding agent, kept in plain files",
+		SilenceErrors: true,
+		SilenceUsage:  true,
+		PersistentPreRunE: func(*cobra.Command, []string) error {
+			a.started = true
+			cfg, err := newConfig(workspaceFlag, e.getenv, e.cwd, jsonFlag)
+			a.cfg = cfg
+			return err
+		},
+	}
+	root.PersistentFlags().StringVar(&workspaceFlag, "workspace", "", "workspace folder (default $"+workspaceEnv+", then the current directory)")
+	root.PersistentFlags().BoolVar(&jsonFlag, "json", false, "print machine-readable JSON on stdout")
+	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return usageError{err} })
+	root.SetOut(e.stdout)
+	root.SetErr(e.stderr)
+	root.AddCommand(
+		newInitCmd(a),
+		newImportCmd(a),
+		newJobCmd(a),
+		newValidateCmd(a),
+		newVersionCmd(a),
+		newUICmd(a),
+		newEventsCmd(a),
+		newSkillCmd(a),
+	)
+	return root
 }
 
 // silentError makes the command exit 1 when it already reported the failure.

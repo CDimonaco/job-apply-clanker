@@ -18,8 +18,8 @@ description: "Task list for agent skill and install"
 
 ## Phase 1: Setup
 
-- [ ] T001 Create package `skills` embedding the `job-apply` folder (`//go:embed job-apply`, `FS` rooted at `job-apply` via fs.Sub, `Name = "job-apply"`) per research R1, in skills/skills.go
-- [ ] T002 Extract `newRoot(a *app) *cobra.Command` from `run` without changing behaviour (all existing tests pass unchanged) per research R6, in cmd/clanker/main.go
+- [x] T001 Create package `skills` embedding the `job-apply` folder (`//go:embed job-apply`, `FS` rooted at `job-apply` via fs.Sub, `Name = "job-apply"`) per research R1, in skills/skills.go
+- [x] T002 Extract `newRoot(a *app) *cobra.Command` from `run` without changing behaviour (all existing tests pass unchanged) per research R6, in cmd/clanker/main.go
 
 ---
 
@@ -27,10 +27,10 @@ description: "Task list for agent skill and install"
 
 **Independent Test**: quickstart section 2.
 
-- [ ] T003 [P] [US1] Write table tests for `Install` on a temporary folder covering every case of research R3 and data-model.md Install marker.version, Install marker.sha256 and Install result.action: fresh install, up to date (nothing written, mtime unchanged), updated from an older marker, edited without force (error naming the folder), edited with force, missing marker with existing SKILL.md (treated as edited), interrupted install (files but no marker), extra files untouched and not hashed, written files mode 0644, in internal/skill/install_test.go
-- [ ] T004 [US1] Implement `Install(src fs.FS, dir, version string, force bool) (Result, error)` with the sorted-path hash, temp-and-rename writes and the marker written last, in internal/skill/install.go
-- [ ] T005 [P] [US1] Write CLI tests with an injected HOME: default target `.claude/skills/job-apply`, `--agent codex` target `.agents/skills/job-apply`, `--dir` target, unknown `--agent` exit 64, `--json` output per contracts/cli.md, edited skill exit 1 with `--force` in the message, works outside a workspace, in cmd/clanker/skill_test.go
-- [ ] T006 [US1] Implement `clanker skill install [--agent] [--dir] [--force]` resolving the target per data-model.md Install target.agent and Install target.folder, version from the same resolution as `clanker version`, output per contracts/cli.md, in cmd/clanker/skill.go and cmd/clanker/main.go
+- [x] T003 [P] [US1] Write table tests for `Install` on a temporary folder covering every case of research R3 and data-model.md Install marker.version, Install marker.sha256 and Install result.action: fresh install, up to date (nothing written, mtime unchanged), updated from an older marker, edited without force (error naming the folder), edited with force, missing marker with existing SKILL.md (treated as edited), interrupted install (files but no marker), extra files untouched and not hashed, written files mode 0644, in internal/skill/install_test.go
+- [x] T004 [US1] Implement `Install(src fs.FS, dir, version string, force bool) (Result, error)` with the sorted-path hash, temp-and-rename writes and the marker written last, in internal/skill/install.go
+- [x] T005 [P] [US1] Write CLI tests with an injected HOME: default target `.claude/skills/job-apply`, `--agent codex` target `.agents/skills/job-apply`, `--dir` target, unknown `--agent` exit 64, `--json` output per contracts/cli.md, edited skill exit 1 with `--force` in the message, works outside a workspace, in cmd/clanker/skill_test.go
+- [x] T006 [US1] Implement `clanker skill install [--agent] [--dir] [--force]` resolving the target per data-model.md Install target.agent and Install target.folder, version from the same resolution as `clanker version`, output per contracts/cli.md, in cmd/clanker/skill.go and cmd/clanker/main.go
 
 **Checkpoint**: quickstart section 2 passes.
 
