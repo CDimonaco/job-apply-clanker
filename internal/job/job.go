@@ -2,6 +2,7 @@
 package job
 
 import (
+	"fmt"
 	"slices"
 	"time"
 
@@ -117,6 +118,13 @@ func flowNode(v any) (*yaml.Node, error) {
 func (j *Job) Append(at Date, status Status, note string) {
 	j.Status = status
 	j.History = append(j.History, HistoryEntry{At: at, Status: status, Note: note})
+}
+
+// SameStatusError is what a status change to the current status returns.
+type SameStatusError struct{ Status Status }
+
+func (e SameStatusError) Error() string {
+	return fmt.Sprintf("status is already %s; use \"clanker job note\" to add a note", e.Status)
 }
 
 // DescriptionBody is the body of a new job file.

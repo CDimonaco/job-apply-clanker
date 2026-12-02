@@ -58,8 +58,8 @@ description: "Task list for local UI foundations and events"
 
 **Independent Test**: `go test ./internal/server -run Guard` covers each rule; quickstart section 3.
 
-- [ ] T016 [P] [US5] Write HTTP table tests: missing or wrong cookie (401), `/auth` with wrong token (401) and right token (303 to `/`, cookie HttpOnly, SameSite=Strict, Path=/, no token in Location), wrong Host with valid cookie (400), POST without or with foreign Origin (403), invalid job id (400 before any file access, checked with a missing workspace dir), security headers present on every response, in internal/server/guard_test.go
-- [ ] T017 [US5] Implement Host guard, session guard (constant-time compare), Origin guard and security headers per research R2 and R3 and contracts/http.md, and the `/auth` handler, in internal/server/guard.go
+- [x] T016 [P] [US5] Write HTTP table tests: missing or wrong cookie (401), `/auth` with wrong token (401) and right token (303 to `/`, cookie HttpOnly, SameSite=Strict, Path=/, no token in Location), wrong Host with valid cookie (400), POST without or with foreign Origin (403), invalid job id (400 before any file access, checked with a missing workspace dir), security headers present on every response, in internal/server/guard_test.go
+- [x] T017 [US5] Implement Host guard, session guard (constant-time compare), Origin guard and security headers per research R2 and R3 and contracts/http.md, and the `/auth` handler, in internal/server/guard.go
 
 **Checkpoint**: every rule of contracts/http.md has a passing test.
 

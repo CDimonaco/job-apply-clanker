@@ -1,16 +1,22 @@
 package server
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
 	"io/fs"
 	"net/http"
+	"regexp"
 	"strings"
+	"time"
+	"unicode/utf8"
 
+	"github.com/go-chi/chi/v5"
+
+	"github.com/cdimonaco/job-apply-clanker/internal/job"
 	"github.com/cdimonaco/job-apply-clanker/internal/server/web"
+	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
-
-func notImplemented(w http.ResponseWriter, _ *http.Request) {
-	http.Error(w, "not implemented", http.StatusNotImplemented)
-}
 
 func (s *Server) writeHTML(w http.ResponseWriter, name string, data any) {
 	body, err := render(s.tmpl, name, data)
@@ -60,4 +66,76 @@ func staticHandler() (http.Handler, error) {
 	}), nil
 }
 
-func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) { notImplemented(w, r) }
+const (
+	maxNote       = 500
+	maxStatusBody = 8 << 10
+)
+
+var spaces = regexp.MustCompile(`[\t\n\v\f\r ]+`)
+
+// normalizeNote must stay equal to normalizeNote in static/js/note.js.
+func normalizeNote(note string) string {
+	return strings.TrimSpace(spaces.ReplaceAllString(note, " "))
+}
+
+type statusRequest struct {
+	Status string `json:"status"`
+	Note   string `json:"note"`
+}
+
+func writeJSONError(w http.ResponseWriter, code int, msg string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
+}
+
+func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	if !job.ValidID(id) {
+		writeJSONError(w, http.StatusBadRequest, "invalid job id")
+		return
+	}
+	var req statusRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxStatusBody)).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "the request body is not valid JSON")
+		return
+	}
+	status := job.Status(req.Status)
+	if !status.Valid() {
+		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("unknown status %q (want one of %s)", req.Status, job.StatusNames()))
+		return
+	}
+	note := normalizeNote(req.Note)
+	if n := utf8.RuneCountInString(note); n > maxNote {
+		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("the note is %d characters; the limit is %d", n, maxNote))
+		return
+	}
+	now := s.now()
+	j, err := s.ws.UpdateJobEmit(id, func(j *job.Job) (*workspace.Event, error) {
+		if j.Status == status {
+			return nil, job.SameStatusError{Status: status}
+		}
+		ev := &workspace.Event{
+			At:   now.UTC().Format(time.RFC3339),
+			Type: workspace.StatusChanged,
+			Job:  id,
+			From: string(j.Status),
+			To:   string(status),
+			Note: note,
+		}
+		j.Append(job.DateOf(now), status, note)
+		return ev, nil
+	})
+	var same job.SameStatusError
+	switch {
+	case errors.Is(err, workspace.ErrJobNotFound):
+		writeJSONError(w, http.StatusNotFound, "job not found")
+	case errors.As(err, &same):
+		writeJSONError(w, http.StatusConflict, err.Error())
+	case err != nil:
+		s.log.Error("status change failed", "id", id, "error", err)
+		writeJSONError(w, http.StatusInternalServerError, "the job could not be updated")
+	default:
+		s.writeHTML(w, "row", newRowView(j))
+	}
+}

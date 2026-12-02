@@ -108,7 +108,7 @@ func (s *Server) Close() error { return s.ln.Close() }
 
 func (s *Server) routes() http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.Recoverer, s.hostGuard, securityHeaders)
+	r.Use(middleware.Recoverer, securityHeaders, s.hostGuard)
 	r.Get("/auth", s.handleAuth)
 	r.Group(func(r chi.Router) {
 		r.Use(s.sessionGuard)

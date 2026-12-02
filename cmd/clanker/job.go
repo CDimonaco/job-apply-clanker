@@ -148,7 +148,7 @@ func newJobStatusCmd(a *app) *cobra.Command {
 			}
 			return a.update(argv[0], func(j *job.Job) error {
 				if j.Status == status {
-					return fmt.Errorf("status is already %s; use \"clanker job note\" to add a note", status)
+					return job.SameStatusError{Status: status}
 				}
 				j.Append(a.today(), status, note)
 				return nil

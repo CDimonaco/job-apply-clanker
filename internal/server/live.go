@@ -14,4 +14,6 @@ func (s *Server) watch(ctx context.Context) error {
 	return nil
 }
 
-func (s *Server) handleStream(w http.ResponseWriter, r *http.Request) { notImplemented(w, r) }
+func (s *Server) handleStream(w http.ResponseWriter, _ *http.Request) {
+	http.Error(w, "not implemented", http.StatusNotImplemented)
+}
