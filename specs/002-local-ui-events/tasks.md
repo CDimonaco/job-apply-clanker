@@ -92,8 +92,8 @@ description: "Task list for local UI foundations and events"
 - [x] T025 [P] [US2] Implement the pure note module per research R10 in internal/server/web/static/js/note.js
 - [x] T026 [P] [US2] Write tests for `POST /jobs/{id}/status`: 200 with the updated row and file and one event with data-model.md Event.from, Event.to, Event.note; same status 409 with the CLI message and no write, no event; unknown status, note over 500 characters, bad JSON 400; missing job 404; job changed on disk since page load uses the on-disk status as `from`, in internal/server/handlers_test.go
 - [x] T027 [US2] Implement the status handler with server-side normalization of data-model.md Status change request.note and validation of Status change request.status, using `UpdateJobEmit`, in internal/server/handlers.go
-- [ ] T028 [US2] Implement the dialog flow (open on select change, Cancel restores the previous value, Confirm POSTs JSON, errors shown in the dialog, row replaced with the response) in internal/server/web/static/js/status.js
-- [ ] T029 [US2] Implement the entry module wiring status.js and live.js in internal/server/web/static/js/main.js
+- [x] T028 [US2] Implement the dialog flow (open on select change, Cancel restores the previous value, Confirm POSTs JSON, errors shown in the dialog, row replaced with the response) in internal/server/web/static/js/status.js
+- [x] T029 [US2] Implement the entry module wiring status.js and live.js in internal/server/web/static/js/main.js
 
 **Checkpoint**: a UI status change writes the file and one event.
 
@@ -118,12 +118,12 @@ description: "Task list for local UI foundations and events"
 
 **Independent Test**: quickstart section 5.
 
-- [ ] T032 [P] [US4] Write `node --test` tests for patch handling (patch JSON to a list of replace, insert, remove operations; unknown fields ignored) and insert order from sort keys, in internal/server/web/test/patch.test.js and internal/server/web/test/order.test.js
-- [ ] T033 [P] [US4] Implement the pure patch and order modules in internal/server/web/static/js/patch.js and internal/server/web/static/js/order.js
-- [ ] T034 [P] [US4] Write tests for the watcher and hub: a CLI write produces one patch with the row; 50 writes within 200 ms produce one patch; temp files ignored; a deleted file appears in `removed`; an unreadable file is in `removed` and counted in `skipped`; a slow client is dropped without blocking others; `GET /stream` sends `event: patch` frames and pings, in internal/server/live_test.go
-- [ ] T035 [US4] Implement the fsnotify watcher with 200 ms coalescing, the hub and the SSE handler per research R5, in internal/server/live.go
-- [ ] T036 [US4] Implement applying patches to the table in internal/server/web/static/js/rows.js
-- [ ] T037 [US4] Implement the EventSource client with offline state and resync via `GET /rows` on reconnect in internal/server/web/static/js/live.js
+- [x] T032 [P] [US4] Write `node --test` tests for patch handling (patch JSON to a list of replace, insert, remove operations; unknown fields ignored) and insert order from sort keys, in internal/server/web/test/patch.test.js and internal/server/web/test/order.test.js
+- [x] T033 [P] [US4] Implement the pure patch and order modules in internal/server/web/static/js/patch.js and internal/server/web/static/js/order.js
+- [x] T034 [P] [US4] Write tests for the watcher and hub: a CLI write produces one patch with the row; 50 writes within 200 ms produce one patch; temp files ignored; a deleted file appears in `removed`; an unreadable file is in `removed` and counted in `skipped`; a slow client is dropped without blocking others; `GET /stream` sends `event: patch` frames and pings, in internal/server/live_test.go
+- [x] T035 [US4] Implement the fsnotify watcher with 200 ms coalescing, the hub and the SSE handler per research R5, in internal/server/live.go
+- [x] T036 [US4] Implement applying patches to the table in internal/server/web/static/js/rows.js
+- [x] T037 [US4] Implement the EventSource client with offline state and resync via `GET /rows` on reconnect in internal/server/web/static/js/live.js
 
 **Checkpoint**: quickstart section 5 passes.
 

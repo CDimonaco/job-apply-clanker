@@ -47,6 +47,9 @@ func (w *Workspace) jobPath(id string) (string, error) {
 	return filepath.Join(w.Dir, jobsDir, id+".md"), nil
 }
 
+// JobsPath is the folder holding the job files.
+func (w *Workspace) JobsPath() string { return filepath.Join(w.Dir, jobsDir) }
+
 // RelJobPath is the path of a job file relative to the workspace.
 func RelJobPath(id string) string { return filepath.Join(jobsDir, id+".md") }
 

@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/fsnotify/fsnotify"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
@@ -42,9 +43,13 @@ type Server struct {
 	// session is the cookie value; it never leaves memory except in the cookie.
 	session string
 	hub     *hub
-	static  http.Handler
-	handler http.Handler
-	done    chan struct{}
+	watcher *fsnotify.Watcher
+	// coalesce and heartbeat are fields so tests can shorten them.
+	coalesce  time.Duration
+	heartbeat time.Duration
+	static    http.Handler
+	handler   http.Handler
+	done      chan struct{}
 }
 
 // New binds 127.0.0.1 and builds the router. The listener is open when it
@@ -70,18 +75,26 @@ func New(opts Options) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cannot listen on port %d: %w", opts.Port, err)
 	}
+	watcher, err := newWatcher(opts.Workspace)
+	if err != nil {
+		_ = ln.Close()
+		return nil, fmt.Errorf("cannot watch the jobs folder: %w", err)
+	}
 	s := &Server{
-		ws:      opts.Workspace,
-		log:     opts.Log,
-		now:     opts.Now,
-		tmpl:    tmpl,
-		ln:      ln,
-		port:    ln.Addr().(*net.TCPAddr).Port,
-		token:   token,
-		session: session,
-		hub:     newHub(),
-		static:  static,
-		done:    make(chan struct{}),
+		ws:        opts.Workspace,
+		log:       opts.Log,
+		now:       opts.Now,
+		tmpl:      tmpl,
+		ln:        ln,
+		port:      ln.Addr().(*net.TCPAddr).Port,
+		token:     token,
+		session:   session,
+		hub:       newHub(),
+		watcher:   watcher,
+		coalesce:  coalesceWindow,
+		heartbeat: heartbeatEvery,
+		static:    static,
+		done:      make(chan struct{}),
 	}
 	s.handler = s.routes()
 	return s, nil
@@ -104,7 +117,10 @@ func (s *Server) Token() string { return s.token }
 func (s *Server) Handler() http.Handler { return s.handler }
 
 // Close releases the listener of a server that never ran.
-func (s *Server) Close() error { return s.ln.Close() }
+func (s *Server) Close() error {
+	_ = s.watcher.Close()
+	return s.ln.Close()
+}
 
 func (s *Server) routes() http.Handler {
 	r := chi.NewRouter()
