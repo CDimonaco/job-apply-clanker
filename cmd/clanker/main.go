@@ -113,6 +113,7 @@ func run(args []string, e env) int {
 		newValidateCmd(a),
 		newVersionCmd(a),
 		newUICmd(a),
+		newEventsCmd(a),
 	)
 
 	err := root.Execute()

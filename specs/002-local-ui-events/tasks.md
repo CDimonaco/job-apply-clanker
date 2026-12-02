@@ -105,8 +105,8 @@ description: "Task list for local UI foundations and events"
 
 **Independent Test**: quickstart section 4 with `--wait`.
 
-- [ ] T030 [P] [US3] Write tests: prints unread events as JSON lines and advances; second run prints nothing; `--peek` does not advance; `--wait` returns as soon as an event is appended from another goroutine (under 1 s, SC-002); `--wait --timeout 300ms` exits 2 with empty stdout; works without a server, in cmd/clanker/events_test.go
-- [ ] T031 [US3] Implement `clanker events [--wait] [--timeout] [--peek]` with the 250 ms polling loop and its `ponytail:` comment (research R4), exit code 2 on timeout, invalid lines reported on stderr, in cmd/clanker/events.go and cmd/clanker/main.go
+- [x] T030 [P] [US3] Write tests: prints unread events as JSON lines and advances; second run prints nothing; `--peek` does not advance; `--wait` returns as soon as an event is appended from another goroutine (under 1 s, SC-002); `--wait --timeout 300ms` exits 2 with empty stdout; works without a server, in cmd/clanker/events_test.go
+- [x] T031 [US3] Implement `clanker events [--wait] [--timeout] [--peek]` with the 250 ms polling loop and its `ponytail:` comment (research R4), exit code 2 on timeout, invalid lines reported on stderr, in cmd/clanker/events.go and cmd/clanker/main.go
 
 **Checkpoint**: quickstart section 4 passes.
 
