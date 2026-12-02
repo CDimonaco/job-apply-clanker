@@ -20,6 +20,7 @@ func (s *Server) hostGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host := strings.ToLower(r.Host)
 		if host != "127.0.0.1:"+s.hostPort() && host != "localhost:"+s.hostPort() {
+			s.refused(r, "bad host")
 			http.Error(w, "bad host", http.StatusBadRequest)
 			return
 		}
@@ -37,6 +38,11 @@ func securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
+// refused logs at debug level; only the path is logged, never the query or headers.
+func (s *Server) refused(r *http.Request, reason string) {
+	s.log.Debug("request refused", "reason", reason, "method", r.Method, "path", r.URL.Path)
+}
+
 func equal(a, b string) bool {
 	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
@@ -45,6 +51,7 @@ func (s *Server) sessionGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		c, err := r.Cookie(sessionCookie)
 		if err != nil || !equal(c.Value, s.session) {
+			s.refused(r, "no valid session")
 			http.Error(w, unauthorized, http.StatusUnauthorized)
 			return
 		}
@@ -58,6 +65,7 @@ func (s *Server) originGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := strings.ToLower(r.Header.Get("Origin"))
 		if origin != "http://127.0.0.1:"+s.hostPort() && origin != "http://localhost:"+s.hostPort() {
+			s.refused(r, "bad origin")
 			http.Error(w, "bad origin", http.StatusForbidden)
 			return
 		}
@@ -67,6 +75,7 @@ func (s *Server) originGuard(next http.Handler) http.Handler {
 
 func (s *Server) handleAuth(w http.ResponseWriter, r *http.Request) {
 	if !equal(r.URL.Query().Get("token"), s.token) {
+		s.refused(r, "bad token")
 		http.Error(w, unauthorized, http.StatusUnauthorized)
 		return
 	}

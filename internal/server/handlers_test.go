@@ -1,0 +1,349 @@
+package server
+
+import (
+	"encoding/json"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/cdimonaco/job-apply-clanker/internal/job"
+	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
+)
+
+var rowID = regexp.MustCompile(`<tr id="job-([^"]+)"`)
+
+func rowIDs(body string) []string {
+	var ids []string
+	for _, m := range rowID.FindAllStringSubmatch(body, -1) {
+		ids = append(ids, m[1])
+	}
+	return ids
+}
+
+func TestPageListsJobsInCLIOrder(t *testing.T) {
+	s := newServer(t, seeded(t))
+	rec := s.do(t, req{path: "/"})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status %d", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "text/html") {
+		t.Errorf("content type %q", ct)
+	}
+	ids := rowIDs(rec.Body.String())
+	if len(ids) != 15 || ids[0] != "cobalt-data-senior-software-engineer-go-sdk-client-libraries" || ids[14] != "tidewater-senior-backend-engineer-3" {
+		t.Errorf("order: %v", ids)
+	}
+	body := rec.Body.String()
+	for _, want := range []string{"Cobalt Data", "Senior Software Engineer - Go SDK", "<dialog", "/static/js/main.js", "/static/vendor/system.css/system.css"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	if !strings.Contains(body, `id="skipped" class="notice" role="status" hidden`) {
+		t.Error("skipped notice should be hidden when no file is skipped")
+	}
+}
+
+func TestPageHasNoInlineScriptOrStyle(t *testing.T) {
+	s := newServer(t, seeded(t))
+	body := s.do(t, req{path: "/"}).Body.String()
+	for _, bad := range []*regexp.Regexp{
+		regexp.MustCompile(`(?i)<script(\s[^>]*)?>\s*[^<\s]`),
+		regexp.MustCompile(`(?i)<style`),
+		regexp.MustCompile(`(?i)\sstyle=`),
+		regexp.MustCompile(`(?i)\son[a-z]+=`),
+		regexp.MustCompile(`(?i)javascript:`),
+	} {
+		if bad.MatchString(body) {
+			t.Errorf("page matches %v", bad)
+		}
+	}
+}
+
+func TestPageEscapesJobValues(t *testing.T) {
+	ws := seeded(t)
+	j := job.Job{
+		ID: "evil-co-evil-role", Company: `Evil <script>alert(1)</script> & "Co"`, Title: `<img src=x onerror=alert(2)>`,
+		URL: "https://example.com/1", ATS: "other", Source: "manual", Locations: []string{"IT"}, Remote: "remote",
+		Comp: job.Comp{Period: "year"}, Status: job.NotApplied,
+		History:   []job.HistoryEntry{{At: "2026-12-01", Status: job.NotApplied}},
+		FirstSeen: "2026-12-01", LastSeen: "2026-12-01",
+	}
+	if err := ws.CreateJob(j, job.DescriptionBody); err != nil {
+		t.Fatal(err)
+	}
+	s := newServer(t, ws)
+	for _, path := range []string{"/", "/rows"} {
+		body := s.do(t, req{path: path}).Body.String()
+		for _, raw := range []string{"<script>alert", "<img src=x", "onerror=alert(2)>"} {
+			if strings.Contains(body, raw) {
+				t.Errorf("%s: unescaped %q", path, raw)
+			}
+		}
+		if !strings.Contains(body, "&lt;script&gt;alert(1)&lt;/script&gt;") {
+			t.Errorf("%s: company not escaped as text", path)
+		}
+	}
+}
+
+func TestUnreadableJobFileIsSkippedAndCounted(t *testing.T) {
+	ws := seeded(t)
+	if err := os.WriteFile(filepath.Join(ws.Dir, "jobs", "broken-job.md"), []byte("not a job file"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(ws.Dir, "jobs", "Bad_Name.md"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := newServer(t, ws)
+	body := s.do(t, req{path: "/"}).Body.String()
+	if got := len(rowIDs(body)); got != 15 {
+		t.Errorf("%d rows, want 15", got)
+	}
+	if strings.Contains(body, "broken-job") {
+		t.Error("unreadable file shown")
+	}
+	if !strings.Contains(body, `<span id="skipped-count">2</span>`) || strings.Contains(body, `id="skipped" class="notice" role="status" hidden`) {
+		t.Errorf("notice missing or hidden: %s", body)
+	}
+}
+
+func TestRowsReturnsTheTbody(t *testing.T) {
+	s := newServer(t, seeded(t))
+	rec := s.do(t, req{path: "/rows"})
+	body := rec.Body.String()
+	if rec.Code != http.StatusOK || !strings.HasPrefix(body, `<tbody id="jobs" data-skipped="0">`) || !strings.HasSuffix(strings.TrimSpace(body), "</tbody>") {
+		t.Fatalf("status %d body %.80q", rec.Code, body)
+	}
+	if strings.Contains(body, "<html") || len(rowIDs(body)) != 15 {
+		t.Errorf("rows: %d", len(rowIDs(body)))
+	}
+}
+
+func TestStaticFiles(t *testing.T) {
+	s := newServer(t, seeded(t))
+	for path, ct := range map[string]string{
+		"/static/js/main.js": "javascript",
+		"/static/app.css":    "text/css",
+	} {
+		rec := s.do(t, req{path: path})
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Header().Get("Content-Type"), ct) {
+			t.Errorf("%s: %d %q", path, rec.Code, rec.Header().Get("Content-Type"))
+		}
+		if rec.Header().Get("Cache-Control") != "no-cache" {
+			t.Errorf("%s: Cache-Control %q", path, rec.Header().Get("Cache-Control"))
+		}
+	}
+	for _, path := range []string{"/static/", "/static/js/", "/static/vendor/", "/static/nope.js", "/static/../server.go", "/static/%2e%2e/server.go"} {
+		if rec := s.do(t, req{path: path}); rec.Code != http.StatusNotFound && rec.Code != http.StatusMovedPermanently {
+			t.Errorf("%s: status %d", path, rec.Code)
+		}
+	}
+}
+
+func TestVendoredCSSResolves(t *testing.T) {
+	s := newServer(t, seeded(t))
+	rec := s.do(t, req{path: "/static/vendor/system.css/system.css"})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status %d", rec.Code)
+	}
+	urls := regexp.MustCompile(`url\(([^)]+)\)`).FindAllStringSubmatch(rec.Body.String(), -1)
+	if len(urls) == 0 {
+		t.Fatal("no url() found")
+	}
+	for _, m := range urls {
+		u := strings.Trim(m[1], `"'`)
+		if strings.HasPrefix(u, "data:") {
+			continue
+		}
+		if r := s.do(t, req{path: "/static/vendor/system.css/" + u}); r.Code != http.StatusOK {
+			t.Errorf("url(%s): status %d", u, r.Code)
+		}
+	}
+}
+
+func TestPageLinksResolve(t *testing.T) {
+	s := newServer(t, seeded(t))
+	body := s.do(t, req{path: "/"}).Body.String()
+	for _, m := range regexp.MustCompile(`(?:href|src)="(/static/[^"]+)"`).FindAllStringSubmatch(body, -1) {
+		if r := s.do(t, req{path: m[1]}); r.Code != http.StatusOK {
+			t.Errorf("%s: status %d", m[1], r.Code)
+		}
+	}
+}
+
+func postStatus(t *testing.T, s *Server, id, body string) (int, string) {
+	t.Helper()
+	rec := s.do(t, req{method: http.MethodPost, path: "/jobs/" + id + "/status", body: body})
+	return rec.Code, rec.Body.String()
+}
+
+func errorOf(t *testing.T, body string) string {
+	t.Helper()
+	var e map[string]string
+	if err := json.Unmarshal([]byte(body), &e); err != nil || e["error"] == "" {
+		t.Fatalf("not a JSON error: %q", body)
+	}
+	return e["error"]
+}
+
+func TestStatusChange(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	const id = "kestrel-backend-engineer"
+	before, _, _ := ws.ReadJob(id)
+
+	code, body := postStatus(t, s, id, `{"status":"APPLIED","note":"  via\treferral\nfrom Sam  "}`)
+	if code != http.StatusOK {
+		t.Fatalf("status %d: %s", code, body)
+	}
+	if !strings.HasPrefix(body, `<tr id="job-`+id+`"`) || !strings.Contains(body, `<option value="APPLIED" selected>`) {
+		t.Errorf("response is not the updated row: %s", body)
+	}
+	after, _, _ := ws.ReadJob(id)
+	last := after.History[len(after.History)-1]
+	if after.Status != job.Applied || len(after.History) != len(before.History)+1 ||
+		last.Status != job.Applied || last.Note != "via referral from Sam" || last.At != "2026-12-02" {
+		t.Errorf("job after: %+v", after)
+	}
+	events, _, _ := ws.ReadEvents(false)
+	want := workspace.Event{Seq: 1, At: "2026-12-02T10:00:00Z", Type: "status.changed", Job: id, From: string(before.Status), To: "APPLIED", Note: "via referral from Sam"}
+	if len(events) != 1 || events[0] != want {
+		t.Errorf("events: %+v, want %+v", events, want)
+	}
+}
+
+func TestStatusChangeWithoutNoteOmitsNote(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	if code, body := postStatus(t, s, "kestrel-backend-engineer", `{"status":"OFFER"}`); code != http.StatusOK {
+		t.Fatalf("%d %s", code, body)
+	}
+	data, _ := os.ReadFile(filepath.Join(ws.Dir, ".clanker", "events.jsonl"))
+	if strings.Contains(string(data), `"note"`) {
+		t.Errorf("empty note written: %s", data)
+	}
+}
+
+func TestStatusSameIsConflict(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	const id = "kestrel-backend-engineer"
+	before, _, _ := ws.ReadJob(id)
+	code, body := postStatus(t, s, id, `{"status":"`+string(before.Status)+`","note":"x"}`)
+	if code != http.StatusConflict {
+		t.Fatalf("status %d: %s", code, body)
+	}
+	if got := errorOf(t, body); got != "status is already "+string(before.Status)+"; use \"clanker job note\" to add a note" {
+		t.Errorf("message %q", got)
+	}
+	after, _, _ := ws.ReadJob(id)
+	if len(after.History) != len(before.History) {
+		t.Error("history changed")
+	}
+	if events, _, _ := ws.ReadEvents(false); len(events) != 0 {
+		t.Errorf("events: %+v", events)
+	}
+}
+
+func TestStatusBadRequests(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	const id = "kestrel-backend-engineer"
+	for name, body := range map[string]string{
+		"unknown status": `{"status":"MAYBE"}`,
+		"empty status":   `{"note":"x"}`,
+		"lowercase":      `{"status":"applied"}`,
+		"note too long":  `{"status":"APPLIED","note":"` + strings.Repeat("a", 501) + `"}`,
+		"bad json":       `{"status":`,
+		"not json":       `status=APPLIED`,
+		"empty body":     ``,
+		"array":          `["APPLIED"]`,
+		"huge body":      `{"status":"APPLIED","note":"` + strings.Repeat("a ", 20000) + `"}`,
+	} {
+		code, resp := postStatus(t, s, id, body)
+		if code != http.StatusBadRequest {
+			t.Errorf("%s: status %d (%.80s)", name, code, resp)
+			continue
+		}
+		errorOf(t, resp)
+	}
+	if events, _, _ := ws.ReadEvents(false); len(events) != 0 {
+		t.Errorf("events: %+v", events)
+	}
+	if code, body := postStatus(t, s, id, `{"status":"APPLIED","note":"`+strings.Repeat("a", 500)+`"}`); code != http.StatusOK {
+		t.Errorf("500 characters rejected: %d %.80s", code, body)
+	}
+}
+
+func TestStatusNoteLimitCountsNormalizedCharacters(t *testing.T) {
+	s := newServer(t, seeded(t))
+	note := strings.Repeat("é", 500) + " \n\t "
+	if code, body := postStatus(t, s, "kestrel-backend-engineer", `{"status":"APPLIED","note":`+jsonString(t, note)+`}`); code != http.StatusOK {
+		t.Errorf("status %d: %.80s", code, body)
+	}
+}
+
+func jsonString(t *testing.T, v string) string {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func TestStatusMissingJob(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	code, body := postStatus(t, s, "no-such-job", `{"status":"APPLIED"}`)
+	if code != http.StatusNotFound {
+		t.Fatalf("status %d: %s", code, body)
+	}
+	errorOf(t, body)
+	if events, _, _ := ws.ReadEvents(false); len(events) != 0 {
+		t.Errorf("events: %+v", events)
+	}
+}
+
+func TestStatusUnreadableJobIsAnErrorWithoutWrites(t *testing.T) {
+	ws := seeded(t)
+	if err := os.WriteFile(filepath.Join(ws.Dir, "jobs", "broken-job.md"), []byte("garbage"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := newServer(t, ws)
+	code, body := postStatus(t, s, "broken-job", `{"status":"APPLIED"}`)
+	if code != http.StatusInternalServerError {
+		t.Fatalf("status %d: %s", code, body)
+	}
+	if strings.Contains(body, "garbage") || strings.Contains(body, ws.Dir) {
+		t.Errorf("error leaks details: %s", body)
+	}
+	if events, _, _ := ws.ReadEvents(false); len(events) != 0 {
+		t.Errorf("events: %+v", events)
+	}
+}
+
+func TestStatusUsesTheStatusOnDisk(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	const id = "kestrel-backend-engineer"
+	if _, err := ws.UpdateJob(id, func(j *job.Job) error {
+		j.Append("2026-12-01", job.InProgress, "changed by the CLI after the page loaded")
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := postStatus(t, s, id, `{"status":"REJECTED"}`); code != http.StatusOK {
+		t.Fatalf("%d %s", code, body)
+	}
+	events, _, _ := ws.ReadEvents(false)
+	if len(events) != 1 || events[0].From != "IN_PROGRESS" || events[0].To != "REJECTED" {
+		t.Errorf("events: %+v", events)
+	}
+	if code, _ := postStatus(t, s, id, `{"status":"REJECTED"}`); code != http.StatusConflict {
+		t.Errorf("second change to the same status: %d", code)
+	}
+}

@@ -71,12 +71,12 @@ description: "Task list for local UI foundations and events"
 
 **Independent Test**: quickstart section 2.
 
-- [ ] T018 [P] [US1] Write tests: `GET /` lists every job of a seeded workspace in `clanker job list` order with company, role, status; HTML in values is escaped; an unreadable job file is left out and counted in the notice; `GET /rows` returns the tbody, in internal/server/handlers_test.go
-- [ ] T019 [US1] Implement `GET /` and `GET /rows` and the static file handler with `Cache-Control: no-cache`, logging unreadable files at warn, in internal/server/handlers.go
-- [ ] T020 [P] [US1] Write the page styles on top of system.css in internal/server/web/static/app.css
-- [ ] T021 [P] [US1] Write tests for `clanker ui`: refuses outside a workspace; refuses when server.json names a live process and prints its address; replaces a stale server.json; `--port` in use exits 1 naming the port; `--json` prints url, port and pid; context cancel removes server.json, in cmd/clanker/ui_test.go
-- [ ] T022 [US1] Implement `clanker ui [--port] [--no-open]`: build the server, write server.json, print the address per contracts/cli.md, open the browser with `open`/`xdg-open` (failure logged, server keeps running), stop on SIGINT/SIGTERM via signal.NotifyContext and remove server.json, in cmd/clanker/ui.go
-- [ ] T023 [US1] Inject a slog text handler on stderr from the composition root and pass it to the server (research R11) in cmd/clanker/main.go
+- [x] T018 [P] [US1] Write tests: `GET /` lists every job of a seeded workspace in `clanker job list` order with company, role, status; HTML in values is escaped; an unreadable job file is left out and counted in the notice; `GET /rows` returns the tbody, in internal/server/handlers_test.go
+- [x] T019 [US1] Implement `GET /` and `GET /rows` and the static file handler with `Cache-Control: no-cache`, logging unreadable files at warn, in internal/server/handlers.go
+- [x] T020 [P] [US1] Write the page styles on top of system.css in internal/server/web/static/app.css
+- [x] T021 [P] [US1] Write tests for `clanker ui`: refuses outside a workspace; refuses when server.json names a live process and prints its address; replaces a stale server.json; `--port` in use exits 1 naming the port; `--json` prints url, port and pid; context cancel removes server.json, in cmd/clanker/ui_test.go
+- [x] T022 [US1] Implement `clanker ui [--port] [--no-open]`: build the server, write server.json, print the address per contracts/cli.md, open the browser with `open`/`xdg-open` (failure logged, server keeps running), stop on SIGINT/SIGTERM via signal.NotifyContext and remove server.json, in cmd/clanker/ui.go
+- [x] T023 [US1] Inject a slog text handler on stderr from the composition root and pass it to the server (research R11) in cmd/clanker/main.go
 
 **Checkpoint**: quickstart section 2 passes.
 
@@ -90,8 +90,8 @@ description: "Task list for local UI foundations and events"
 
 - [x] T024 [P] [US2] Write `node --test` tests for note normalization (newlines and tabs to spaces, collapsed runs, trimmed, 500-character limit) in internal/server/web/test/note.test.js
 - [x] T025 [P] [US2] Implement the pure note module per research R10 in internal/server/web/static/js/note.js
-- [ ] T026 [P] [US2] Write tests for `POST /jobs/{id}/status`: 200 with the updated row and file and one event with data-model.md Event.from, Event.to, Event.note; same status 409 with the CLI message and no write, no event; unknown status, note over 500 characters, bad JSON 400; missing job 404; job changed on disk since page load uses the on-disk status as `from`, in internal/server/handlers_test.go
-- [ ] T027 [US2] Implement the status handler with server-side normalization of data-model.md Status change request.note and validation of Status change request.status, using `UpdateJobEmit`, in internal/server/handlers.go
+- [x] T026 [P] [US2] Write tests for `POST /jobs/{id}/status`: 200 with the updated row and file and one event with data-model.md Event.from, Event.to, Event.note; same status 409 with the CLI message and no write, no event; unknown status, note over 500 characters, bad JSON 400; missing job 404; job changed on disk since page load uses the on-disk status as `from`, in internal/server/handlers_test.go
+- [x] T027 [US2] Implement the status handler with server-side normalization of data-model.md Status change request.note and validation of Status change request.status, using `UpdateJobEmit`, in internal/server/handlers.go
 - [ ] T028 [US2] Implement the dialog flow (open on select change, Cancel restores the previous value, Confirm POSTs JSON, errors shown in the dialog, row replaced with the response) in internal/server/web/static/js/status.js
 - [ ] T029 [US2] Implement the entry module wiring status.js and live.js in internal/server/web/static/js/main.js
 

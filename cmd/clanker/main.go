@@ -2,11 +2,15 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -23,29 +27,41 @@ const (
 
 func main() {
 	cwd, _ := os.Getwd()
-	os.Exit(run(os.Args[1:], env{
-		getenv: os.Getenv,
-		cwd:    cwd,
-		now:    time.Now,
-		stdout: os.Stdout,
-		stderr: os.Stderr,
-	}))
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	code := run(os.Args[1:], env{
+		ctx:     ctx,
+		getenv:  os.Getenv,
+		cwd:     cwd,
+		now:     time.Now,
+		openURL: openBrowser,
+		stdout:  os.Stdout,
+		stderr:  os.Stderr,
+	})
+	stop()
+	os.Exit(code)
 }
 
 // env is everything the process takes from the outside world.
 type env struct {
-	getenv func(string) string
-	cwd    string
-	now    func() time.Time
-	stdout io.Writer
-	stderr io.Writer
+	// ctx ends when the process is asked to stop; long-running commands obey it.
+	ctx     context.Context
+	getenv  func(string) string
+	cwd     string
+	now     func() time.Time
+	openURL func(string) error
+	stdout  io.Writer
+	stderr  io.Writer
 }
 
 // app is what every command receives once flags are parsed.
 type app struct {
-	cfg    Config
-	now    func() time.Time
-	stdout io.Writer
+	cfg     Config
+	ctx     context.Context
+	log     *slog.Logger
+	now     func() time.Time
+	openURL func(string) error
+	stdout  io.Writer
+	stderr  io.Writer
 }
 
 type usageError struct{ err error }
@@ -53,7 +69,20 @@ type usageError struct{ err error }
 func (e usageError) Error() string { return e.err.Error() }
 
 func run(args []string, e env) int {
-	a := &app{now: e.now, stdout: e.stdout}
+	if e.ctx == nil {
+		e.ctx = context.Background()
+	}
+	if e.openURL == nil {
+		e.openURL = func(string) error { return nil }
+	}
+	a := &app{
+		ctx:     e.ctx,
+		log:     slog.New(slog.NewTextHandler(e.stderr, nil)),
+		now:     e.now,
+		openURL: e.openURL,
+		stdout:  e.stdout,
+		stderr:  e.stderr,
+	}
 	var (
 		workspaceFlag string
 		jsonFlag      bool
@@ -83,6 +112,7 @@ func run(args []string, e env) int {
 		newJobCmd(a),
 		newValidateCmd(a),
 		newVersionCmd(a),
+		newUICmd(a),
 	)
 
 	err := root.Execute()
@@ -92,6 +122,10 @@ func run(args []string, e env) int {
 	var silent silentError
 	if errors.As(err, &silent) {
 		return exitFail
+	}
+	var exit exitError
+	if errors.As(err, &exit) {
+		return exit.code
 	}
 	code := exitFail
 	var usage usageError
@@ -115,6 +149,11 @@ func run(args []string, e env) int {
 type silentError struct{}
 
 func (silentError) Error() string { return "failed" }
+
+// exitError ends the command with a code and no message.
+type exitError struct{ code int }
+
+func (e exitError) Error() string { return fmt.Sprintf("exit %d", e.code) }
 
 // args validates the positional argument count as a usage error.
 func args(n int) cobra.PositionalArgs {
