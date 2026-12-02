@@ -91,6 +91,11 @@ Rationale: one person maintains this; every layer that is not needed today is a 
 - Tests: table tests per package, golden files for the job format and the importer, HTTP tests
   for the server security rules.
 - `make lint` and `make test` MUST pass locally before a push.
+- Changes are pushed directly to `main`; there are no pull requests. Traceability lives in the
+  repository instead: every feature has its directory under `specs/` (spec, plan, tasks), each
+  commit belongs to one task or one documented decision, `tasks.md` checkboxes are ticked in the
+  commit that completes the task, and decisions taken during a feature are recorded in its spec
+  (Clarifications) or plan before the code that depends on them.
 - Commits follow Conventional Commits (`type(scope): description`). Version bumps and
   breaking-change markers are decided by the maintainer, not by the agent.
 
@@ -98,7 +103,7 @@ Rationale: one person maintains this; every layer that is not needed today is a 
 
 - Releases are cut from a git tag (`vX.Y.Z`) and built only by goreleaser: archives for every
   supported platform, checksums, and a changelog from the conventional commits.
-- The same goreleaser run publishes the Homebrew formula to the project's tap, so
+- The same goreleaser run publishes the Homebrew cask to the project's tap, so
   `brew install` and the GitHub release always carry the same version.
 - The two supported install paths are `go install` (see Technical Constraints) and Homebrew.
   No other installer is maintained.
@@ -120,4 +125,4 @@ with a new version:
 
 Runtime guidance for agents lives in `docs/design.md` and `skills/job-apply/SKILL.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
