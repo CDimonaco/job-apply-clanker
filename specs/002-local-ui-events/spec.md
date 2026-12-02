@@ -133,7 +133,7 @@ person's name (constitution principle IV).
 **Acceptance Scenarios**:
 
 1. **Given** the server, **When** any request arrives without a valid session, **Then** it is
-   refused, except the one-time authorization link.
+   refused, except the authorization link.
 2. **Given** the authorization link, **When** the browser opens it, **Then** the session is
    granted and the browser is redirected to the page without the secret in the address bar.
 3. **Given** a request whose Host is not the loopback address and port of this server,
@@ -206,6 +206,9 @@ sort function fails `make test`.
   (server, security, events, live updates, frontend structure and tooling) plus a minimal page
   that exercises them: a job list and the status change. Layout, filters, sorting and the Job
   window move to a later UI spec, discussed before it is written.
+- Q (planning): one-time authorization link or valid for the server's lifetime? A: Valid for
+  the server's lifetime, so a closed tab can be reopened from the printed address; the secret
+  is only in an owner-only file and the person's own browser.
 
 ## Requirements *(mandatory)*
 
@@ -217,10 +220,11 @@ sort function fails `make test`.
   on `--port` when given.
 - **FR-002**: At start it MUST create a new random secret, record port, process id and secret
   in the workspace's server info file readable only by its owner, and open the browser on the
-  one-time authorization address unless `--no-open`.
+  authorization address unless `--no-open`.
 - **FR-003**: The authorization address MUST exchange the secret for a session cookie that is
   not readable by scripts and not sent cross-site, then redirect to the page without the
-  secret.
+  secret. The secret stays valid while the server runs, so the printed address reopens a
+  closed tab.
 - **FR-004**: Every other request MUST carry a valid session; every request MUST have a Host
   equal to the loopback address or `localhost` with the server's port; every state-changing
   request MUST have an Origin equal to the server's own origin.
@@ -283,7 +287,7 @@ sort function fails `make test`.
 
 - **Server info**: port, process id, secret, start time of the running UI; one per workspace;
   owner-only.
-- **Session**: browser authorization granted by the one-time address; lives as long as the
+- **Session**: browser authorization granted by the authorization address; lives as long as the
   server process.
 - **Event**: seq, at, type, job, plus type fields (`status.changed`: from, to, note).
   Append-only log per workspace.
