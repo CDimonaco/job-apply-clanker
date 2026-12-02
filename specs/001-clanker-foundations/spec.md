@@ -172,6 +172,9 @@ formula file.
 - Q: Where does the original Dove text go, given that the tracker truncates lists and the job
   contract has no field for it? A: A new optional frontmatter field `locations_raw`, with
   `docs/design.md` and `validate` updated in this feature.
+- Q: SC-002 asked for 95% of rows without warning, but 41 of 203 tracker rows have truncated or
+  missing location text. A: Warnings on those rows are correct; SC-002 now covers only rows
+  with complete location text.
 
 ## Requirements *(mandatory)*
 
@@ -292,8 +295,9 @@ formula file.
 
 - **SC-001**: Importing the current tracker (about 200 rows) into an empty workspace takes
   under 5 seconds and produces one job file per row, with zero validation errors.
-- **SC-002**: At least 95% of tracker rows import with no warning; every row with a warning is
-  named in the import report.
+- **SC-002**: Every tracker row whose location text is complete (no truncation marker, no
+  placeholder such as `regione non specificata`) imports with no warning; every row with a
+  warning is named in the import report.
 - **SC-003**: No tracker information is lost on import: for every row, status, notes, link,
   range text and location text can be found in the resulting job file.
 - **SC-004**: 100 concurrent `job note` calls on the same job leave exactly 100 new history

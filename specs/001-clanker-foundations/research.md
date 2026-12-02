@@ -92,10 +92,7 @@ No open NEEDS CLARIFICATION came from the spec. These are the decisions the plan
 - Rationale: the tracker uses about 50 distinct tokens; a full ISO table is unneeded. Survey of
   the current tracker: `regione non specificata` (9 rows) and truncated lists are the main
   warning sources, 41 of 203 rows (20%), well above the 5% SC-002 allows.
-- Open point for tasks: SC-002 (95% without warning) is not reachable with the current tracker
-  data whatever the mapper does, because the warnings come from truncated or missing data. The
-  plan keeps the warnings (they are true) and proposes adjusting SC-002 to "every row whose
-  location text is complete maps without warning".
+- SC-002 was reworded on 2026-12-02 to cover only rows with complete location text.
 
 ## R11. Range parsing
 

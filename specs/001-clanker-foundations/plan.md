@@ -44,12 +44,10 @@ a Homebrew cask, and `go install` support. Details in [research.md](research.md)
 | V. Simplicity | Two dependencies from the approved list; one config struct built in `cmd/clanker`; slog only; no interfaces with one implementation | Pass |
 | Technical Constraints | Go, macOS and Linux, `go install` works (no cgo, nothing generated); `docs/design.md` updated for `locations_raw` | Pass |
 | Development Workflow | Makefile `lint`/`test`/`build`, CI calls them on both OSes | Pass |
-| Distribution | goreleaser on tags, cask in `cdimonaco/homebrew-tap`, `version` from ldflags or build info | Pass, see note |
+| Distribution | goreleaser on tags, cask in `cdimonaco/homebrew-tap`, `version` from ldflags or build info | Pass |
 
-Note on Distribution: the constitution says "Homebrew formula". goreleaser 2.16 deprecates
-`brews` (formula) in favour of `homebrew_casks` (R14). The plan uses a cask; the install command
-for the person is the same. If the maintainer wants the constitution's wording to match, that is
-a PATCH amendment.
+Note on Distribution: goreleaser 2.16 deprecates `brews` (formula) in favour of
+`homebrew_casks` (R14). Constitution 1.1.0 names the cask.
 
 Post-design re-check (after data model and contracts): no change, all pass.
 
@@ -108,10 +106,8 @@ Dependency direction: `cmd/clanker` uses `workspace`, `job`, `importer`; `worksp
 
 ## Points for tasks and review
 
-- SC-002 (95% of rows without warning) cannot be met with the current tracker: 41 of 203
-  rows have truncated (`e altri N`) or missing (`regione non specificata`) location text (R10).
-  Proposal: reword SC-002 to "every row with complete location text maps without warning".
-  Needs the maintainer's ok before `/speckit-tasks`.
+- SC-002 reworded on 2026-12-02 (41 of 203 tracker rows have truncated or missing location
+  text; warnings on them are correct).
 - `docs/design.md` gets `locations_raw` and the cask wording in the same change as the code.
 - Verify at implementation: golangci-lint action install-only input (R13), cask install on
   Linux Homebrew (R14).
