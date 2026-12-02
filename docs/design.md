@@ -161,7 +161,7 @@ Writes from the CLI and from the server go through the same package, under an ex
 
 ## Web UI
 
-Vanilla HTML, CSS and one JS module, styled with system.css (classic Mac OS look), all embedded with `go:embed`. No Node toolchain.
+No framework and no build step. The server renders pages with Go `html/template` from partial templates (layout, one file per window, fragments such as the job row reused by SSE updates). CSS is system.css (classic Mac OS look) plus a small project stylesheet. JS is vanilla ES modules loaded natively by the browser, one responsibility per module (table sorting and filters, SSE client, dialogs, review form rules); the logic that does not touch the DOM sits in its own modules and is tested with `node --test`. Everything is embedded with `go:embed` and served as is. Node is used only in development for ESLint, Prettier and tests.
 
 - Main window: a table of jobs (company, role, locations, Italy flag, range, status, apply state), filters for status, Italy and company, sorting by column. Status is a dropdown per row; changing it asks for an optional note in a small dialog and emits `status.changed`.
 - Apply button per row, disabled while an application is in flight; the apply state is shown as text ("waiting for agent", "drafting", "ready for review").

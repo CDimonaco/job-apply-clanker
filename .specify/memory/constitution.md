@@ -58,7 +58,17 @@ person's name; other local processes and web pages must not reach it.
 
 - Standard library first. A new dependency needs a written reason in the plan; the approved
   set is cobra, go.yaml.in/yaml/v3, fsnotify and goldmark.
-- The web UI is vanilla HTML, CSS and JS embedded with `go:embed`. No Node toolchain.
+- The web UI uses no framework and no build step: Go `html/template` with partial templates
+  (one file per page and per reusable fragment), CSS, and vanilla JS as native ES modules, all
+  embedded with `go:embed` and served exactly as they are in the repository. No bundler, no
+  transpiler, no generated assets, so `go install` keeps working.
+- JS is split into small modules with one responsibility each; logic that does not touch the
+  DOM (sorting, filtering, form rules, event parsing) lives in modules with no DOM access so it
+  can be tested directly. A single catch-all script is not allowed.
+- Node is a development-only tool: ESLint for linting, Prettier for formatting, and the
+  built-in `node --test` runner for tests, pinned in `package.json` and `package-lock.json`.
+  No npm package is shipped or loaded at runtime; a third-party browser library, if ever
+  needed, is vendored as a single file with a written reason in the plan.
 - Configuration enters once, through one validated struct built in `cmd/clanker`, and is
   injected into packages. No env reads elsewhere, no package-level singletons, no silent
   defaults for invalid config.
@@ -86,10 +96,11 @@ Rationale: one person maintains this; every layer that is not needed today is a 
 ## Development Workflow
 
 - The Makefile is the single entry point for development tasks: at least `make lint`
-  (golangci-lint), `make test` (`go test -race ./...`) and `make build`. CI MUST call the same
+  (golangci-lint, ESLint, Prettier check), `make fmt`, `make test` (`go test -race ./...` and
+  `node --test`) and `make build`. CI MUST call the same
   targets, so local runs and CI never diverge.
 - Tests: table tests per package, golden files for the job format and the importer, HTTP tests
-  for the server security rules.
+  for the server security rules and for the rendered templates, `node --test` for JS modules.
 - `make lint` and `make test` MUST pass locally before a push.
 - Changes are pushed directly to `main`; there are no pull requests. Traceability lives in the
   repository instead: every feature has its directory under `specs/` (spec, plan, tasks), each
@@ -125,4 +136,4 @@ with a new version:
 
 Runtime guidance for agents lives in `docs/design.md` and `skills/job-apply/SKILL.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
