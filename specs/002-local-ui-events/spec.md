@@ -1,4 +1,4 @@
-# Feature Specification: local UI and events
+# Feature Specification: local UI foundations and events
 
 **Feature Branch**: `002-local-ui-events`
 
@@ -14,19 +14,17 @@ Actors: the **person**, who uses the browser UI; the **agent**, which runs `clan
 and reads the events the person's actions produce; any **other local process or web page**,
 which must not be able to use the UI.
 
-### User Story 1 - See and filter my jobs in the browser (Priority: P1)
+### User Story 1 - Open the UI and see my jobs (Priority: P1)
 
-The person runs `clanker ui` in the workspace. A browser tab opens on a page that lists every
-job in a table: company, role, locations, Italy flag, range, status and apply state. They
-filter by status, by "open to Italy" and by company, and sort by any column. Clicking a row
-opens the Job window with the posting text, the history log and a link to the posting.
+The person runs `clanker ui` in the workspace. A browser tab opens, already authorized, on a
+page that lists every job with company, role and status. This page is deliberately minimal:
+it exists to exercise the server, the templates, the live updates and the event log. Its real
+layout (columns, filters, sorting, Job window) is a later UI spec.
 
-**Why this priority**: it replaces scrolling a 200-row markdown table, and every later UI
-feature (apply, review) sits on this page.
+**Why this priority**: every later UI feature sits on this server and page structure.
 
-**Independent Test**: on a workspace imported from the sample tracker, start the UI, open the
-page, apply the Italy filter and sort by company: the visible rows match `clanker job list
---italy` in the same order; open one job and see its history.
+**Independent Test**: on a workspace imported from the sample tracker, start the UI with
+`--no-open`, open the printed address: the page lists the same jobs as `clanker job list`.
 
 **Acceptance Scenarios**:
 
@@ -35,17 +33,8 @@ page, apply the Italy filter and sort by company: the visible rows match `clanke
    terminal prints the address and how to stop the server.
 2. **Given** `--no-open`, **When** the UI starts, **Then** no browser opens and the full
    address to open is printed.
-3. **Given** the page, **When** the person sets status `NOT_APPLIED`, ticks Italy and types a
-   company, **Then** only matching rows remain and the count of shown/total rows updates.
-4. **Given** the page, **When** the person clicks a column header, **Then** rows sort by that
-   column; clicking again reverses the order.
-5. **Given** filters and sorting set, **When** the person reloads the page, **Then** the same
-   filters and sorting are still applied.
-6. **Given** a row, **When** the person opens it, **Then** the Job window shows the posting
-   body rendered as formatted text, every history entry with date, status and note, and a
-   link that opens the posting in a new tab.
-7. **Given** a job file that does not parse, **When** the page loads, **Then** the other jobs
-   still show and a notice names the broken file and suggests `clanker validate`.
+3. **Given** the page, **When** it loads, **Then** it lists every readable job with company,
+   role and status, in the order of `clanker job list`.
 
 ---
 
@@ -107,8 +96,8 @@ exits 2 when the timeout expires.
 
 ### User Story 4 - Changes made by the agent appear live (Priority: P2)
 
-While the page is open, the agent edits jobs from the CLI (status, notes, imports). The table
-and an open Job window update without a reload.
+While the page is open, the agent edits jobs from the CLI (status, notes, imports). The list
+updates without a reload.
 
 **Why this priority**: the person and the agent work at the same time; a stale page leads to
 wrong decisions, but a reload is an acceptable fallback.
@@ -120,12 +109,10 @@ new rows appear.
 **Acceptance Scenarios**:
 
 1. **Given** the page is open, **When** a job file changes on disk, **Then** its row updates
-   within 2 seconds and keeps the current filters and sorting.
+   within 2 seconds.
 2. **Given** the page is open, **When** a job file is created or deleted, **Then** the row
    appears or disappears.
-3. **Given** the Job window of a job is open, **When** that job changes, **Then** the window
-   shows the new history.
-4. **Given** the connection drops (laptop sleep, server restart), **When** it comes back,
+3. **Given** the connection drops (laptop sleep, server restart), **When** it comes back,
    **Then** the page resynchronizes without a manual reload, or shows that it is offline while
    the server is down.
 
@@ -197,7 +184,9 @@ sort function fails `make test`.
   nothing written, no event.
 - Note text with newlines or very long text: stored as one line (newlines become spaces), at
   most 500 characters, rejected beyond.
-- Posting body with raw HTML or scripts: shown as text, never executed.
+- Job values containing HTML or scripts (company, role, note): shown as text, never executed.
+- A job file that does not parse: left out of the page; the server logs which file and the
+  page shows how many files were skipped.
 - `events.jsonl` with a corrupted last line (crash mid-write): readers skip it and report it on
   stderr; the next event still gets the next seq.
 - Cursor file missing: treated as 0 (all events unread). Cursor pointing beyond the last
@@ -208,6 +197,15 @@ sort function fails `make test`.
   changes in batches, not one refresh per file.
 - Node missing on the maintainer's machine: `make lint` and `make test` fail with a message
   saying Node is required for the frontend checks; `make build` still works.
+
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: Should this spec decide the UI's features or only its foundations? A: Foundations only
+  (server, security, events, live updates, frontend structure and tooling) plus a minimal page
+  that exercises them: a job list and the status change. Layout, filters, sorting and the Job
+  window move to a later UI spec, discussed before it is written.
 
 ## Requirements *(mandatory)*
 
@@ -230,18 +228,12 @@ sort function fails `make test`.
   access.
 - **FR-006**: At shutdown the server MUST remove its server info file; at start it MUST refuse
   to run when the file names a live process, and replace it otherwise.
-- **FR-007**: The page MUST NOT execute content from job files: posting bodies are rendered as
-  formatted text with raw HTML disabled, and all values are escaped.
+- **FR-007**: The page MUST NOT execute content from job files: every value is escaped.
 
-**Main window**
+**Main page**
 
-- **FR-008**: The page MUST list every job with company, role, locations, Italy flag, range
-  (published text), status and apply state (`—` when there is none).
-- **FR-009**: Filters for status (any or one), Italy (on/off) and company (case-insensitive
-  substring), combined with AND; sorting by any column, toggling direction; filters and
-  sorting kept in the page address so reload and back/forward keep them.
-- **FR-010**: Jobs whose file does not parse MUST be listed in a notice naming the file, and
-  MUST NOT prevent the others from showing.
+- **FR-008**: The page MUST list every readable job with company, role and status, in the
+  order of `clanker job list`, and show how many job files could not be read.
 
 **Status change**
 
@@ -253,17 +245,10 @@ sort function fails `make test`.
 - **FR-013**: Changing to the current status MUST be refused with the CLI's message; nothing
   is written and no event is recorded.
 
-**Job window**
-
-- **FR-014**: The Job window MUST show company, role, locations (codes and original text),
-  range, status, the posting body as formatted text, every history entry, and a link to the
-  posting that opens in a new tab.
-
 **Live updates**
 
 - **FR-015**: When files in `jobs/` are created, changed or deleted, open pages MUST update the
-  affected rows and an open Job window within 2 seconds, keeping filters and sorting; bursts
-  of changes MUST be coalesced.
+  affected rows within 2 seconds; bursts of changes MUST be coalesced.
 - **FR-016**: After a lost connection the page MUST resynchronize automatically and show an
   offline state while the server is unreachable.
 
@@ -285,9 +270,9 @@ sort function fails `make test`.
 
 - **FR-022**: Pages MUST be built from partial templates: a layout, one file per window, and
   the row fragment reused for full renders and live updates.
-- **FR-023**: Browser code MUST be ES modules with one responsibility each (filters and
-  sorting, live updates, dialogs, table rendering, address state); logic without DOM access
-  lives in its own modules and has tests.
+- **FR-023**: Browser code MUST be ES modules with one responsibility each (live updates,
+  status dialog, row rendering, ...); logic without DOM access lives in its own modules and
+  has tests.
 - **FR-024**: `make lint` MUST run ESLint and a Prettier check on JS and CSS, `make fmt` MUST
   apply Prettier, `make test` MUST run the JS tests, with versions pinned in the lock file; CI
   MUST install Node and run the same targets.
@@ -303,14 +288,14 @@ sort function fails `make test`.
 - **Event**: seq, at, type, job, plus type fields (`status.changed`: from, to, note).
   Append-only log per workspace.
 - **Cursor**: the seq of the last event the agent consumed; one per workspace.
-- **Job row**: the projection of a job shown in the table (fields of FR-008 plus id).
+- **Job row**: the projection of a job shown on the page (id, company, role, status).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: With the 203 jobs of the real tracker, the page is usable within 1 second of
-  opening, and filtering or sorting updates the table within 100 ms.
+  opening.
 - **SC-002**: A status changed in the UI reaches an agent blocked on `clanker events --wait`
   within 1 second.
 - **SC-003**: A change made from the CLI shows up in an open page within 2 seconds, in 100% of
@@ -319,21 +304,18 @@ sort function fails `make test`.
   missing Origin on writes, invalid id) are refused in the automated tests.
 - **SC-005**: No event is lost or delivered twice across 100 UI status changes interleaved with
   agent reads, and seq numbers have no gaps.
-- **SC-006**: A person can find every job open to Italy that they have not applied to, and
-  record an application with a note, in under 30 seconds.
 
 ## Assumptions
 
 - Single person, single browser, one agent reading events per workspace.
 - The server runs only while the person wants it; there is no background service.
-- `apply` is still null for every job; the apply state column shows `—` until the apply
-  pipeline feature.
-- Posting bodies are mostly empty until the ATS fetch feature; the Job window handles an empty
-  `## Description`.
 - system.css is vendored as a single file with its license, per the constitution rule on
   third-party browser files.
 - Node is needed only by the maintainer for lint, format and tests; users of the binary never
   need it.
 - macOS and Linux; the browser is opened with the platform's default opener.
-- Out of scope: Apply button and apply pipeline, Review window, base CV upload, CV render, ATS
-  fetch, skill install, events other than `status.changed`.
+- Out of scope, for a later UI spec to be discussed first: the real page layout and columns
+  (locations, Italy flag, range, apply state), filters, sorting, the Job window with posting
+  text and history.
+- Out of scope, for later features: Apply button and apply pipeline, Review window, base CV
+  upload, CV render, ATS fetch, skill install, events other than `status.changed`.

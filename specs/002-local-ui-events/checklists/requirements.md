@@ -1,4 +1,4 @@
-# Specification Quality Checklist: local UI and events
+# Specification Quality Checklist: local UI foundations and events
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-02
@@ -32,4 +32,5 @@
 ## Notes
 
 - Command names, file names in the workspace, and the frontend tooling named in US6/FR-022 to FR-025 are requirements from the user and the constitution (1.2.0), not implementation choices. The server internals (routes, session storage, file watching, wait mechanism) are left to the plan.
-- Defaults taken without asking: CLI commands do not emit events (FR-018); notes are one line of at most 500 characters; filters live in the page address; a second UI on the same workspace is refused.
+- Defaults taken without asking: CLI commands do not emit events (FR-018); notes are one line of at most 500 characters; a second UI on the same workspace is refused.
+- Reduced on 2026-12-02 to foundations plus a minimal page (see spec Clarifications). FR-009, FR-010 and FR-014 were removed; the remaining numbers are kept so references stay stable.
