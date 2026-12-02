@@ -1,0 +1,205 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"text/tabwriter"
+
+	"github.com/spf13/cobra"
+
+	"github.com/cdimonaco/job-apply-clanker/internal/job"
+	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
+)
+
+func newJobCmd(a *app) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "job",
+		Short: "List, show and update jobs",
+		Args:  args(0),
+	}
+	cmd.AddCommand(newJobListCmd(a), newJobShowCmd(a), newJobStatusCmd(a), newJobNoteCmd(a))
+	return cmd
+}
+
+type listItem struct {
+	ID        string     `json:"id"`
+	Company   string     `json:"company"`
+	Title     string     `json:"title"`
+	Locations []string   `json:"locations"`
+	Italy     bool       `json:"italy"`
+	Comp      job.Comp   `json:"comp"`
+	Status    job.Status `json:"status"`
+}
+
+func newJobListCmd(a *app) *cobra.Command {
+	var (
+		status  string
+		italy   bool
+		company string
+	)
+	cmd := &cobra.Command{
+		Use:   "list",
+		Short: "List jobs, sorted by company and title",
+		Args:  args(0),
+		RunE: func(*cobra.Command, []string) error {
+			if status != "" && !job.Status(status).Valid() {
+				return usageError{fmt.Errorf("unknown status %q (want one of %s)", status, statusList())}
+			}
+			ws, err := a.workspace()
+			if err != nil {
+				return err
+			}
+			ids, err := ws.JobIDs()
+			if err != nil {
+				return err
+			}
+			items := []listItem{}
+			for _, id := range ids {
+				j, _, err := ws.ReadJob(id)
+				if err != nil {
+					return fmt.Errorf("%w (run \"clanker validate\")", err)
+				}
+				if status != "" && j.Status != job.Status(status) ||
+					italy && !j.Italy ||
+					company != "" && !strings.EqualFold(j.Company, company) {
+					continue
+				}
+				items = append(items, listItem{j.ID, j.Company, j.Title, j.Locations, j.Italy, j.Comp, j.Status})
+			}
+			sort.SliceStable(items, func(x, y int) bool {
+				cx, cy := strings.ToLower(items[x].Company), strings.ToLower(items[y].Company)
+				if cx != cy {
+					return cx < cy
+				}
+				return strings.ToLower(items[x].Title) < strings.ToLower(items[y].Title)
+			})
+			return a.print(items, func(w io.Writer) error {
+				tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+				_, _ = fmt.Fprintln(tw, "ID\tCOMPANY\tTITLE\tLOCATIONS\tIT\tRANGE\tSTATUS")
+				for _, it := range items {
+					it2 := ""
+					if it.Italy {
+						it2 = "yes"
+					}
+					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.ID, it.Company, it.Title,
+						strings.Join(it.Locations, " "), it2, it.Comp.Raw, it.Status)
+				}
+				return tw.Flush()
+			})
+		},
+	}
+	cmd.Flags().StringVar(&status, "status", "", "only jobs with this status ("+statusList()+")")
+	cmd.Flags().BoolVar(&italy, "italy", false, "only jobs open to Italy")
+	cmd.Flags().StringVar(&company, "company", "", "only jobs at this company (case-insensitive)")
+	return cmd
+}
+
+type showOutput struct {
+	job.Job
+	Body string `json:"body"`
+}
+
+func newJobShowCmd(a *app) *cobra.Command {
+	return &cobra.Command{
+		Use:   "show <id>",
+		Short: "Print a job",
+		Args:  args(1),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			ws, err := a.workspace()
+			if err != nil {
+				return err
+			}
+			j, body, err := ws.ReadJob(argv[0])
+			if err != nil {
+				return err
+			}
+			return a.print(showOutput{j, body}, func(w io.Writer) error {
+				data, err := os.ReadFile(filepath.Join(ws.Dir, workspace.RelJobPath(j.ID)))
+				if err != nil {
+					return err
+				}
+				_, err = w.Write(data)
+				return err
+			})
+		},
+	}
+}
+
+func newJobStatusCmd(a *app) *cobra.Command {
+	var note string
+	cmd := &cobra.Command{
+		Use:   "status <id> <STATUS>",
+		Short: "Change the status of a job and record it in its history",
+		Args:  args(2),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			status := job.Status(argv[1])
+			if !status.Valid() {
+				return usageError{fmt.Errorf("unknown status %q (want one of %s)", argv[1], statusList())}
+			}
+			return a.update(argv[0], func(j *job.Job) error {
+				if j.Status == status {
+					return fmt.Errorf("status is already %s; use \"clanker job note\" to add a note", status)
+				}
+				j.Append(a.today(), status, note)
+				return nil
+			})
+		},
+	}
+	cmd.Flags().StringVar(&note, "note", "", "note recorded with the change")
+	return cmd
+}
+
+func newJobNoteCmd(a *app) *cobra.Command {
+	return &cobra.Command{
+		Use:   "note <id> <text>",
+		Short: "Add a note to the history of a job",
+		Args:  args(2),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			if strings.TrimSpace(argv[1]) == "" {
+				return usageError{errors.New("the note is empty")}
+			}
+			return a.update(argv[0], func(j *job.Job) error {
+				j.Append(a.today(), j.Status, argv[1])
+				return nil
+			})
+		},
+	}
+}
+
+// update applies fn to a job under the workspace lock and prints the result
+// as "job show" does.
+func (a *app) update(id string, fn func(*job.Job) error) error {
+	ws, err := a.workspace()
+	if err != nil {
+		return err
+	}
+	if _, err := ws.UpdateJob(id, fn); err != nil {
+		return err
+	}
+	j, body, err := ws.ReadJob(id)
+	if err != nil {
+		return err
+	}
+	return a.print(showOutput{j, body}, func(w io.Writer) error {
+		last := j.History[len(j.History)-1]
+		line := fmt.Sprintf("%s: %s on %s", j.ID, last.Status, last.At)
+		if last.Note != "" {
+			line += ": " + last.Note
+		}
+		_, err := fmt.Fprintln(w, line)
+		return err
+	})
+}
+
+func statusList() string {
+	s := make([]string, len(job.Statuses))
+	for i, st := range job.Statuses {
+		s[i] = string(st)
+	}
+	return strings.Join(s, ", ")
+}

@@ -80,6 +80,7 @@ func run(args []string, e env) int {
 	root.AddCommand(
 		newInitCmd(a),
 		newImportCmd(a),
+		newJobCmd(a),
 		newVersionCmd(a),
 	)
 

@@ -1,0 +1,161 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
+)
+
+// seeded returns a workspace holding the importer's golden job files.
+func seeded(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	if _, err := workspace.Init(dir); err != nil {
+		t.Fatal(err)
+	}
+	src := "../../internal/importer/testdata/golden/jobs"
+	entries, err := os.ReadDir(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		data, err := os.ReadFile(filepath.Join(src, e.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "jobs", e.Name()), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func listIDs(t *testing.T, dir string, argv ...string) []string {
+	t.Helper()
+	r := clanker(t, dir, append([]string{"job", "list", "--json"}, argv...)...)
+	if r.code != exitOK {
+		t.Fatalf("job list %v: %+v", argv, r)
+	}
+	var items []listItem
+	if err := json.Unmarshal([]byte(r.stdout), &items); err != nil {
+		t.Fatalf("%v: %q", err, r.stdout)
+	}
+	ids := []string{}
+	for _, it := range items {
+		ids = append(ids, it.ID)
+	}
+	return ids
+}
+
+func TestJobList(t *testing.T) {
+	dir := seeded(t)
+	all := listIDs(t, dir)
+	if len(all) != 15 || all[0] != "cobalt-data-senior-software-engineer-go-sdk-client-libraries" || all[len(all)-1] != "tidewater-senior-backend-engineer-3" {
+		t.Errorf("order: %v", all)
+	}
+	tests := []struct {
+		argv []string
+		want string
+	}{
+		{[]string{"--italy"}, "[cobalt-data-senior-software-engineer-go-sdk-client-libraries elmworks-infrastructure-security-engineer]"},
+		{[]string{"--status", "REJECTED"}, "[cobalt-data-senior-software-engineer-go-sdk-client-libraries]"},
+		{[]string{"--italy", "--status", "NOT_APPLIED"}, "[elmworks-infrastructure-security-engineer]"},
+		{[]string{"--company", "tidewater"}, "[tidewater-senior-backend-engineer tidewater-senior-backend-engineer-2 tidewater-senior-backend-engineer-3]"},
+		{[]string{"--company", "tele"}, "[]"},
+	}
+	for _, tt := range tests {
+		if got := listIDs(t, dir, tt.argv...); "["+strings.Join(got, " ")+"]" != tt.want {
+			t.Errorf("%v: got %v, want %s", tt.argv, got, tt.want)
+		}
+	}
+	if r := clanker(t, dir, "job", "list", "--status", "DONE"); r.code != exitUsage {
+		t.Errorf("bad status: exit %d", r.code)
+	}
+	if r := clanker(t, dir, "job", "list"); !strings.HasPrefix(r.stdout, "ID ") || strings.Count(r.stdout, "\n") != 16 {
+		t.Errorf("human table:\n%s", r.stdout)
+	}
+}
+
+func TestJobListEmpty(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := workspace.Init(dir); err != nil {
+		t.Fatal(err)
+	}
+	if r := clanker(t, dir, "job", "list", "--json"); r.code != exitOK || strings.TrimSpace(r.stdout) != "[]" {
+		t.Errorf("%+v", r)
+	}
+}
+
+func TestJobShow(t *testing.T) {
+	dir := seeded(t)
+	r := clanker(t, dir, "job", "show", "kestrel-backend-engineer", "--json")
+	var out map[string]any
+	if err := json.Unmarshal([]byte(r.stdout), &out); err != nil {
+		t.Fatalf("%v: %q", err, r.stdout)
+	}
+	if out["company"] != "Kestrel" || out["status"] != "DECLINED" || out["body"] != "\n## Description\n" || out["apply"] != nil {
+		t.Errorf("show: %v", out)
+	}
+	file, _ := os.ReadFile(filepath.Join(dir, "jobs", "kestrel-backend-engineer.md"))
+	if r := clanker(t, dir, "job", "show", "kestrel-backend-engineer"); r.stdout != string(file) {
+		t.Errorf("human show is not the file:\n%s", r.stdout)
+	}
+	for _, id := range []string{"missing-job", "../profile"} {
+		if r := clanker(t, dir, "job", "show", id); r.code != exitFail {
+			t.Errorf("%s: exit %d", id, r.code)
+		}
+	}
+}
+
+func TestJobStatusAndNote(t *testing.T) {
+	dir := seeded(t)
+	path := filepath.Join(dir, "jobs", "tidewater-senior-backend-engineer.md")
+	before, _ := os.ReadFile(path)
+
+	if r := clanker(t, dir, "job", "status", "tidewater-senior-backend-engineer", "APPLIED", "--note", "applied via Ashby"); r.code != exitOK {
+		t.Fatalf("status: %+v", r)
+	}
+	if r := clanker(t, dir, "job", "note", "tidewater-senior-backend-engineer", "recruiter replied"); r.code != exitOK {
+		t.Fatalf("note: %+v", r)
+	}
+	after, _ := os.ReadFile(path)
+
+	var removed, added []string
+	bl, al := strings.Split(string(before), "\n"), strings.Split(string(after), "\n")
+	for _, l := range bl {
+		if !strings.Contains(string(after), l+"\n") {
+			removed = append(removed, l)
+		}
+	}
+	for _, l := range al {
+		if !strings.Contains(string(before), l+"\n") && l != "" {
+			added = append(added, l)
+		}
+	}
+	wantAdded := []string{
+		"status: APPLIED",
+		"  - {at: 2026-12-02, status: APPLIED, note: applied via Ashby}",
+		"  - {at: 2026-12-02, status: APPLIED, note: recruiter replied}",
+	}
+	if strings.Join(removed, "|") != "status: NOT_APPLIED" || strings.Join(added, "|") != strings.Join(wantAdded, "|") {
+		t.Errorf("diff removed %q added %q", removed, added)
+	}
+
+	r := clanker(t, dir, "job", "status", "tidewater-senior-backend-engineer", "APPLIED")
+	if r.code != exitFail || !strings.Contains(r.stderr, "clanker job note") {
+		t.Errorf("same status: %+v", r)
+	}
+	if again, _ := os.ReadFile(path); string(again) != string(after) {
+		t.Error("refused status change wrote the file")
+	}
+	if r := clanker(t, dir, "job", "status", "tidewater-senior-backend-engineer", "DONE"); r.code != exitUsage {
+		t.Errorf("unknown status: exit %d", r.code)
+	}
+	if r := clanker(t, dir, "job", "note", "missing-job", "x"); r.code != exitFail {
+		t.Errorf("missing job: exit %d", r.code)
+	}
+}

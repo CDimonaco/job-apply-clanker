@@ -93,14 +93,14 @@ they cover.
 
 ### Tests for User Story 2
 
-- [ ] T031 [P] [US2] Write command tests against a temp workspace seeded from internal/job/testdata: list filters combined with AND and sorted (FR-019), `--company` case-insensitive, empty workspace gives `[]`, show prints frontmatter and body, status appends one entry and keeps earlier lines byte-identical, no-op status exits 1 pointing to `job note`, note keeps status, unknown or invalid id exits 1, in cmd/clanker/job_test.go
+- [x] T031 [P] [US2] Write command tests against a temp workspace seeded from internal/job/testdata: list filters combined with AND and sorted (FR-019), `--company` case-insensitive, empty workspace gives `[]`, show prints frontmatter and body, status appends one entry and keeps earlier lines byte-identical, no-op status exits 1 pointing to `job note`, note keeps status, unknown or invalid id exits 1, in cmd/clanker/job_test.go
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Implement `job list` with `--status` (values of data-model.md Job.status), `--italy`, `--company`, JSON array and aligned human table per contracts/cli.md in cmd/clanker/job.go
-- [ ] T033 [US2] Implement `job show` (JSON with all fields plus `body`; human output is the file) in cmd/clanker/job.go
-- [ ] T034 [US2] Implement `job status <id> <STATUS> [--note]` via `UpdateJob`, appending a data-model.md HistoryEntry (HistoryEntry.at today, HistoryEntry.status new status, HistoryEntry.note) and refusing the same status (FR-021) in cmd/clanker/job.go
-- [ ] T035 [US2] Implement `job note <id> <text>` via `UpdateJob`, appending a HistoryEntry with the current status (FR-022) in cmd/clanker/job.go
+- [x] T032 [US2] Implement `job list` with `--status` (values of data-model.md Job.status), `--italy`, `--company`, JSON array and aligned human table per contracts/cli.md in cmd/clanker/job.go
+- [x] T033 [US2] Implement `job show` (JSON with all fields plus `body`; human output is the file) in cmd/clanker/job.go
+- [x] T034 [US2] Implement `job status <id> <STATUS> [--note]` via `UpdateJob`, appending a data-model.md HistoryEntry (HistoryEntry.at today, HistoryEntry.status new status, HistoryEntry.note) and refusing the same status (FR-021) in cmd/clanker/job.go
+- [x] T035 [US2] Implement `job note <id> <text>` via `UpdateJob`, appending a HistoryEntry with the current status (FR-022) in cmd/clanker/job.go
 
 **Checkpoint**: quickstart.md section 3 passes.
 
