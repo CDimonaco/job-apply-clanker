@@ -39,14 +39,14 @@ description: "Task list for local UI foundations and events"
 
 **⚠️ CRITICAL**: no story work starts before this phase is done
 
-- [ ] T008 [P] Write tests for events: append assigns data-model.md Event.seq 1, 2, 3 under concurrency (50 goroutines, no gaps, no duplicates); Event.at is RFC 3339 UTC; a cut last line is closed and skipped by readers, next seq continues; ReadEvents with and without advance; Cursor missing, garbage, beyond last; concurrent readers deliver each event once (SC-005), in internal/workspace/events_test.go
-- [ ] T009 Implement Event (data-model.md Event.seq, Event.at, Event.type, Event.job, Event.from, Event.to, Event.note with omitempty), appendEventLocked, ReadEvents(advance) and the Cursor file per research R4 in internal/workspace/events.go
-- [ ] T010 Add `UpdateJobEmit(id, fn func(*job.Job) (*Event, error))` running the job write and the event append under one lock; `UpdateJob` delegates to it; test that a failed job write appends no event, in internal/workspace/workspace.go and internal/workspace/workspace_test.go
-- [ ] T011 [P] Write tests and implement server info per data-model.md ServerInfo.port, ServerInfo.pid, ServerInfo.token, ServerInfo.started_at: write with mode 0600 (temp file created 0600 then renamed), read, `Live()` via signal 0, remove, in internal/workspace/serverinfo.go and internal/workspace/serverinfo_test.go
-- [ ] T012 [P] Vendor system.css 0.1.11 with its LICENSE, the files its url() references (button.svg, button-default.svg, ChicagoFLF and ChiKareGo2 woff/woff2) and the font licenses; check every url() resolves, in internal/server/web/static/vendor/system.css/
-- [ ] T013 Create the embed and template set: layout, jobs page, `row` and `status-dialog` partials per research R8, in internal/server/web/web.go and internal/server/web/templates/
-- [ ] T014 Implement `server.New(Options{Workspace, Port, Log, Now})` with the chi router, Recoverer, route groups per research R1 (handlers stubbed with 501), listener on 127.0.0.1, `Run(ctx)` with graceful shutdown, in internal/server/server.go
-- [ ] T015 Implement row rendering helpers (job to row view, sort key per data-model.md Job row) in internal/server/render.go
+- [x] T008 [P] Write tests for events: append assigns data-model.md Event.seq 1, 2, 3 under concurrency (50 goroutines, no gaps, no duplicates); Event.at is RFC 3339 UTC; a cut last line is closed and skipped by readers, next seq continues; ReadEvents with and without advance; Cursor missing, garbage, beyond last; concurrent readers deliver each event once (SC-005), in internal/workspace/events_test.go
+- [x] T009 Implement Event (data-model.md Event.seq, Event.at, Event.type, Event.job, Event.from, Event.to, Event.note with omitempty), appendEventLocked, ReadEvents(advance) and the Cursor file per research R4 in internal/workspace/events.go
+- [x] T010 Add `UpdateJobEmit(id, fn func(*job.Job) (*Event, error))` running the job write and the event append under one lock; `UpdateJob` delegates to it; test that a failed job write appends no event, in internal/workspace/workspace.go and internal/workspace/workspace_test.go
+- [x] T011 [P] Write tests and implement server info per data-model.md ServerInfo.port, ServerInfo.pid, ServerInfo.token, ServerInfo.started_at: write with mode 0600 (temp file created 0600 then renamed), read, `Live()` via signal 0, remove, in internal/workspace/serverinfo.go and internal/workspace/serverinfo_test.go
+- [x] T012 [P] Vendor system.css 0.1.11 with its LICENSE, the files its url() references (button.svg, button-default.svg, ChicagoFLF and ChiKareGo2 woff/woff2) and the font licenses; check every url() resolves, in internal/server/web/static/vendor/system.css/
+- [x] T013 Create the embed and template set: layout, jobs page, `row` and `status-dialog` partials per research R8, in internal/server/web/web.go and internal/server/web/templates/
+- [x] T014 Implement `server.New(Options{Workspace, Port, Log, Now})` with the chi router, Recoverer, route groups per research R1 (handlers stubbed with 501), listener on 127.0.0.1, `Run(ctx)` with graceful shutdown, in internal/server/server.go
+- [x] T015 Implement row rendering helpers (job to row view, sort key per data-model.md Job row) in internal/server/render.go
 
 **Checkpoint**: events and server info tested; the router starts and serves 501 behind no guards yet.
 
@@ -88,8 +88,8 @@ description: "Task list for local UI foundations and events"
 
 **Independent Test**: quickstart section 4 (without `--wait`).
 
-- [ ] T024 [P] [US2] Write `node --test` tests for note normalization (newlines and tabs to spaces, collapsed runs, trimmed, 500-character limit) in internal/server/web/test/note.test.js
-- [ ] T025 [P] [US2] Implement the pure note module per research R10 in internal/server/web/static/js/note.js
+- [x] T024 [P] [US2] Write `node --test` tests for note normalization (newlines and tabs to spaces, collapsed runs, trimmed, 500-character limit) in internal/server/web/test/note.test.js
+- [x] T025 [P] [US2] Implement the pure note module per research R10 in internal/server/web/static/js/note.js
 - [ ] T026 [P] [US2] Write tests for `POST /jobs/{id}/status`: 200 with the updated row and file and one event with data-model.md Event.from, Event.to, Event.note; same status 409 with the CLI message and no write, no event; unknown status, note over 500 characters, bad JSON 400; missing job 404; job changed on disk since page load uses the on-disk status as `from`, in internal/server/handlers_test.go
 - [ ] T027 [US2] Implement the status handler with server-side normalization of data-model.md Status change request.note and validation of Status change request.status, using `UpdateJobEmit`, in internal/server/handlers.go
 - [ ] T028 [US2] Implement the dialog flow (open on select change, Cancel restores the previous value, Confirm POSTs JSON, errors shown in the dialog, row replaced with the response) in internal/server/web/static/js/status.js

@@ -1,0 +1,16 @@
+{{define "tbody"}}<tbody id="jobs" data-skipped="{{.Skipped}}">
+{{range .Rows}}{{template "row" .}}
+{{end}}</tbody>{{end}}
+
+{{define "jobs"}}<div class="window page">
+<div class="title-bar"><h1 class="title">Jobs</h1></div>
+<div class="window-pane">
+<p id="offline" class="notice" role="status" hidden>Offline, reconnecting...</p>
+<p id="skipped" class="notice" role="status"{{if not .Skipped}} hidden{{end}}><span id="skipped-count">{{.Skipped}}</span> job file(s) could not be read and are not shown. Run "clanker validate" to see why.</p>
+<table id="jobs-table">
+<thead><tr><th>Company</th><th>Role</th><th>Status</th></tr></thead>
+{{template "tbody" .}}
+</table>
+</div>
+</div>
+{{end}}

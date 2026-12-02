@@ -97,14 +97,22 @@
   - `templates/row.html` (`{{define "row"}}`, one `<tr>` with `id="job-<id>"`, a
     `data-sort` key `company\x00title` lowercased, and the status `<select>`),
   - `templates/status_dialog.html` (`{{define "status-dialog"}}`, a `<dialog>` with note field).
-  - `static/vendor/system.css/` (system.css 0.1.11 MIT with its LICENSE, the two button SVGs and
-    the ChicagoFLF and ChiKareGo2 fonts it references; font licenses checked and copied when
-    vendored), `static/app.css`, `static/js/*.js`.
+  - `static/vendor/system.css/` (system.css 0.1.11 MIT with its LICENSE and the two button SVGs
+    it references; no fonts, see below), `static/app.css`, `static/js/*.js`.
 - JS modules: `main.js` (wiring), `live.js` (EventSource, reconnect, resync), `status.js` (dialog
   flow and POST), `rows.js` (apply a patch to the table), and pure modules `note.js` (normalize
   and check a note), `order.js` (insert position from sort keys), `patch.js` (turn a patch into
   operations). Pure modules have tests in `internal/server/web/test/*.test.js`, outside
   `static/` so they are not embedded.
+- Fonts (checked while vendoring): the package ships ChicagoFLF ("All Rights Reserved" in the
+  font's name table), ChiKareGo2 and FindersKeepers (author only, no license stated) and Monaco
+  (CC BY-SA 3.0, share-alike). None clearly allows redistribution under this repository's
+  license, so none is vendored. The four `@font-face` rules are removed from the vendored
+  `system.css` (so no `url()` is left unresolved) and `app.css` maps the family names system.css
+  uses (`Chicago`, `Chicago_12`, `Geneva_9`, `Monaco`) to local system fonts with `local()`.
+- Row ordering attributes: `data-sort` with a NUL separator cannot survive `html/template`
+  (NUL in an attribute becomes U+FFFD, which sorts after letters). Rows carry `data-company` and
+  `data-title` (lowercased) instead, and `order.js` compares company, title, then id.
 - Status POST: `fetch` with JSON `{"status", "note"}`; the response is the updated row HTML.
   Errors come back as JSON `{"error"}` with 400, 404 or 409 and are shown in the dialog.
 
@@ -114,7 +122,8 @@
   eslint 10.16.0, @eslint/js 10.0.1, globals 17.15.0, prettier 3.10.1; `package-lock.json`
   committed; `.node-version` `25.9.0` read by `actions/setup-node`. Scripts: `lint` (ESLint and
   `prettier --check` on `internal/server/web/**/*.{js,css}` minus `vendor/`), `fmt`
-  (`prettier --write`), `test` (`node --test internal/server/web/test/`).
+  (`prettier --write`), `test` (`node --test "internal/server/web/test/*.test.js"`: Node 25 treats a bare directory argument as a
+  module path, so the glob is needed).
 - Makefile: `node_modules` target depending on `package-lock.json` runs `npm ci`; `lint` and
   `test` depend on it and fail with "Node is required for the frontend checks" when `npm` is
   missing; `build` does not depend on Node.

@@ -1,0 +1,16 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clanker</title>
+<link rel="stylesheet" href="/static/vendor/system.css/system.css">
+<link rel="stylesheet" href="/static/app.css">
+<script type="module" src="/static/js/main.js"></script>
+</head>
+<body>
+{{template "jobs" .}}
+{{template "status-dialog"}}
+</body>
+</html>
+{{end}}
