@@ -68,4 +68,4 @@ is checked after the repository is published.
 - Agent flow: diff shows only the status line and two added history lines; same-status change exits 1 pointing to `job note`.
 - Validation errors: bad status, renamed file and missing heading reported with file and field, exit 1.
 - Outside a workspace: exit 1 with the `clanker init` hint.
-- Release: `goreleaser check` clean, snapshot builds four archives, checksums and `dist/homebrew/Casks/clanker.rb`; the darwin arm64 binary prints its snapshot version. `go install github.com/cdimonaco/job-apply-clanker/cmd/clanker@e7f26a1` from the public repo works; commit and date show `unknown` because module builds carry no VCS stamp.
+- Release: `goreleaser check` clean, snapshot builds four archives, checksums and `dist/homebrew/Casks/clanker.rb`; the darwin arm64 binary prints its snapshot version. `go install github.com/cdimonaco/job-apply-clanker/cmd/clanker@<commit>` from the public repo works; commit and date show `unknown` because module builds carry no VCS stamp.
