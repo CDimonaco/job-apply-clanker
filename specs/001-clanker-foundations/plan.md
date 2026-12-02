@@ -108,6 +108,9 @@ Dependency direction: `cmd/clanker` uses `workspace`, `job`, `importer`; `worksp
 
 - SC-002 reworded on 2026-12-02 (41 of 203 tracker rows have truncated or missing location
   text; warnings on them are correct).
+- Constitution 1.2.0 puts ESLint, Prettier and `node --test` in `make lint`/`fmt`/`test`. This
+  feature has no JS, so `package.json` and the Node targets arrive with the first JS file in the
+  UI feature (decided 2026-12-02). The Makefile here has the Go parts only.
 - `docs/design.md` gets `locations_raw` and the cask wording in the same change as the code.
 - Verify at implementation: golangci-lint action install-only input (R13), cask install on
   Linux Homebrew (R14).
