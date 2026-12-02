@@ -10,6 +10,9 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+
+	"github.com/cdimonaco/job-apply-clanker/internal/job"
+	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
 
 const (
@@ -75,6 +78,8 @@ func run(args []string, e env) int {
 	root.SetErr(e.stderr)
 	root.SetArgs(args)
 	root.AddCommand(
+		newInitCmd(a),
+		newImportCmd(a),
 		newVersionCmd(a),
 	)
 
@@ -128,3 +133,9 @@ func (a *app) print(v any, human func(io.Writer) error) error {
 	}
 	return human(a.stdout)
 }
+
+func (a *app) workspace() (*workspace.Workspace, error) {
+	return workspace.Open(a.cfg.Workspace)
+}
+
+func (a *app) today() job.Date { return job.DateOf(a.now()) }

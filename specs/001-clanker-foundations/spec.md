@@ -40,9 +40,9 @@ then `clanker validate`: every row becomes a job file and validation reports zer
    row, and the command prints how many jobs were created, skipped and warned about.
 4. **Given** a row whose STATUS is empty, **When** imported, **Then** the job has
    `status: NOT_APPLIED` and one history entry "imported from tracker" dated today.
-5. **Given** a row with STATUS `IN PROGRESS` and a Note `2026-12-10: recruiter call; 2026-12-15: take-home`,
+5. **Given** a row with STATUS `IN PROGRESS` and a Note `2026-11-20: recruiter call; 2026-11-27: take-home`,
    **When** imported, **Then** the job has `status: IN_PROGRESS` and its history keeps both
-   note entries with their own dates, in order.
+   note entries with their own dates, in order, followed by the "imported from tracker" entry.
 6. **Given** a workspace where some jobs were already imported, **When** `clanker import` runs
    again on the same tracker, **Then** existing job files are left untouched and reported as
    skipped.
@@ -175,6 +175,9 @@ formula file.
 - Q: SC-002 asked for 95% of rows without warning, but 41 of 203 tracker rows have truncated or
   missing location text. A: Warnings on those rows are correct; SC-002 now covers only rows
   with complete location text.
+- Q (during implementation): FR-014 put "imported from tracker" first, but note entries carry
+  earlier dates and validate requires non-decreasing dates. A: The import entry goes last; note
+  dates later than the import day are treated as undated text.
 
 ## Requirements *(mandatory)*
 
@@ -232,7 +235,8 @@ formula file.
 - **FR-014**: Import MUST map STATUS (empty to `NOT_APPLIED`, `IN PROGRESS` to `IN_PROGRESS`,
   the others unchanged) and turn the Note column into history entries: each `YYYY-MM-DD: text`
   segment becomes an entry with that date; text without a date becomes one entry dated the
-  import day. The first entry is always "imported from tracker".
+  import day. Note entries are sorted by date and carry the row's status. The last entry is
+  always "imported from tracker", dated the import day.
 - **FR-015**: Import MUST skip rows whose id already exists as a job file and never modify an
   existing job file.
 - **FR-016**: Import MUST be all-or-nothing on parse errors of the table itself: if the table

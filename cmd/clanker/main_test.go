@@ -83,3 +83,28 @@ func TestWorkspaceResolution(t *testing.T) {
 		t.Errorf("not absolute: %+v", cfg)
 	}
 }
+
+func TestNotAWorkspace(t *testing.T) {
+	r := clanker(t, t.TempDir(), "import", "tracker.md")
+	if r.code != exitFail || !strings.Contains(r.stderr, `clanker init`) {
+		t.Errorf("exit %d stderr %q", r.code, r.stderr)
+	}
+}
+
+func TestInitAndImport(t *testing.T) {
+	dir := t.TempDir()
+	if r := clanker(t, dir, "init", "--json"); r.code != exitOK || !strings.Contains(r.stdout, `"profile.md"`) {
+		t.Fatalf("init: %+v", r)
+	}
+	r := clanker(t, dir, "import", "../../internal/importer/testdata/tracker.md", "--json")
+	if r.code != exitOK {
+		t.Fatalf("import: %+v", r)
+	}
+	var rep struct{ Created, Skipped []string }
+	if err := json.Unmarshal([]byte(r.stdout), &rep); err != nil || len(rep.Created) != 15 {
+		t.Errorf("report %q (%v)", r.stdout, err)
+	}
+	if r := clanker(t, dir, "init"); r.code != exitOK || !strings.Contains(r.stdout, "nothing created") {
+		t.Errorf("second init: %+v", r)
+	}
+}

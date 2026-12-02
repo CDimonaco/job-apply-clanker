@@ -48,7 +48,7 @@ they cover.
 - [x] T012 Implement `Open(dir)` (fails when `.clanker/` is missing, FR-001), `Lock()` with `syscall.Flock` on `.clanker/lock` (R2), `WriteFileAtomic` (R3), `ReadJob`, `ListJobs`, `CreateJob` (fails if the file exists) and `UpdateJob(id, func(*job.Job) error)` under the lock, all validating ids first (FR-023) in internal/workspace/workspace.go
 - [x] T013 Implement `Config` (workspace from `--workspace`, then `CLANKER_WORKSPACE`, then cwd, made absolute; `JSON` flag) with validation in cmd/clanker/config.go
 - [x] T014 Implement the composition root: root command with persistent `--workspace` and `--json`, injected clock `func() time.Time`, slog handler on stderr, output helper that prints one JSON document or human text, error mapping to exit 1 and usage errors to 64 (contracts/cli.md) in cmd/clanker/main.go
-- [ ] T015 [P] Write a test running the root command with an unknown flag (exit 64) and on a non-workspace folder (exit 1, message suggests `clanker init`) in cmd/clanker/main_test.go
+- [x] T015 [P] Write a test running the root command with an unknown flag (exit 64) and on a non-workspace folder (exit 1, message suggests `clanker init`) in cmd/clanker/main_test.go
 
 **Checkpoint**: job files round-trip, workspace writes are atomic and locked, CLI skeleton runs.
 
@@ -63,23 +63,23 @@ they cover.
 ### Tests for User Story 1
 
 - [x] T016 [P] [US1] Write tests for `Init` (creates layout, second run touches no existing file, profile.md content unchanged) in internal/workspace/init_test.go
-- [ ] T017 [P] [US1] Write table tests for the tracker table parser (finds the table by header, malformed row reports the line, missing column) in internal/importer/table_test.go
-- [ ] T018 [P] [US1] Write table tests for location mapping (countries, `UK`/`England` to GB, cities, Europe/EMEA/Global/Remote, ` or `/` and ` separators, `e altri N` and unknown tokens warn, IT column `sì` adds IT) in internal/importer/locations_test.go
-- [ ] T019 [P] [US1] Write table tests for range parsing (two amounts with `–`, `K` multiplier, single amount as min and max, mixed currencies, empty, text) in internal/importer/comp_test.go
-- [ ] T020 [P] [US1] Write table tests for ats detection from links (ashby, greenhouse both hosts, lever, workday, elmwood as other) and STATUS/Note mapping to status and history in internal/importer/row_test.go
-- [ ] T021 [P] [US1] Create a sample tracker of about 15 rows covering every case above plus duplicate company/title, and golden job files for it, then a golden test that imports it into a temp workspace and compares every file in internal/importer/importer_test.go and internal/importer/testdata/
+- [x] T017 [P] [US1] Write table tests for the tracker table parser (finds the table by header, malformed row reports the line, missing column) in internal/importer/table_test.go
+- [x] T018 [P] [US1] Write table tests for location mapping (countries, `UK`/`England` to GB, cities, Europe/EMEA/Global/Remote, ` or `/` and ` separators, `e altri N` and unknown tokens warn, IT column `sì` adds IT) in internal/importer/locations_test.go
+- [x] T019 [P] [US1] Write table tests for range parsing (two amounts with `–`, `K` multiplier, single amount as min and max, mixed currencies, empty, text) in internal/importer/comp_test.go
+- [x] T020 [P] [US1] Write table tests for ats detection from links (ashby, greenhouse both hosts, lever, workday, elmwood as other) and STATUS/Note mapping to status and history in internal/importer/row_test.go
+- [x] T021 [P] [US1] Create a sample tracker of about 15 rows covering every case above plus duplicate company/title, and golden job files for it, then a golden test that imports it into a temp workspace and compares every file in internal/importer/importer_test.go and internal/importer/testdata/
 
 ### Implementation for User Story 1
 
 - [x] T022 [US1] Implement `Init(dir)` creating profile.md (fields of FR-008), cv/, jobs/, applications/, .clanker/ without overwriting, returning the created paths, in internal/workspace/init.go
-- [ ] T023 [US1] Implement `init` command (works without an existing workspace, output per contracts/cli.md) in cmd/clanker/init.go
-- [ ] T024 [P] [US1] Implement the markdown table parser for the nine-column header (research R9, FR-009, FR-016) in internal/importer/table.go
-- [ ] T025 [P] [US1] Implement location mapping into data-model.md Job.locations and Job.locations_raw (verbatim Dove text) and Job.italy with the IT column rule (FR-012, FR-013, research R10) in internal/importer/locations.go
-- [ ] T026 [P] [US1] Implement range parsing into data-model.md Comp.min, Comp.max, Comp.currency, Comp.period (always `year`) and Comp.raw (FR-011, research R11) in internal/importer/comp.go
-- [ ] T027 [US1] Implement row mapping: Job.id with collision suffixes, Job.source, Job.ats and Job.ats_ref per the host table in data-model.md, Job.remote `remote`, Job.status and Job.history per FR-014 (first entry "imported from tracker", note segments with their dates), Job.first_seen and Job.last_seen as today, Job.closed false, Job.apply null, body `## Description` in internal/importer/row.go
-- [ ] T028 [US1] Implement `Import(ws, path, now)` returning created, skipped and warnings: parse everything first, stop with no writes on table errors, encode each job (T038 adds validation), `CreateJob` for new ids, skip existing (FR-015) in internal/importer/importer.go
-- [ ] T029 [US1] Implement `import` command with report output per contracts/cli.md in cmd/clanker/import.go
-- [ ] T030 [US1] Add `locations_raw` to the job file format section of docs/design.md
+- [x] T023 [US1] Implement `init` command (works without an existing workspace, output per contracts/cli.md) in cmd/clanker/init.go
+- [x] T024 [P] [US1] Implement the markdown table parser for the nine-column header (research R9, FR-009, FR-016) in internal/importer/table.go
+- [x] T025 [P] [US1] Implement location mapping into data-model.md Job.locations and Job.locations_raw (verbatim Dove text) and Job.italy with the IT column rule (FR-012, FR-013, research R10) in internal/importer/locations.go
+- [x] T026 [P] [US1] Implement range parsing into data-model.md Comp.min, Comp.max, Comp.currency, Comp.period (always `year`) and Comp.raw (FR-011, research R11) in internal/importer/comp.go
+- [x] T027 [US1] Implement row mapping: Job.id with collision suffixes, Job.source, Job.ats and Job.ats_ref per the host table in data-model.md, Job.remote `remote`, Job.status and Job.history per FR-014 (first entry "imported from tracker", note segments with their dates), Job.first_seen and Job.last_seen as today, Job.closed false, Job.apply null, body `## Description` in internal/importer/row.go
+- [x] T028 [US1] Implement `Import(ws, path, now)` returning created, skipped and warnings: parse everything first, stop with no writes on table errors, encode each job (T038 adds validation), `CreateJob` for new ids, skip existing (FR-015) in internal/importer/importer.go
+- [x] T029 [US1] Implement `import` command with report output per contracts/cli.md in cmd/clanker/import.go
+- [x] T030 [US1] Add `locations_raw` to the job file format section of docs/design.md
 
 **Checkpoint**: quickstart.md section 2 passes on the real tracker.
 

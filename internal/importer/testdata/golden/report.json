@@ -1,0 +1,47 @@
+{
+  "created": [
+    "tidewater-senior-backend-engineer",
+    "tidewater-senior-backend-engineer-2",
+    "tidewater-senior-backend-engineer-3",
+    "riverbyte-senior-application-security-engineer",
+    "elmworks-infrastructure-security-engineer",
+    "elmworks-full-stack-engineer-backend-focus",
+    "cobalt-data-senior-software-engineer-go-sdk-client-libraries",
+    "elmwood-senior-software-engineer-ingest",
+    "kestrel-backend-engineer",
+    "lumen-product-engineer",
+    "summit-platform-engineer",
+    "soren-co-developpeur-go-rust",
+    "pinecrest-product-engineer",
+    "granite-labs-staff-software-engineer",
+    "sable-software-engineer"
+  ],
+  "skipped": [],
+  "warnings": [
+    {
+      "line": 11,
+      "id": "elmworks-infrastructure-security-engineer",
+      "message": "locations truncated in the tracker (\"e altri 10\")"
+    },
+    {
+      "line": 12,
+      "id": "elmworks-full-stack-engineer-backend-focus",
+      "message": "locations truncated in the tracker (\"e altri 2\")"
+    },
+    {
+      "line": 17,
+      "id": "summit-platform-engineer",
+      "message": "unknown location \"regione non specificata\""
+    },
+    {
+      "line": 17,
+      "id": "summit-platform-engineer",
+      "message": "unknown STATUS \"GHOSTED\", imported as NOT_APPLIED"
+    },
+    {
+      "line": 19,
+      "id": "pinecrest-product-engineer",
+      "message": "locations truncated in the tracker (\"e altri 10\")"
+    }
+  ]
+}

@@ -51,6 +51,7 @@ ats: ashby                    # ashby | greenhouse | lever | workday | other
 ats_ref: 0f0f0f0f-...         # posting id on the ATS, used to refetch and detect closure
 source: ett                   # ett | extra | manual | search
 locations: [DE, PL, PT, FR, GB, ES, IT, NL, CH]   # ISO 3166 alpha-2, plus EU, EMEA, GLOBAL
+locations_raw: Germany, Poland, Portugal, France, UK, Spain, Italy, Netherlands, Switzerland   # optional, location text as found in the source
 remote: remote                # remote | hybrid | onsite
 italy: true                   # derived from locations, kept for quick filtering
 comp: {min: null, max: null, currency: null, period: year, raw: ""}
@@ -73,6 +74,8 @@ Rules:
 - `id` is `<company-slug>-<title-slug>`, lowercase `[a-z0-9-]`, unique; a numeric suffix resolves collisions. The file name is the id.
 - `status` is one of `NOT_APPLIED`, `APPLIED`, `IN_PROGRESS`, `OFFER`, `REJECTED`, `DECLINED`. `NOT_APPLIED` replaces the empty cell of the tracker.
 - `history` is append-only. Every status change and every note adds an entry; nothing rewrites old ones.
+- `locations_raw` keeps the source's location text verbatim, because the tracker truncates long lists ("Portugal e altri 6"); a later `clanker job fetch` replaces `locations` with the full list from the ATS.
+- clanker writes the frontmatter in one canonical form; a hand-formatted file takes that form at its first write by clanker, and unknown keys are a validation error.
 - The body always has a `## Description` heading. The agent may add `## Notes for tailoring` below it; clanker never touches other headings.
 
 ## Apply pipeline
