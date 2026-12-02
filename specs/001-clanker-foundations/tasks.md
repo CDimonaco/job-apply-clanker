@@ -149,10 +149,10 @@ they cover.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T045 [P] Write README with install (`go install`, `brew install cdimonaco/tap/clanker`), the init/import/list flow and exit codes in README.md
-- [ ] T046 Update docs/design.md for the cask wording and the exit code 64 for usage errors in docs/design.md
-- [ ] T047 Run every section of quickstart.md on the real tracker and record timings for SC-001 in specs/001-clanker-foundations/quickstart.md
-- [ ] T048 Run `make lint test build` and `goreleaser check`; all clean before the push to main (Makefile)
+- [x] T045 [P] Write README with install (`go install`, `brew install cdimonaco/tap/clanker`), the init/import/list flow and exit codes in README.md
+- [x] T046 Update docs/design.md for the cask wording and the exit code 64 for usage errors in docs/design.md
+- [x] T047 Run every section of quickstart.md on the real tracker and record timings for SC-001 in specs/001-clanker-foundations/quickstart.md
+- [x] T048 Run `make lint test build` and `goreleaser check`; all clean before the push to main (Makefile)
 
 ---
 

@@ -136,7 +136,7 @@ Types: `apply.requested`, `apply.approved`, `apply.changes_requested` (with `fee
 
 ## CLI
 
-All commands take `--workspace` (default: current directory, or `CLANKER_WORKSPACE`) and `--json` where output is read by the agent.
+All commands take `--workspace` (default: `CLANKER_WORKSPACE`, then the current directory) and `--json` where output is read by the agent. With `--json` stdout carries one JSON document and errors go to stderr as `{"error": "..."}`. Exit codes: 0 success, 1 failure, 2 timeout of `events --wait`, 64 invalid usage.
 
 ```
 clanker init
@@ -193,7 +193,7 @@ The server is reachable only by the person, even from other local processes and 
 - Dependencies: cobra (CLI), go.yaml.in/yaml/v3, fsnotify, goldmark. The docx extraction uses `archive/zip` and `encoding/xml` from the standard library on `word/document.xml`. Logging with `log/slog`.
 - Config enters through one validated struct built from flags and env in `cmd/clanker`; packages receive it by injection.
 - Tests: table tests per package, golden files for the job format and the importer, an HTTP test for the server auth rules, `go test -race`.
-- Tooling: golangci-lint, GitHub Actions (lint, test, build on Linux and macOS), goreleaser for release archives and checksums, Homebrew tap later.
+- Tooling: golangci-lint, GitHub Actions (lint, test, build on Linux and macOS), goreleaser for release archives, checksums and a Homebrew cask in `cdimonaco/homebrew-tap` (goreleaser deprecates formulas for prebuilt binaries); `go install` works because nothing is generated and cgo is off.
 
 ## Later
 
