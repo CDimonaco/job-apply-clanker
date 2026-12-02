@@ -53,6 +53,13 @@ func TestAppendKeepsEarlierLines(t *testing.T) {
 	}
 }
 
+func TestParseClosingAtEOF(t *testing.T) {
+	j, body, err := Parse([]byte("---\nid: x\n---"))
+	if err != nil || j.ID != "x" || body != "" {
+		t.Errorf("got %+v %q %v", j, body, err)
+	}
+}
+
 func TestParseErrors(t *testing.T) {
 	tests := map[string]string{
 		"no frontmatter": "## Description\n",

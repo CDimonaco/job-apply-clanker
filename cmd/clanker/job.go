@@ -20,7 +20,12 @@ func newJobCmd(a *app) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "job",
 		Short: "List, show and update jobs",
-		Args:  args(0),
+		RunE: func(cmd *cobra.Command, argv []string) error {
+			if len(argv) > 0 {
+				return usageError{fmt.Errorf("unknown command %q for \"clanker job\"", argv[0])}
+			}
+			return cmd.Help()
+		},
 	}
 	cmd.AddCommand(newJobListCmd(a), newJobShowCmd(a), newJobStatusCmd(a), newJobNoteCmd(a))
 	return cmd

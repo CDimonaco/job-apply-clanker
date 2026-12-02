@@ -17,6 +17,9 @@ func Parse(data []byte) (Job, string, error) {
 		return Job{}, "", errors.New("missing frontmatter: file must start with ---")
 	}
 	rest := data[len(delim):]
+	if bytes.HasSuffix(rest, []byte("\n---")) {
+		rest = append(rest[:len(rest):len(rest)], '\n')
+	}
 	var front, body []byte
 	if bytes.HasPrefix(rest, delim) {
 		front, body = nil, rest[len(delim):]

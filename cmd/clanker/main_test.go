@@ -35,6 +35,8 @@ func TestUsageErrors(t *testing.T) {
 		{"--nope"},
 		{"nope"},
 		{"version", "extra"},
+		{"job", "nope"},
+		{"job", "list", "extra"},
 	} {
 		r := clanker(t, dir, argv...)
 		if r.code != exitUsage {
