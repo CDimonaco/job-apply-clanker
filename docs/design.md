@@ -124,7 +124,7 @@ Answers marked `by: agent` are written by the agent from facts in the CV; the Re
 
 ## Events
 
-The server appends UI actions to `.clanker/events.jsonl`; the agent reads them with the CLI. Using a file instead of an in-memory queue means events survive a crash of either side and the agent can catch up after a restart.
+The server appends UI actions to `.clanker/events.jsonl`; the agent reads them with the CLI. Using a file instead of an in-memory queue means events survive a crash of either side and the agent can catch up after a restart. The log and the cursor live in the `workspace` package: an event is appended under the same lock as the job write it describes. Changes made through the CLI emit no events; events record what the person did in the UI.
 
 ```json
 {"seq": 14, "at": "2026-12-03T10:12:00Z", "type": "apply.requested", "job": "cobalt-data-go-sdk"}
@@ -132,7 +132,7 @@ The server appends UI actions to `.clanker/events.jsonl`; the agent reads them w
 
 Types: `apply.requested`, `apply.approved`, `apply.changes_requested` (with `feedback`), `status.changed` (with `from`, `to`, `note`), `cv.base_updated`.
 
-`clanker events --wait [--timeout 30m]` prints the events after the cursor as JSON lines and advances the cursor; if there are none it blocks until one arrives or the timeout expires (exit code 2 on timeout, so the agent can loop). `--peek` prints without advancing.
+`clanker events --wait [--timeout 30m]` prints the events after the cursor as JSON lines and advances the cursor; if there are none it blocks until one arrives or the timeout expires (exit code 2 on timeout, so the agent can loop). `--peek` prints without advancing. `--wait` polls the log every 250 ms.
 
 ## CLI
 
@@ -181,7 +181,7 @@ No framework and no build step. The server renders pages with Go `html/template`
 The server is reachable only by the person, even from other local processes and from web pages in the same browser:
 
 - Binds to `127.0.0.1` on a random port.
-- A random 32-byte token is generated at start, written to `server.json` (0600) and put in the URL `clanker ui` opens; the page exchanges it for an HttpOnly, SameSite=Strict cookie. Every API call needs the cookie.
+- A random 32-byte token is generated at start, written to `server.json` (0600) and put in the URL `clanker ui` opens; the page exchanges it for an HttpOnly, SameSite=Strict cookie that holds a second random value kept only in memory. Every route except `/auth` needs the cookie. The token stays valid while the server runs, so a closed tab can be reopened from the printed address.
 - The `Host` header must be `127.0.0.1:<port>` or `localhost:<port>` (blocks DNS rebinding); state-changing requests also check `Origin`.
 - Job ids are validated against the id regex before touching the filesystem; uploads are size-limited and saved under fixed names.
 
@@ -189,7 +189,7 @@ The server is reachable only by the person, even from other local processes and 
 
 - Platforms: macOS and Linux, amd64 and arm64. No Windows for now: flock and the Chrome lookup are written for Unix only.
 - Module `github.com/cdimonaco/job-apply-clanker`, binary in `cmd/clanker`.
-- Packages under `internal/`: `workspace` (layout, lock, atomic writes), `job` (schema, parse, validate), `events`, `server` (HTTP, SSE, embedded UI), `cv` (markdown to PDF), `ats` (Ashby, Greenhouse, Lever clients), `importer`, `skill`.
+- Packages under `internal/`: `workspace` (layout, lock, atomic writes, the event log and its cursor, server info), `job` (schema, parse, validate), `server` (HTTP, SSE, embedded UI), `cv` (markdown to PDF), `ats` (Ashby, Greenhouse, Lever clients), `importer`, `skill`.
 - Dependencies: cobra (CLI), go.yaml.in/yaml/v3, fsnotify, goldmark, go-chi/chi (UI server routing). The docx extraction uses `archive/zip` and `encoding/xml` from the standard library on `word/document.xml`. Logging with `log/slog`.
 - Config enters through one validated struct built from flags and env in `cmd/clanker`; packages receive it by injection.
 - Tests: table tests per package, golden files for the job format and the importer, an HTTP test for the server auth rules, `go test -race`.

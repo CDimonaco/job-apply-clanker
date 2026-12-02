@@ -131,10 +131,10 @@ description: "Task list for local UI foundations and events"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T038 [P] Update docs/design.md: events in the workspace package, token valid for the server lifetime, CLI changes emit no events, chi, exit codes of `events`, in docs/design.md
-- [ ] T039 [P] Add `clanker ui` and `clanker events` to the README with the agent loop example in README.md
-- [ ] T040 Run every section of quickstart.md and record results in specs/002-local-ui-events/quickstart.md
-- [ ] T041 Run `make lint test build`; check that a formatting error in a JS file fails `make lint` and a broken order function fails `make test` (US6), then restore (Makefile)
+- [x] T038 [P] Update docs/design.md: events in the workspace package, token valid for the server lifetime, CLI changes emit no events, chi, exit codes of `events`, in docs/design.md
+- [x] T039 [P] Add `clanker ui` and `clanker events` to the README with the agent loop example in README.md
+- [x] T040 Run every section of quickstart.md and record results in specs/002-local-ui-events/quickstart.md
+- [x] T041 Run `make lint test build`; check that a formatting error in a JS file fails `make lint` and a broken order function fails `make test` (US6), then restore (Makefile)
 
 ---
 
