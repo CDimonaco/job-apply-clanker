@@ -1,0 +1,204 @@
+# job-apply-clanker design
+
+## Goal
+
+A coding agent (Claude Code, Codex, anything that runs shell commands) helps one person apply to jobs. The person sees and drives everything from a small local web UI; the agent does the work (tailoring the CV, filling forms) through a single CLI binary. No API keys, no hosted service, no account: the agent session is the only "AI", and the binary is deterministic.
+
+Two deliverables:
+
+- `clanker`, a single Go binary: CLI for the agent, local web server with the embedded UI, PDF rendering, posting fetch from public ATS APIs.
+- The `job-apply` skill, which teaches the agent the workflow and the CLI. The binary embeds it and can install it.
+
+Out of scope for now: the routine that searches for new postings (the data model is ready for it, see "Later"), and any automatic submit. A form is submitted only after the person approves it in the UI.
+
+## Workspace
+
+Everything lives in one folder the person chooses (the "workspace"), plain files, git-friendly:
+
+```
+workspace/
+  profile.md                 answers forms ask every time (name, work authorization, notice, salary...)
+  cv/
+    base.pdf                 base CV uploaded from the UI (pdf, md or docx)
+    base.md                  text extracted by clanker when the upload is a docx
+  jobs/
+    cobalt-data-go-sdk.md    one file per posting
+  applications/
+    cobalt-data-go-sdk/
+      cv.md                  tailored CV written by the agent
+      cv.pdf                 rendered by clanker
+      answers.yaml           every form question, its answer and where the answer came from
+  .clanker/
+    events.jsonl             append-only log of UI actions for the agent
+    cursor                   last event the agent consumed
+    server.json              port, pid and token of the running UI
+    lock                     flock for writes
+```
+
+`clanker init` creates the layout and a `profile.md` template. `clanker import <tracker.md>` turns the current markdown tracker into `jobs/*.md` once.
+
+## Job file format
+
+One markdown file per posting. The frontmatter is the contract and `clanker validate` enforces it; the body is the posting text.
+
+```markdown
+---
+id: cobalt-data-go-sdk
+company: Cobalt Data
+title: Senior Software Engineer - Go SDK - Client Libraries
+url: https://jobs.ashbyhq.com/cobalt-data/0f0f0f0f-...
+ats: ashby                    # ashby | greenhouse | lever | workday | other
+ats_ref: 0f0f0f0f-...         # posting id on the ATS, used to refetch and detect closure
+source: ett                   # ett | extra | manual | search
+locations: [DE, PL, PT, FR, GB, ES, IT, NL, CH]   # ISO 3166 alpha-2, plus EU, EMEA, GLOBAL
+remote: remote                # remote | hybrid | onsite
+italy: true                   # derived from locations, kept for quick filtering
+comp: {min: null, max: null, currency: null, period: year, raw: ""}
+status: NOT_APPLIED
+apply: null                   # see "Apply pipeline"
+history:
+  - {at: 2026-12-02, status: NOT_APPLIED, note: imported from tracker}
+first_seen: 2026-12-02
+last_seen: 2026-12-02
+closed: false
+---
+
+## Description
+
+Posting text converted to markdown by `clanker job fetch`.
+```
+
+Rules:
+
+- `id` is `<company-slug>-<title-slug>`, lowercase `[a-z0-9-]`, unique; a numeric suffix resolves collisions. The file name is the id.
+- `status` is one of `NOT_APPLIED`, `APPLIED`, `IN_PROGRESS`, `OFFER`, `REJECTED`, `DECLINED`. `NOT_APPLIED` replaces the empty cell of the tracker.
+- `history` is append-only. Every status change and every note adds an entry; nothing rewrites old ones.
+- The body always has a `## Description` heading. The agent may add `## Notes for tailoring` below it; clanker never touches other headings.
+
+## Apply pipeline
+
+`status` says where the person is with the company. `apply` tracks the work on one application and is separate, so the UI can show "CV ready, waiting for your review" without inventing statuses:
+
+```yaml
+apply:
+  state: requested            # requested | drafting | ready | approved | changes_requested | submitted
+  requested_at: 2026-12-03T10:12:00Z
+  cv: applications/cobalt-data-go-sdk/cv.pdf
+  answers: applications/cobalt-data-go-sdk/answers.yaml
+  feedback: ""                # the person's text when they ask for changes
+```
+
+The flow, with who does what:
+
+1. Person clicks Apply on a row. Server sets `apply.state=requested` and emits `apply.requested`.
+2. Agent (blocked on `clanker events --wait`) receives it, runs `clanker apply start <id>` (state `drafting`), reads the posting, the base CV and `profile.md`, writes `cv.md`.
+3. Agent runs `clanker cv render <id>` (cv.md to cv.pdf) and prepares the form answers in `answers.yaml` by opening the form in its browser without submitting. Questions it can't answer from the base CV or `profile.md` are left empty for the person.
+4. Agent runs `clanker apply ready <id>`. The UI shows a Review window: the PDF, a diff of the tailored CV against the base one, the answers as editable fields, and two buttons. Questions left empty by the agent are highlighted, and Approve stays disabled until every required one has an answer.
+5. Person fills in the empty answers and fixes any other, then clicks Approve (event `apply.approved`; the server writes the person's answers into `answers.yaml` with `by: person` first) or Request changes with a comment (event `apply.changes_requested`, back to step 2).
+6. On approval the agent submits the form and runs `clanker apply submitted <id>`, which sets `status=APPLIED` and adds the history entry.
+
+The Approve click is the explicit consent for that one submission. The skill forbids submitting without it.
+
+`answers.yaml` is structured so the UI can render it as a form:
+
+```yaml
+- id: q1
+  question: Are you legally authorized to work in Germany?
+  kind: choice              # text | textarea | choice | boolean | file
+  options: [Yes, No]
+  required: true
+  answer: Yes
+  by: profile               # profile | cv | agent | person
+- id: q2
+  question: Tell us about a time you improved the performance of a client library.
+  kind: textarea
+  required: true
+  answer: ""                # left empty: the person writes it in the Review window
+  by: ""
+```
+
+Answers marked `by: agent` are written by the agent from facts in the CV; the Review window shows them with that label so the person checks them.
+
+## Events
+
+The server appends UI actions to `.clanker/events.jsonl`; the agent reads them with the CLI. Using a file instead of an in-memory queue means events survive a crash of either side and the agent can catch up after a restart.
+
+```json
+{"seq": 14, "at": "2026-12-03T10:12:00Z", "type": "apply.requested", "job": "cobalt-data-go-sdk"}
+```
+
+Types: `apply.requested`, `apply.approved`, `apply.changes_requested` (with `feedback`), `status.changed` (with `from`, `to`, `note`), `cv.base_updated`.
+
+`clanker events --wait [--timeout 30m]` prints the events after the cursor as JSON lines and advances the cursor; if there are none it blocks until one arrives or the timeout expires (exit code 2 on timeout, so the agent can loop). `--peek` prints without advancing.
+
+## CLI
+
+All commands take `--workspace` (default: current directory, or `CLANKER_WORKSPACE`) and `--json` where output is read by the agent.
+
+```
+clanker init
+clanker import <tracker.md>
+clanker validate
+
+clanker ui [--port 0] [--no-open]
+clanker events [--wait] [--timeout] [--peek]
+
+clanker job list [--status S] [--italy] [--company C]
+clanker job show <id>
+clanker job add <url>                 fetch from the ATS and create the file
+clanker job fetch <id>                refresh description, last_seen and closed
+clanker job status <id> <STATUS> [--note "..."]
+clanker job note <id> "..."
+
+clanker cv render <id>                applications/<id>/cv.md to cv.pdf
+clanker apply start|ready|submitted <id>
+
+clanker skill install [--agent claude|codex] [--dir path]
+clanker version
+```
+
+Writes from the CLI and from the server go through the same package, under an exclusive flock on `.clanker/lock`, with write-to-temp-and-rename so a reader never sees half a file. The server watches `jobs/` and `applications/` with fsnotify and pushes changes to the browser over Server-Sent Events, so a CV the agent attaches shows up without a reload.
+
+## Web UI
+
+Vanilla HTML, CSS and one JS module, styled with system.css (classic Mac OS look), all embedded with `go:embed`. No Node toolchain.
+
+- Main window: a table of jobs (company, role, locations, Italy flag, range, status, apply state), filters for status, Italy and company, sorting by column. Status is a dropdown per row; changing it asks for an optional note in a small dialog and emits `status.changed`.
+- Apply button per row, disabled while an application is in flight; the apply state is shown as text ("waiting for agent", "drafting", "ready for review").
+- Base CV window: file picker plus drag and drop (pdf, md, docx, max 10 MB), shows the current file and when it was uploaded. A docx is also converted to `cv/base.md` (headings, paragraphs, lists, bold and italic, links) so the agent can read it; the UI shows the extracted text so the person can spot a bad conversion.
+- Review window: PDF preview in an iframe, CV diff, answers as an editable form with empty required questions highlighted, Approve (disabled until those are filled) and Request changes.
+- Job window: posting text, history log, link to the posting.
+
+## PDF rendering
+
+`clanker cv render` converts `cv.md` to HTML with goldmark, wraps it in an embedded print stylesheet (A4, one column, clean typography), and runs Chrome or Chromium headless (`--headless --print-to-pdf`). clanker looks for Chrome in the usual paths per OS and in `CLANKER_CHROME`; if none is found it writes `cv.html` and exits with an error telling the person to install Chrome or print the HTML from a browser.
+
+## Security
+
+The server is reachable only by the person, even from other local processes and from web pages in the same browser:
+
+- Binds to `127.0.0.1` on a random port.
+- A random 32-byte token is generated at start, written to `server.json` (0600) and put in the URL `clanker ui` opens; the page exchanges it for an HttpOnly, SameSite=Strict cookie. Every API call needs the cookie.
+- The `Host` header must be `127.0.0.1:<port>` or `localhost:<port>` (blocks DNS rebinding); state-changing requests also check `Origin`.
+- Job ids are validated against the id regex before touching the filesystem; uploads are size-limited and saved under fixed names.
+
+## Go project
+
+- Platforms: macOS and Linux, amd64 and arm64. No Windows for now: flock and the Chrome lookup are written for Unix only.
+- Module `github.com/cdimonaco/job-apply-clanker`, binary in `cmd/clanker`.
+- Packages under `internal/`: `workspace` (layout, lock, atomic writes), `job` (schema, parse, validate), `events`, `server` (HTTP, SSE, embedded UI), `cv` (markdown to PDF), `ats` (Ashby, Greenhouse, Lever clients), `importer`, `skill`.
+- Dependencies: cobra (CLI), go.yaml.in/yaml/v3, fsnotify, goldmark. The docx extraction uses `archive/zip` and `encoding/xml` from the standard library on `word/document.xml`. Logging with `log/slog`.
+- Config enters through one validated struct built from flags and env in `cmd/clanker`; packages receive it by injection.
+- Tests: table tests per package, golden files for the job format and the importer, an HTTP test for the server auth rules, `go test -race`.
+- Tooling: golangci-lint, GitHub Actions (lint, test, build on Linux and macOS), goreleaser for release archives and checksums, Homebrew tap later.
+
+## Later
+
+The search routine: `clanker search` reads a `companies.yaml` (company, ATS, board slug, filters) and pulls postings from the public Ashby, Greenhouse and Lever APIs, creating new job files with `source: search`, updating `last_seen`, and marking `closed: true` when a posting disappears. The agent can run it on a schedule. The job format already carries `ats`, `ats_ref`, `first_seen`, `last_seen` and `closed` for this.
+
+## Decisions
+
+- Approve in the UI is enough to submit; the agent doesn't ask again in chat.
+- macOS and Linux only for now.
+- docx is accepted as base CV and converted to markdown by clanker.
+- Questions the agent can't answer are filled in by the person in the Review window, not in chat.
