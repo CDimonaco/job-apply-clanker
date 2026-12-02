@@ -114,13 +114,13 @@ they cover.
 
 ### Tests for User Story 3
 
-- [ ] T036 [P] [US3] Write table tests with one invalid fixture per rule (every constrained field of data-model.md Job, Comp and HistoryEntry, id not equal to file name, missing `## Description`, last history status different from Job.status, dates out of order, unknown key) checking that all problems are reported, in internal/job/validate_test.go and internal/job/testdata/invalid/
+- [x] T036 [P] [US3] Write table tests with one invalid fixture per rule (every constrained field of data-model.md Job, Comp and HistoryEntry, id not equal to file name, missing `## Description`, last history status different from Job.status, dates out of order, unknown key) checking that all problems are reported; cases mutate the canonical fixture in code instead of one file each, in internal/job/validate_test.go
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Implement `Validate(fileName, Job, body) []Problem` covering data-model.md Job.id (format and equal to file name), Job.company, Job.title, Job.url, Job.ats, Job.ats_ref, Job.source, Job.locations, Job.locations_raw, Job.remote, Job.italy, Job.comp, Job.status, Job.apply, Job.history, Job.first_seen, Job.last_seen, Job.closed, Comp.min, Comp.max, Comp.currency, Comp.period, Comp.raw, HistoryEntry.at, HistoryEntry.status, HistoryEntry.note, the body heading, and the last-entry status rule (FR-017) in internal/job/validate.go
-- [ ] T038 [US3] Make `importer.Import` call `job.Validate` before writing each job in internal/importer/importer.go
-- [ ] T039 [US3] Implement `validate` command over all files in jobs/, parse errors reported as problems, exit 1 when any (FR-018), output per contracts/cli.md in cmd/clanker/validate.go
+- [x] T037 [US3] Implement `Validate(fileName, Job, body) []Problem` covering data-model.md Job.id (format and equal to file name), Job.company, Job.title, Job.url, Job.ats, Job.ats_ref, Job.source, Job.locations, Job.locations_raw, Job.remote, Job.italy, Job.comp, Job.status, Job.apply, Job.history, Job.first_seen, Job.last_seen, Job.closed, Comp.min, Comp.max, Comp.currency, Comp.period, Comp.raw, HistoryEntry.at, HistoryEntry.status, HistoryEntry.note, the body heading, and the last-entry status rule (FR-017) in internal/job/validate.go
+- [x] T038 [US3] Make `importer.Import` call `job.Validate` before writing each job in internal/importer/importer.go
+- [x] T039 [US3] Implement `validate` command over all files in jobs/, parse errors reported as problems, exit 1 when any (FR-018), output per contracts/cli.md in cmd/clanker/validate.go
 
 **Checkpoint**: quickstart.md section 4 passes; the import golden test still passes with validation on.
 

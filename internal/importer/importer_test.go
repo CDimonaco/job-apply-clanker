@@ -97,6 +97,24 @@ func TestImportBadTableWritesNothing(t *testing.T) {
 	}
 }
 
+func TestImportInvalidRowWritesNothing(t *testing.T) {
+	ws := newWorkspace(t)
+	tracker := filepath.Join(t.TempDir(), "t.md")
+	table := "| Azienda | Fonte | Ruolo | Dove | IT | Range | Link | STATUS | Note |\n|---|---|---|---|---|---|---|---|---|\n" +
+		"| Acme | ETT | Engineer | UK |  |  | https://jobs.lever.co/acme/1 |  |  |\n" +
+		"| Beta | ETT | Engineer | UK |  |  | not a link |  |  |\n"
+	if err := os.WriteFile(tracker, []byte(table), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Import(ws, tracker, "2026-12-02")
+	if err == nil || !strings.Contains(err.Error(), "line 4: url") {
+		t.Fatalf("error %v, want one naming line 4 and url", err)
+	}
+	if ids, _ := ws.JobIDs(); len(ids) != 0 {
+		t.Errorf("files written despite the error: %v", ids)
+	}
+}
+
 func compareGolden(t *testing.T, path string, got []byte) {
 	t.Helper()
 	if *update {

@@ -54,6 +54,9 @@ func Import(ws *workspace.Workspace, path string, today job.Date) (Report, error
 		for _, w := range warnings {
 			rep.Warnings = append(rep.Warnings, Warning{Line: r.Line, ID: j.ID, Message: w})
 		}
+		if ps := job.Validate(workspace.RelJobPath(j.ID), j.ID, j, job.DescriptionBody); len(ps) > 0 {
+			return rep, fmt.Errorf("%s: line %d: %s: %s", path, r.Line, ps[0].Field, ps[0].Message)
+		}
 		jobs = append(jobs, j)
 	}
 

@@ -48,7 +48,7 @@ func newJobListCmd(a *app) *cobra.Command {
 		Args:  args(0),
 		RunE: func(*cobra.Command, []string) error {
 			if status != "" && !job.Status(status).Valid() {
-				return usageError{fmt.Errorf("unknown status %q (want one of %s)", status, statusList())}
+				return usageError{fmt.Errorf("unknown status %q (want one of %s)", status, job.StatusNames())}
 			}
 			ws, err := a.workspace()
 			if err != nil {
@@ -93,7 +93,7 @@ func newJobListCmd(a *app) *cobra.Command {
 			})
 		},
 	}
-	cmd.Flags().StringVar(&status, "status", "", "only jobs with this status ("+statusList()+")")
+	cmd.Flags().StringVar(&status, "status", "", "only jobs with this status ("+job.StatusNames()+")")
 	cmd.Flags().BoolVar(&italy, "italy", false, "only jobs open to Italy")
 	cmd.Flags().StringVar(&company, "company", "", "only jobs at this company (case-insensitive)")
 	return cmd
@@ -139,7 +139,7 @@ func newJobStatusCmd(a *app) *cobra.Command {
 		RunE: func(_ *cobra.Command, argv []string) error {
 			status := job.Status(argv[1])
 			if !status.Valid() {
-				return usageError{fmt.Errorf("unknown status %q (want one of %s)", argv[1], statusList())}
+				return usageError{fmt.Errorf("unknown status %q (want one of %s)", argv[1], job.StatusNames())}
 			}
 			return a.update(argv[0], func(j *job.Job) error {
 				if j.Status == status {
@@ -194,12 +194,4 @@ func (a *app) update(id string, fn func(*job.Job) error) error {
 		_, err := fmt.Fprintln(w, line)
 		return err
 	})
-}
-
-func statusList() string {
-	s := make([]string, len(job.Statuses))
-	for i, st := range job.Statuses {
-		s[i] = string(st)
-	}
-	return strings.Join(s, ", ")
 }

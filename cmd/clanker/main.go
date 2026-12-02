@@ -81,6 +81,7 @@ func run(args []string, e env) int {
 		newInitCmd(a),
 		newImportCmd(a),
 		newJobCmd(a),
+		newValidateCmd(a),
 		newVersionCmd(a),
 	)
 
