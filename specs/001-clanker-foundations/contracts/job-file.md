@@ -20,7 +20,7 @@ locations: [GB]
 locations_raw: UK
 remote: remote
 italy: false
-comp: {min: 181500, max: 340000, currency: USD, period: year, raw: "$181,500 – $340,000"}
+comp: {min: 181500, max: 340000, currency: USD, period: year, raw: '$181,500 – $340,000'}
 status: NOT_APPLIED
 apply: null
 history:

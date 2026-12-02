@@ -25,11 +25,11 @@ they cover.
 
 **Purpose**: module, tooling and CI skeleton (research R1, R13)
 
-- [ ] T001 Create `go.mod` (module `github.com/cdimonaco/job-apply-clanker`, `go 1.26`) and add cobra and go.yaml.in/yaml/v3 in go.mod
-- [ ] T002 [P] Create Makefile with targets `lint` (golangci-lint run), `fmt`, `test` (`go test -race ./...`), `build` (`CGO_ENABLED=0 go build -o bin/clanker ./cmd/clanker`), `snapshot` (`goreleaser release --snapshot --clean`) in Makefile; Go only, Node targets come with the UI feature (plan.md)
-- [ ] T003 [P] Create golangci-lint v2 config with default linters plus gofmt and goimports formatters in .golangci.yml
-- [ ] T004 [P] Create CI workflow on push and pull_request, matrix ubuntu-latest and macos-latest, setup-go from go.mod, golangci-lint action in install-only mode pinned to v2.15.0 (verify the input name), then `make lint test build` in .github/workflows/ci.yml
-- [ ] T005 [P] Add `bin/` and `dist/` to .gitignore
+- [x] T001 Create `go.mod` (module `github.com/cdimonaco/job-apply-clanker`, `go 1.26`) and add cobra and go.yaml.in/yaml/v3 in go.mod
+- [x] T002 [P] Create Makefile with targets `lint` (golangci-lint run), `fmt`, `test` (`go test -race ./...`), `build` (`CGO_ENABLED=0 go build -o bin/clanker ./cmd/clanker`), `snapshot` (`goreleaser release --snapshot --clean`) in Makefile; Go only, Node targets come with the UI feature (plan.md)
+- [x] T003 [P] Create golangci-lint v2 config with default linters plus gofmt and goimports formatters in .golangci.yml
+- [x] T004 [P] Create CI workflow on push and pull_request, matrix ubuntu-latest and macos-latest, setup-go from go.mod, golangci-lint action in install-only mode pinned to v2.15.0 (verify the input name), then `make lint test build` in .github/workflows/ci.yml
+- [x] T005 [P] Add `bin/` and `dist/` to .gitignore
 
 ---
 
@@ -39,15 +39,15 @@ they cover.
 
 **⚠️ CRITICAL**: no user story work starts before this phase is done
 
-- [ ] T006 [P] Write golden tests for parse and encode round trip (canonical file stays byte-identical, hand-formatted file normalizes, unknown key rejected, body copied verbatim) with fixtures in internal/job/job_test.go and internal/job/testdata/
-- [ ] T007 Define `Job`, `Comp`, `HistoryEntry`, `Apply` and the enum constants per data-model.md (Job.id, Job.company, Job.title, Job.url, Job.ats, Job.ats_ref, Job.source, Job.locations, Job.locations_raw, Job.remote, Job.italy, Job.comp, Job.status, Job.apply, Job.history, Job.first_seen, Job.last_seen, Job.closed; Comp.min, Comp.max, Comp.currency, Comp.period, Comp.raw; HistoryEntry.at, HistoryEntry.status, HistoryEntry.note) with field order as in contracts/job-file.md, `locations_raw` omitempty, in internal/job/job.go
-- [ ] T008 Implement `Parse([]byte) (Job, body string, error)` (split on `---` lines, strict decode with KnownFields) and `Encode(Job, body) []byte` with flow-style `MarshalYAML` for `HistoryEntry` and `Comp` (research R4) in internal/job/codec.go
-- [ ] T009 [P] Write table tests for slug and id rules (accents, `&`, `/`, parentheses, repeated dashes, collision suffixes) in internal/job/slug_test.go
-- [ ] T010 [P] Implement `Slug(s)` with the accent table and `ponytail:` comment (research R8), `ID(company, title)`, and `ValidID` for data-model.md Job.id in internal/job/slug.go
-- [ ] T011 [P] Write tests for atomic write (target never partial, mode 0644, temp file cleaned on error) and lock (100 goroutines each appending a history entry through `UpdateJob` leave 100 entries, SC-004) in internal/workspace/workspace_test.go
-- [ ] T012 Implement `Open(dir)` (fails when `.clanker/` is missing, FR-001), `Lock()` with `syscall.Flock` on `.clanker/lock` (R2), `WriteFileAtomic` (R3), `ReadJob`, `ListJobs`, `CreateJob` (fails if the file exists) and `UpdateJob(id, func(*job.Job) error)` under the lock, all validating ids first (FR-023) in internal/workspace/workspace.go
-- [ ] T013 Implement `Config` (workspace from `--workspace`, then `CLANKER_WORKSPACE`, then cwd, made absolute; `JSON` flag) with validation in cmd/clanker/config.go
-- [ ] T014 Implement the composition root: root command with persistent `--workspace` and `--json`, injected clock `func() time.Time`, slog handler on stderr, output helper that prints one JSON document or human text, error mapping to exit 1 and usage errors to 64 (contracts/cli.md) in cmd/clanker/main.go
+- [x] T006 [P] Write golden tests for parse and encode round trip (canonical file stays byte-identical, hand-formatted file normalizes, unknown key rejected, body copied verbatim) with fixtures in internal/job/job_test.go and internal/job/testdata/
+- [x] T007 Define `Job`, `Comp`, `HistoryEntry`, `Apply` and the enum constants per data-model.md (Job.id, Job.company, Job.title, Job.url, Job.ats, Job.ats_ref, Job.source, Job.locations, Job.locations_raw, Job.remote, Job.italy, Job.comp, Job.status, Job.apply, Job.history, Job.first_seen, Job.last_seen, Job.closed; Comp.min, Comp.max, Comp.currency, Comp.period, Comp.raw; HistoryEntry.at, HistoryEntry.status, HistoryEntry.note) with field order as in contracts/job-file.md, `locations_raw` omitempty, in internal/job/job.go
+- [x] T008 Implement `Parse([]byte) (Job, body string, error)` (split on `---` lines, strict decode with KnownFields) and `Encode(Job, body) []byte` with flow-style `MarshalYAML` for `HistoryEntry` and `Comp` (research R4) in internal/job/codec.go
+- [x] T009 [P] Write table tests for slug and id rules (accents, `&`, `/`, parentheses, repeated dashes, collision suffixes) in internal/job/slug_test.go
+- [x] T010 [P] Implement `Slug(s)` with the accent table and `ponytail:` comment (research R8), `ID(company, title)`, and `ValidID` for data-model.md Job.id in internal/job/slug.go
+- [x] T011 [P] Write tests for atomic write (target never partial, mode 0644, temp file cleaned on error) and lock (100 goroutines each appending a history entry through `UpdateJob` leave 100 entries, SC-004) in internal/workspace/workspace_test.go
+- [x] T012 Implement `Open(dir)` (fails when `.clanker/` is missing, FR-001), `Lock()` with `syscall.Flock` on `.clanker/lock` (R2), `WriteFileAtomic` (R3), `ReadJob`, `ListJobs`, `CreateJob` (fails if the file exists) and `UpdateJob(id, func(*job.Job) error)` under the lock, all validating ids first (FR-023) in internal/workspace/workspace.go
+- [x] T013 Implement `Config` (workspace from `--workspace`, then `CLANKER_WORKSPACE`, then cwd, made absolute; `JSON` flag) with validation in cmd/clanker/config.go
+- [x] T014 Implement the composition root: root command with persistent `--workspace` and `--json`, injected clock `func() time.Time`, slog handler on stderr, output helper that prints one JSON document or human text, error mapping to exit 1 and usage errors to 64 (contracts/cli.md) in cmd/clanker/main.go
 - [ ] T015 [P] Write a test running the root command with an unknown flag (exit 64) and on a non-workspace folder (exit 1, message suggests `clanker init`) in cmd/clanker/main_test.go
 
 **Checkpoint**: job files round-trip, workspace writes are atomic and locked, CLI skeleton runs.
@@ -62,7 +62,7 @@ they cover.
 
 ### Tests for User Story 1
 
-- [ ] T016 [P] [US1] Write tests for `Init` (creates layout, second run touches no existing file, profile.md content unchanged) in internal/workspace/init_test.go
+- [x] T016 [P] [US1] Write tests for `Init` (creates layout, second run touches no existing file, profile.md content unchanged) in internal/workspace/init_test.go
 - [ ] T017 [P] [US1] Write table tests for the tracker table parser (finds the table by header, malformed row reports the line, missing column) in internal/importer/table_test.go
 - [ ] T018 [P] [US1] Write table tests for location mapping (countries, `UK`/`England` to GB, cities, Europe/EMEA/Global/Remote, ` or `/` and ` separators, `e altri N` and unknown tokens warn, IT column `sì` adds IT) in internal/importer/locations_test.go
 - [ ] T019 [P] [US1] Write table tests for range parsing (two amounts with `–`, `K` multiplier, single amount as min and max, mixed currencies, empty, text) in internal/importer/comp_test.go
@@ -71,7 +71,7 @@ they cover.
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] Implement `Init(dir)` creating profile.md (fields of FR-008), cv/, jobs/, applications/, .clanker/ without overwriting, returning the created paths, in internal/workspace/init.go
+- [x] T022 [US1] Implement `Init(dir)` creating profile.md (fields of FR-008), cv/, jobs/, applications/, .clanker/ without overwriting, returning the created paths, in internal/workspace/init.go
 - [ ] T023 [US1] Implement `init` command (works without an existing workspace, output per contracts/cli.md) in cmd/clanker/init.go
 - [ ] T024 [P] [US1] Implement the markdown table parser for the nine-column header (research R9, FR-009, FR-016) in internal/importer/table.go
 - [ ] T025 [P] [US1] Implement location mapping into data-model.md Job.locations and Job.locations_raw (verbatim Dove text) and Job.italy with the IT column rule (FR-012, FR-013, research R10) in internal/importer/locations.go
@@ -134,11 +134,11 @@ they cover.
 
 ### Tests for User Story 4
 
-- [ ] T040 [P] [US4] Write tests for version resolution: ldflags values win, fallback to build info, missing values become `unknown`, never empty, in cmd/clanker/version_test.go
+- [x] T040 [P] [US4] Write tests for version resolution: ldflags values win, fallback to build info, missing values become `unknown`, never empty, in cmd/clanker/version_test.go
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] Implement `version` with `version`, `commit`, `date` vars and the `debug.ReadBuildInfo` fallback (research R12, FR-024) in cmd/clanker/version.go
+- [x] T041 [US4] Implement `version` with `version`, `commit`, `date` vars and the `debug.ReadBuildInfo` fallback (research R12, FR-024) in cmd/clanker/version.go
 - [ ] T042 [P] [US4] Create goreleaser v2 config: builds for darwin and linux on amd64 and arm64 with `CGO_ENABLED=0` and ldflags for version, commit, date; archives; checksums; changelog from conventional commits; `homebrew_casks` for `cdimonaco/homebrew-tap` with `HOMEBREW_TAP_TOKEN` and a post-install hook removing the macOS quarantine attribute (research R14); must pass `goreleaser check` with no deprecation, in .goreleaser.yaml
 - [ ] T043 [P] [US4] Create the release workflow on `v*` tags running goreleaser with `GITHUB_TOKEN` and `HOMEBREW_TAP_TOKEN` in .github/workflows/release.yml
 - [ ] T044 [US4] Check whether Homebrew casks install on Linux; record the result in research.md R14 and, if unsupported, say so in the README install section in specs/001-clanker-foundations/research.md
