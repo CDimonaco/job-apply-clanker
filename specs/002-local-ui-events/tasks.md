@@ -23,13 +23,13 @@ description: "Task list for local UI foundations and events"
 
 **Purpose**: dependencies and the Node dev tooling the constitution requires from the first JS file (research R9)
 
-- [ ] T001 Add github.com/go-chi/chi/v5 and github.com/fsnotify/fsnotify to go.mod
-- [ ] T002 [P] Create package.json (private, devDependencies pinned exactly: eslint 10.16.0, @eslint/js 10.0.1, globals 17.15.0, prettier 3.10.1; scripts lint, fmt, test per research R9), run `npm install` to produce package-lock.json, and add .node-version with 25.9.0, in package.json
-- [ ] T003 [P] Create ESLint flat config (recommended rules, browser globals for internal/server/web/static/js, node globals for internal/server/web/test, ignore vendor/) in eslint.config.js
-- [ ] T004 [P] Create Prettier config and ignore file (ignore internal/server/web/static/vendor/, node_modules/, specs/) in .prettierrc.json and .prettierignore
-- [ ] T005 Extend Makefile: `node_modules` target from package-lock.json running `npm ci`, a check that fails with "Node is required for the frontend checks" when npm is missing, `lint` runs `npm run lint` after golangci-lint, `fmt` runs `npm run fmt`, `test` runs `npm test` after go test; `build` unchanged, in Makefile
-- [ ] T006 Add actions/setup-node with node-version-file .node-version and npm cache before `make lint test build` in .github/workflows/ci.yml
-- [ ] T007 Add node_modules/ to .gitignore
+- [x] T001 Add github.com/go-chi/chi/v5 and github.com/fsnotify/fsnotify to go.mod
+- [x] T002 [P] Create package.json (private, devDependencies pinned exactly: eslint 10.16.0, @eslint/js 10.0.1, globals 17.15.0, prettier 3.10.1; scripts lint, fmt, test per research R9), run `npm install` to produce package-lock.json, and add .node-version with 25.9.0, in package.json
+- [x] T003 [P] Create ESLint flat config (recommended rules, browser globals for internal/server/web/static/js, node globals for internal/server/web/test, ignore vendor/) in eslint.config.js
+- [x] T004 [P] Create Prettier config and ignore file (ignore internal/server/web/static/vendor/, node_modules/, specs/) in .prettierrc.json and .prettierignore
+- [x] T005 Extend Makefile: `node_modules` target from package-lock.json running `npm ci`, a check that fails with "Node is required for the frontend checks" when npm is missing, `lint` runs `npm run lint` after golangci-lint, `fmt` runs `npm run fmt`, `test` runs `npm test` after go test; `build` unchanged, in Makefile
+- [x] T006 Add actions/setup-node with node-version-file .node-version and npm cache before `make lint test build` in .github/workflows/ci.yml
+- [x] T007 Add node_modules/ to .gitignore
 
 ---
 
