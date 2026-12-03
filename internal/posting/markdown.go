@@ -261,3 +261,19 @@ func escapeLine(s string) string {
 	}
 	return s
 }
+
+// PlainText makes text that an agent copied from a page safe to write as the
+// description: control characters are dropped and no line can turn into a
+// heading, a rule or a code fence.
+func PlainText(s string) string {
+	s = strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(clean(s))
+	lines := strings.Split(s, "\n")
+	for i, l := range lines {
+		l = strings.TrimRight(l, " \t")
+		if t := strings.TrimLeft(l, " \t"); escapeLine(t) != t {
+			l = escapeLine(t)
+		}
+		lines[i] = l
+	}
+	return strings.TrimSpace(strings.Join(lines, "\n"))
+}

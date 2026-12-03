@@ -70,6 +70,22 @@ func TestMarkdownNeverMakesAHeadingOrRule(t *testing.T) {
 	}
 }
 
+func TestPlainText(t *testing.T) {
+	tests := []struct{ name, in, want string }{
+		{"plain", "One.\n\nTwo.", "One.\n\nTwo."},
+		{"headings", "## Description\n# x\n   ### y", "\\## Description\n\\# x\n\\### y"},
+		{"rules and fences", "---\n----- x\n```\n~~~go", "\\---\n\\----- x\n\\```\n\\~~~go"},
+		{"list indentation stays", "- a\n  - b", "- a\n  - b"},
+		{"control characters and line endings", "a\x00b\x1b\r\nc\rd", "ab\nc\nd"},
+		{"trailing spaces and edges", "\n\n x  \n", "x"},
+	}
+	for _, tt := range tests {
+		if got := PlainText(tt.in); got != tt.want {
+			t.Errorf("%s: PlainText(%q) = %q, want %q", tt.name, tt.in, got, tt.want)
+		}
+	}
+}
+
 func TestMarkdownFallback(t *testing.T) {
 	for _, in := range []string{"<p>One</p <p>Two <b", "<a href=\"x>text", "One</div></p> two"} {
 		got, fallback := Markdown(in)

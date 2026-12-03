@@ -12,7 +12,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 2: Saving what the agent finds
 
-- [ ] T004 `clanker job add --from` per contracts/cli.md and R3, with tests for every rule, hostile text included (`## ` and `---` lines, control characters, huge input, unknown fields), in cmd/clanker and internal
+- [x] T004 `clanker job add --from` per contracts/cli.md and R3, with tests for every rule, hostile text included (`## ` and `---` lines, control characters, huge input, unknown fields), in cmd/clanker and internal
 
 ## Phase 3: Skill, presets, agent
 

@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -38,6 +39,7 @@ func main() {
 		openURL: openBrowser,
 		http:    ats.NewHTTPClient(20 * time.Second),
 		hosts:   ats.DefaultHosts(),
+		stdin:   os.Stdin,
 		stdout:  os.Stdout,
 		stderr:  os.Stderr,
 	})
@@ -56,6 +58,7 @@ type env struct {
 	// http and hosts are what posting fetches go through; tests point them at httptest.
 	http   *http.Client
 	hosts  ats.Hosts
+	stdin  io.Reader
 	stdout io.Writer
 	stderr io.Writer
 }
@@ -69,6 +72,7 @@ type app struct {
 	now     func() time.Time
 	openURL func(string) error
 	ats     *ats.Client
+	stdin   io.Reader
 	stdout  io.Writer
 	stderr  io.Writer
 	// started is set once a command's pre-run hook ran, which separates
@@ -87,6 +91,9 @@ func run(args []string, e env) int {
 	if e.openURL == nil {
 		e.openURL = func(string) error { return nil }
 	}
+	if e.stdin == nil {
+		e.stdin = strings.NewReader("")
+	}
 	a := &app{
 		getenv:  e.getenv,
 		ctx:     e.ctx,
@@ -94,6 +101,7 @@ func run(args []string, e env) int {
 		now:     e.now,
 		openURL: e.openURL,
 		ats:     ats.New(e.http, e.hosts),
+		stdin:   e.stdin,
 		stdout:  e.stdout,
 		stderr:  e.stderr,
 	}
