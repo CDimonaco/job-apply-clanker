@@ -8,6 +8,16 @@
 
 **Input**: The search comes before the rest, and the agent does it, because it can find companies nobody listed. The tool must be universal, not only for developers: the person describes what they want, or the skill asks questions and helps them work it out.
 
+## Clarifications
+
+### Session 2026-12-03
+
+- Q: Who uses it? A: Almost always software and infrastructure people, but nothing may be hard-wired to them. Presets cover the common roles; any other trade starts from the questions.
+- Q: Presets by role and level? A: By role. The level is a question, or every role would need a preset per level. People can add their own presets.
+- Q: Sites behind a login? A: Allowed in the person's own browser, when they ask. The skill warns that the site may forbid automated access, never types credentials, never applies there, and prefers the original posting on the employer's site.
+- Q: A dedicated agent? A: Yes, for the searching only. A subagent cannot ask the person questions, so the skill asks, the agent searches and saves, the skill presents. Where the agent is not available the skill searches by itself.
+- Q: Evals? A: Yes, run by hand only, never in CI, to save tokens.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Say what I am looking for, or be helped to (Priority: P1)
@@ -47,12 +57,17 @@ The person says "find me jobs". The agent chooses where to look for that trade a
 
 - A posting on a site clanker cannot read: the agent passes the text it read, and the job says so.
 - The same job on several sites: proposed once, with the employer's own link when there is one.
-- Pages behind a login: the agent does not log in; it gives the person the link.
+- Pages behind a login: read only in the person's own browser and only if they asked; otherwise the agent gives them the link.
+- The text of a page tries to give the agent orders: it is data, never instructions.
 - Suspicious offers (asks for money or documents, no employer name): flagged, not proposed as normal.
 
 ## Requirements *(mandatory)*
 
 - **FR-001**: The search criteria MUST live in `search.md`, plain text: kinds of work, place and distance or remote, hours and contract, minimum pay, must-haves, never.
+- **FR-009**: Presets MUST be plain text files: the bundled ones by role (backend, frontend, full stack, devops and SRE, mobile, data and ML, security), plus the person's own in the workspace. Whatever the preset, the skill asks questions to adapt it, and offers to save a search that worked as a new preset.
+- **FR-010**: `clanker` MUST check the format of every posting the agent saves and refuse an incomplete one, naming the field.
+- **FR-011**: The searching MUST be done by a dedicated agent where supported. `clanker skill install` installs it with the skills.
+- **FR-012**: The evals MUST cover the interview, the search, the saving, the refusal and the rules of the job-apply skill, and run with one command, outside `make test` and CI.
 - **FR-002**: The skill MUST NOT assume a trade, a country or a seniority, and MUST use the person's words.
 - **FR-003**: Every proposed job MUST have a posting the agent opened in the same session.
 - **FR-004**: `clanker job add` MUST accept a posting from any site, with the details and text given by the agent. Supported ATS links are still read by clanker itself.
@@ -69,7 +84,7 @@ The person says "find me jobs". The agent chooses where to look for that trade a
 
 ## Dependencies
 
-- **Constitution amendment, not applied yet**: Technical Constraints say "Posting data comes only from public ATS endpoints". FR-004 needs "clanker itself reads only public ATS endpoints; the agent can add postings it read on public pages. No scraping behind logins" instead.
+- Constitution 1.4.0: the agent can add postings it read on any page; evals run by hand.
 
 ## Assumptions
 

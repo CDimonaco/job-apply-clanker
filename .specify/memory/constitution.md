@@ -89,8 +89,10 @@ Rationale: one person maintains this; every layer that is not needed today is a 
   (UI, stylesheets, skill) committed.
 - PDF rendering uses headless Chrome or Chromium found on the system or via `CLANKER_CHROME`;
   when none is found clanker writes the HTML and fails with an actionable message.
-- Posting data comes only from public ATS endpoints (Ashby, Greenhouse, Lever). No scraping
-  behind logins.
+- clanker itself reads postings only from public ATS endpoints (Ashby, Greenhouse, Lever) and
+  never logs in anywhere. The agent can add postings it read on any page, also in the person's
+  own logged-in browser when the person asked for it. It never types credentials, never applies
+  from there, and warns first that the site may forbid automated access.
 - `docs/design.md` is the reference design. A feature that contradicts it updates the design
   in the same change.
 
@@ -102,6 +104,8 @@ Rationale: one person maintains this; every layer that is not needed today is a 
   targets, so local runs and CI never diverge.
 - Tests: table tests per package, golden files for the job format and the importer, HTTP tests
   for the server security rules and for the rendered templates, `node --test` for JS modules.
+- Skills and agents have evals. They call a model, so they run only by hand (`make evals`), never
+  in CI or in `make test`. A change to a skill or agent is run against its evals before release.
 - `make lint` and `make test` MUST pass locally before a push.
 - Changes are pushed directly to `main`; there are no pull requests. Traceability lives in the
   repository instead: every feature has its directory under `specs/` (spec, plan, tasks), each
@@ -137,4 +141,4 @@ with a new version:
 
 Runtime guidance for agents lives in `docs/design.md` and `skills/job-apply/SKILL.md`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.4.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-03
