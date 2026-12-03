@@ -71,12 +71,14 @@ If the folder has no base CV in `cv/`, ask the person for one before you prepare
 
 | Status | Meaning |
 |---|---|
-| NOT_APPLIED | Not applied yet |
+| SUGGESTED | Found by a search, waiting for the person to accept or refuse it |
+| NOT_APPLIED | Accepted, not applied yet |
 | APPLIED | Application submitted, no answer yet |
 | IN_PROGRESS | Any human contact: recruiter call, take-home, interviews |
 | OFFER | Written or verbal offer received |
 | REJECTED | The company said no, at any stage |
 | DECLINED | The person withdrew or turned down the offer |
+| DISCARDED | The person refused it before applying; the history note says why. Hidden from `job list` |
 
 Map messages to statuses like this:
 
