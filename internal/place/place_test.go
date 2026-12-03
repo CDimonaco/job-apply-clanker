@@ -33,6 +33,8 @@ func TestParse(t *testing.T) {
 		{"Spain and Portugal", "[ES PT]", "[]"},
 		{"Czechia, Czech Republic, The Netherlands", "[CZ NL]", "[]"},
 		{"Côte d'Ivoire", "[CI]", "[]"},
+		{"Berlin, DE", "[DE]", "[]"},
+		{"de", "[]", "[de]"},
 		{"", "[]", "[]"},
 	}
 	for _, tt := range tests {

@@ -27,7 +27,7 @@ func newJobCmd(a *app) *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	cmd.AddCommand(newJobListCmd(a), newJobShowCmd(a), newJobStatusCmd(a), newJobNoteCmd(a))
+	cmd.AddCommand(newJobListCmd(a), newJobShowCmd(a), newJobStatusCmd(a), newJobNoteCmd(a), newJobFetchCmd(a))
 	return cmd
 }
 

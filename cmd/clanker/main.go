@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/cdimonaco/job-apply-clanker/internal/ats"
 	"github.com/cdimonaco/job-apply-clanker/internal/job"
 	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
@@ -34,6 +36,8 @@ func main() {
 		cwd:     cwd,
 		now:     time.Now,
 		openURL: openBrowser,
+		http:    ats.NewHTTPClient(20 * time.Second),
+		hosts:   ats.DefaultHosts(),
 		stdout:  os.Stdout,
 		stderr:  os.Stderr,
 	})
@@ -49,8 +53,11 @@ type env struct {
 	cwd     string
 	now     func() time.Time
 	openURL func(string) error
-	stdout  io.Writer
-	stderr  io.Writer
+	// http and hosts are what posting fetches go through; tests point them at httptest.
+	http   *http.Client
+	hosts  ats.Hosts
+	stdout io.Writer
+	stderr io.Writer
 }
 
 // app is what every command receives once flags are parsed.
@@ -61,6 +68,7 @@ type app struct {
 	log     *slog.Logger
 	now     func() time.Time
 	openURL func(string) error
+	ats     *ats.Client
 	stdout  io.Writer
 	stderr  io.Writer
 	// started is set once a command's pre-run hook ran, which separates
@@ -85,6 +93,7 @@ func run(args []string, e env) int {
 		log:     slog.New(slog.NewTextHandler(e.stderr, nil)),
 		now:     e.now,
 		openURL: e.openURL,
+		ats:     ats.New(e.http, e.hosts),
 		stdout:  e.stdout,
 		stderr:  e.stderr,
 	}

@@ -11,11 +11,14 @@ import (
 // ponytail: cities are only the ones seen so far; unknown names are reported, extend the table when they are.
 var names = buildNames()
 
+var isoCodes = map[string]bool{}
+
 func buildNames() map[string][]string {
 	m := map[string][]string{}
 	for line := range strings.SplitSeq(iso, "\n") {
 		code, name, _ := strings.Cut(line, " ")
 		m[strings.ToLower(name)] = []string{code}
+		isoCodes[code] = true
 	}
 	aliases := map[string][]string{
 		"bosnia": {"BA"}, "czechia": {"CZ"}, "the netherlands": {"NL"}, "holland": {"NL"},
@@ -37,10 +40,17 @@ func buildNames() map[string][]string {
 	return m
 }
 
-// Lookup returns the codes for one name, ignoring case.
+// Lookup returns the codes for one name, ignoring case. An ISO alpha-2 code
+// written in capitals maps to itself.
 func Lookup(name string) ([]string, bool) {
-	codes, ok := names[strings.ToLower(strings.TrimSpace(name))]
-	return codes, ok
+	name = strings.TrimSpace(name)
+	if codes, ok := names[strings.ToLower(name)]; ok {
+		return codes, true
+	}
+	if isoCodes[name] {
+		return []string{name}, true
+	}
+	return nil, false
 }
 
 var (

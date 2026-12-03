@@ -15,9 +15,9 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 2: User Story 1 - Fetch (P1)
 
-- [ ] T007 [P] [US1] HTML to markdown per R3 with table tests, including hostile input (`## `, `---`, `javascript:` links, unclosed tags), in internal/posting/markdown.go
-- [ ] T008 [US1] ATS client per R1 and R2 with httptest tests for each ATS: posting, closed, unknown board, 429, 5xx, timeout, oversized body, redirect refused, invalid org or ref never requested, board fetched once per run, in internal/ats
-- [ ] T009 [US1] `clanker job fetch` per contracts/cli.md with tests for every scenario of US1 and every edge case of the spec, in cmd/clanker/job_fetch.go
+- [x] T007 [P] [US1] HTML to markdown per R3 with table tests, including hostile input (`## `, `---`, `javascript:` links, unclosed tags), in internal/posting/markdown.go
+- [x] T008 [US1] ATS client per R1 and R2 with httptest tests for each ATS: posting, closed, unknown board, 429, 5xx, timeout, oversized body, redirect refused, invalid org or ref never requested, board fetched once per run, in internal/ats
+- [x] T009 [US1] `clanker job fetch` per contracts/cli.md with tests for every scenario of US1 and every edge case of the spec, in cmd/clanker/job_fetch.go
 
 ## Phase 3: User Story 2 - AI traps (P1)
 
