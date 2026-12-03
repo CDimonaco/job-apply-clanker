@@ -26,7 +26,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 ## Phase 4: Polish
 
 - [x] T011 Update README.md and docs/design.md
-- [ ] T012 Run `make lint test build`
+- [x] T012 Run `make lint test build`
 
 ## Phase 5: Evals (done by the reviewer)
 
