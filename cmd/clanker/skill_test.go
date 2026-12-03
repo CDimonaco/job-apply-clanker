@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/cdimonaco/job-apply-clanker/skills"
+	assets "github.com/cdimonaco/job-apply-clanker"
 )
 
 func clankerHome(t *testing.T, home string, argv ...string) result {
@@ -37,64 +37,128 @@ func clankerHome(t *testing.T, home string, argv ...string) result {
 func TestSkillInstallTargets(t *testing.T) {
 	home := t.TempDir()
 	custom := t.TempDir()
+	agent := filepath.Join(home, ".claude", "agents", "job-scout.md")
 	for _, tc := range []struct {
-		argv []string
-		want string
+		argv  []string
+		want  string
+		agent bool
 	}{
-		{[]string{"skill", "install"}, filepath.Join(home, ".claude", "skills", "job-apply")},
-		{[]string{"skill", "install", "--agent", "claude"}, filepath.Join(home, ".claude", "skills", "job-apply")},
-		{[]string{"skill", "install", "--agent", "codex"}, filepath.Join(home, ".agents", "skills", "job-apply")},
-		{[]string{"skill", "install", "--dir", custom}, filepath.Join(custom, "job-apply")},
-		{[]string{"skill", "install", "--agent", "codex", "--dir", custom}, filepath.Join(custom, "job-apply")},
+		{[]string{"skill", "install"}, filepath.Join(home, ".claude", "skills"), true},
+		{[]string{"skill", "install", "--agent", "claude"}, filepath.Join(home, ".claude", "skills"), true},
+		{[]string{"skill", "install", "--agent", "codex"}, filepath.Join(home, ".agents", "skills"), false},
+		{[]string{"skill", "install", "--dir", custom}, custom, false},
+		{[]string{"skill", "install", "--agent", "codex", "--dir", custom}, custom, false},
 	} {
+		_ = os.RemoveAll(filepath.Dir(agent))
 		r := clankerHome(t, home, tc.argv...)
 		if r.code != exitOK {
 			t.Fatalf("%v: exit %d: %s", tc.argv, r.code, r.stderr)
 		}
-		if _, err := os.Stat(filepath.Join(tc.want, "SKILL.md")); err != nil {
-			t.Errorf("%v: %v", tc.argv, err)
+		for _, name := range assets.Skills {
+			if _, err := os.Stat(filepath.Join(tc.want, name, "SKILL.md")); err != nil {
+				t.Errorf("%v: %v", tc.argv, err)
+			}
+			if !strings.Contains(r.stdout, filepath.Join(tc.want, name)) {
+				t.Errorf("%v: output %q does not name %s", tc.argv, r.stdout, name)
+			}
 		}
-		if !strings.Contains(r.stdout, tc.want) {
-			t.Errorf("%v: output %q does not name %s", tc.argv, r.stdout, tc.want)
+		if _, err := os.Stat(filepath.Join(tc.want, "job-search", "presets", "backend.md")); err != nil {
+			t.Errorf("%v: presets not installed: %v", tc.argv, err)
+		}
+		if _, err := os.Stat(agent); (err == nil) != tc.agent {
+			t.Errorf("%v: agent installed %t, want %t", tc.argv, err == nil, tc.agent)
 		}
 	}
 }
 
 func TestSkillInstallOutput(t *testing.T) {
 	home := t.TempDir()
-	path := filepath.Join(home, ".claude", "skills", "job-apply")
+	skills := filepath.Join(home, ".claude", "skills")
+	agents := filepath.Join(home, ".claude", "agents")
 	r := clankerHome(t, home, "skill", "install")
-	if want := "installed the job-apply skill in " + path + "\n"; r.stdout != want {
+	want := "installed the job-apply skill in " + skills + "/job-apply\n" +
+		"installed the job-search skill in " + skills + "/job-search\n" +
+		"installed the job-scout agent in " + agents + "\n"
+	if r.stdout != want {
 		t.Errorf("stdout %q, want %q", r.stdout, want)
 	}
 	r = clankerHome(t, home, "skill", "install")
-	if want := "the job-apply skill in " + path + " is up to date\n"; r.stdout != want {
-		t.Errorf("stdout %q, want %q", r.stdout, want)
+	if want := "the job-apply skill in " + skills + "/job-apply is up to date\n"; !strings.HasPrefix(r.stdout, want) || strings.Count(r.stdout, "up to date") != 3 {
+		t.Errorf("stdout %q", r.stdout)
 	}
 	r = clankerHome(t, home, "--json", "skill", "install")
-	var got struct{ Path, Action, Version string }
+	var got struct {
+		Installed []struct{ Name, Path, Action, Version string }
+		Edited    []string
+	}
 	if err := json.Unmarshal([]byte(r.stdout), &got); err != nil {
 		t.Fatalf("%v: %q", err, r.stdout)
 	}
-	if got.Path != path || got.Action != "up_to_date" || got.Version == "" {
-		t.Errorf("json %+v", got)
+	if len(got.Installed) != 3 || got.Edited == nil || len(got.Edited) != 0 {
+		t.Fatalf("json %+v", got)
+	}
+	for i, name := range []string{"job-apply", "job-search", "job-scout"} {
+		if it := got.Installed[i]; it.Name != name || it.Action != "up_to_date" || it.Version == "" || it.Path == "" {
+			t.Errorf("item %d: %+v", i, it)
+		}
 	}
 }
 
 func TestSkillInstallEdited(t *testing.T) {
 	home := t.TempDir()
 	clankerHome(t, home, "skill", "install")
-	file := filepath.Join(home, ".claude", "skills", "job-apply", "SKILL.md")
+	dir := filepath.Join(home, ".claude", "skills", "job-search")
+	file := filepath.Join(dir, "SKILL.md")
 	if err := os.WriteFile(file, []byte("mine"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	r := clankerHome(t, home, "skill", "install")
-	if r.code != exitFail || !strings.Contains(r.stderr, "--force") || !strings.Contains(r.stderr, filepath.Dir(file)) {
+	if r.code != exitFail || !strings.Contains(r.stderr, "--force") || !strings.Contains(r.stderr, dir) {
 		t.Errorf("exit %d, stderr %q", r.code, r.stderr)
 	}
+	if !strings.Contains(r.stdout, "the job-scout agent") {
+		t.Errorf("the agent was not installed after the failure: %q", r.stdout)
+	}
+	if data, _ := os.ReadFile(file); string(data) != "mine" {
+		t.Errorf("edited skill replaced: %q", data)
+	}
+
+	r = clankerHome(t, home, "--json", "skill", "install")
+	var got struct {
+		Installed []struct{ Name string }
+		Edited    []string
+	}
+	if err := json.Unmarshal([]byte(r.stdout), &got); err != nil || r.code != exitFail {
+		t.Fatalf("exit %d, %v: %q", r.code, err, r.stdout)
+	}
+	if len(got.Edited) != 1 || got.Edited[0] != dir || len(got.Installed) != 2 {
+		t.Errorf("json %+v", got)
+	}
+
 	r = clankerHome(t, home, "skill", "install", "--force")
-	if r.code != exitOK || !strings.HasPrefix(r.stdout, "updated ") {
+	if r.code != exitOK || !strings.Contains(r.stdout, "updated the job-search skill") {
 		t.Errorf("force: exit %d, stdout %q, stderr %q", r.code, r.stdout, r.stderr)
+	}
+}
+
+func TestSkillInstallKeepsAnAgentFileThatIsNotOurs(t *testing.T) {
+	home := t.TempDir()
+	mine := filepath.Join(home, ".claude", "agents", "job-scout.md")
+	if err := os.MkdirAll(filepath.Dir(mine), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(mine, []byte("mine"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := clankerHome(t, home, "skill", "install")
+	if r.code != exitFail || !strings.Contains(r.stderr, filepath.Dir(mine)) {
+		t.Errorf("exit %d, stderr %q", r.code, r.stderr)
+	}
+	if data, _ := os.ReadFile(mine); string(data) != "mine" {
+		t.Errorf("the person's agent was replaced: %q", data)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".claude", "skills", "job-search", "SKILL.md")); err != nil {
+		t.Errorf("skills were not installed: %v", err)
 	}
 }
 
@@ -130,11 +194,7 @@ var (
 	flagRef    = regexp.MustCompile(`--[a-z][a-z-]*`)
 )
 
-func TestSkillNamesOnlyRealCommandsAndFlags(t *testing.T) {
-	data, err := fs.ReadFile(skills.FS, "SKILL.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+func TestSkillsNameOnlyRealCommandsAndFlags(t *testing.T) {
 	root := newRoot(&app{}, env{})
 	allFlags := map[string]bool{"--help": true}
 	var walk func(c *cobra.Command)
@@ -147,31 +207,47 @@ func TestSkillNamesOnlyRealCommandsAndFlags(t *testing.T) {
 	walk(root)
 	root.PersistentFlags().VisitAll(func(f *pflag.Flag) { allFlags["--"+f.Name] = true })
 
-	for _, line := range strings.Split(string(data), "\n") {
-		for _, m := range commandRef.FindAllStringSubmatch(line, -1) {
-			cmd := root
-			for _, w := range strings.Fields(m[1]) {
-				var next *cobra.Command
-				for _, sub := range cmd.Commands() {
-					if sub.Name() == w {
-						next = sub
+	var files []string
+	err := fs.WalkDir(assets.Assets, ".", func(p string, d fs.DirEntry, err error) error {
+		if err == nil && strings.HasSuffix(p, ".md") {
+			files = append(files, p)
+		}
+		return err
+	})
+	if err != nil || len(files) < 10 {
+		t.Fatalf("%d markdown files, %v", len(files), err)
+	}
+	for _, file := range files {
+		data, err := fs.ReadFile(assets.Assets, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range strings.Split(string(data), "\n") {
+			for _, m := range commandRef.FindAllStringSubmatch(line, -1) {
+				cmd := root
+				for _, w := range strings.Fields(m[1]) {
+					var next *cobra.Command
+					for _, sub := range cmd.Commands() {
+						if sub.Name() == w {
+							next = sub
+						}
 					}
-				}
-				if next == nil {
-					if len(cmd.Commands()) > 0 {
-						t.Errorf("SKILL.md names a command that does not exist: %q in %q", m[0], line)
+					if next == nil {
+						if len(cmd.Commands()) > 0 {
+							t.Errorf("%s names a command that does not exist: %q in %q", file, m[0], line)
+						}
+						break
 					}
-					break
+					cmd = next
 				}
-				cmd = next
 			}
-		}
-		if !strings.Contains(line, "clanker") {
-			continue
-		}
-		for _, f := range flagRef.FindAllString(line, -1) {
-			if !allFlags[f] {
-				t.Errorf("SKILL.md names a flag that does not exist: %s in %q", f, line)
+			if !strings.Contains(line, "clanker") {
+				continue
+			}
+			for _, f := range flagRef.FindAllString(line, -1) {
+				if !allFlags[f] {
+					t.Errorf("%s names a flag that does not exist: %s in %q", file, f, line)
+				}
 			}
 		}
 	}

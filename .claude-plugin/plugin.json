@@ -1,0 +1,5 @@
+{
+  "name": "job-apply-clanker",
+  "description": "Skills and a subagent that find jobs in any trade and help apply to them, on top of the clanker command.",
+  "repository": "https://github.com/cdimonaco/job-apply-clanker"
+}
