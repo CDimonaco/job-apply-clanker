@@ -62,7 +62,7 @@ func newJobListCmd(a *app) *cobra.Command {
 	)
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List jobs, sorted by company and title",
+		Short: "List jobs, sorted by company and title (discarded jobs only with --status DISCARDED)",
 		Args:  args(0),
 		RunE: func(*cobra.Command, []string) error {
 			if status != "" && !job.Status(status).Valid() {
@@ -87,6 +87,7 @@ func newJobListCmd(a *app) *cobra.Command {
 					return fmt.Errorf("%w (run \"clanker validate\")", err)
 				}
 				if status != "" && j.Status != job.Status(status) ||
+					status == "" && j.Status == job.Discarded ||
 					country != "" && !slices.Contains(j.Locations, country) ||
 					company != "" && !strings.EqualFold(j.Company, company) {
 					continue

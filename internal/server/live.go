@@ -13,6 +13,7 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 
+	"github.com/cdimonaco/job-apply-clanker/internal/job"
 	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
 
@@ -146,6 +147,9 @@ func (s *Server) buildPatch(changed, unreadable map[string]bool) ([]byte, error)
 	for id := range changed {
 		j, _, err := s.ws.ReadJob(id)
 		switch {
+		case err == nil && j.Status == job.Discarded:
+			delete(unreadable, id)
+			p.Removed = append(p.Removed, id)
 		case err == nil:
 			delete(unreadable, id)
 			row, err := render(s.tmpl, "row", newRowView(j))

@@ -12,15 +12,17 @@ import (
 type Status string
 
 const (
+	Suggested  Status = "SUGGESTED"
 	NotApplied Status = "NOT_APPLIED"
 	Applied    Status = "APPLIED"
 	InProgress Status = "IN_PROGRESS"
 	Offer      Status = "OFFER"
 	Rejected   Status = "REJECTED"
 	Declined   Status = "DECLINED"
+	Discarded  Status = "DISCARDED"
 )
 
-var Statuses = []Status{NotApplied, Applied, InProgress, Offer, Rejected, Declined}
+var Statuses = []Status{Suggested, NotApplied, Applied, InProgress, Offer, Rejected, Declined, Discarded}
 
 func (s Status) Valid() bool { return slices.Contains(Statuses, s) }
 

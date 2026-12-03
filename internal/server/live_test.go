@@ -323,3 +323,28 @@ func TestSlowClientIsDroppedWithoutBlockingOthers(t *testing.T) {
 	h.unsubscribe(fast)
 	h.unsubscribe(fast)
 }
+
+func TestDiscardedJobIsRemovedAndComesBack(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	s.coalesce = 100 * time.Millisecond
+	runServer(t, s)
+	st := openStream(t, s)
+
+	setStatus(t, s, liveJob, job.Discarded)
+	p := st.patch(t, 5*time.Second)
+	if len(p.Rows) != 0 || len(p.Removed) != 1 || p.Removed[0] != liveJob {
+		t.Errorf("discarding: patch %+v", p)
+	}
+	for _, path := range []string{"/", "/rows"} {
+		if body := s.do(t, req{path: path}).Body.String(); strings.Contains(body, `id="job-`+liveJob+`"`) {
+			t.Errorf("%s still shows the discarded job", path)
+		}
+	}
+
+	setStatus(t, s, liveJob, job.Suggested)
+	p = st.patch(t, 5*time.Second)
+	if _, ok := p.Rows[liveJob]; !ok || len(p.Removed) != 0 {
+		t.Errorf("suggesting again: patch %+v", p)
+	}
+}

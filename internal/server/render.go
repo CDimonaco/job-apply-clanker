@@ -69,6 +69,9 @@ func loadRows(ws *workspace.Workspace, log *slog.Logger) (pageData, error) {
 			data.Skipped++
 			continue
 		}
+		if j.Status == job.Discarded {
+			continue
+		}
 		data.Rows = append(data.Rows, newRowView(j))
 	}
 	sort.SliceStable(data.Rows, func(x, y int) bool {

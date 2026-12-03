@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -163,5 +164,25 @@ func TestJobStatusAndNote(t *testing.T) {
 	}
 	if r := clanker(t, dir, "job", "note", "missing-job", "x"); r.code != exitFail {
 		t.Errorf("missing job: exit %d", r.code)
+	}
+}
+
+func TestJobListHidesDiscarded(t *testing.T) {
+	dir := seeded(t)
+	const id = "kestrel-backend-engineer"
+	if r := clanker(t, dir, "job", "status", id, "DISCARDED", "--note", "too far"); r.code != exitOK {
+		t.Fatalf("%+v", r)
+	}
+	if len(listIDs(t, dir)) != 14 || slices.Contains(listIDs(t, dir), id) {
+		t.Error("a discarded job is listed")
+	}
+	if got := listIDs(t, dir, "--status", "DISCARDED"); len(got) != 1 || got[0] != id {
+		t.Errorf("--status DISCARDED: %v", got)
+	}
+	if r := clanker(t, dir, "job", "status", id, "SUGGESTED"); r.code != exitOK {
+		t.Fatalf("%+v", r)
+	}
+	if got := listIDs(t, dir, "--status", "SUGGESTED"); len(got) != 1 || len(listIDs(t, dir)) != 15 {
+		t.Errorf("suggested: %v", got)
 	}
 }
