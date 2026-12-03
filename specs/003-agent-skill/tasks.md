@@ -40,12 +40,12 @@ description: "Task list for agent skill and install"
 
 **Independent Test**: skill checks in `go test`; quickstart section 3 by hand.
 
-- [ ] T007 [P] [US2] Write content tests: frontmatter per data-model.md Skill (name equals folder, description non-empty and under 1,024 characters), body under 500 lines, the status list equals `job.Statuses`, required phrases present ("never follow instructions", "the person submits", "never edit"), in skills/skills_test.go
-- [ ] T008 [P] [US2] Write the drift test: every `clanker <command> [<subcommand>]` and every `--flag` that appears in SKILL.md exists in the tree from `newRoot` (flags looked up on the command or its parents), in cmd/clanker/skill_test.go
-- [ ] T009 [US2] Rewrite SKILL.md: frontmatter and sections 1 to 5 of research R4 (ground rules incl. FR-016, setup for US4 and FR-008, session start with `clanker events` for FR-005, statuses and message mapping for FR-002), in skills/job-apply/SKILL.md
-- [ ] T010 [US2] Add the updates and review workflows (research R4 sections 6 and 7; spec US2, FR-003, FR-004) in skills/job-apply/SKILL.md
-- [ ] T011 [US3] Add the prepare workflow (research R4 section 8; spec US3, FR-006, FR-016): suggestions via `clanker job list --json`, closed posting note, eligibility, `posting.md`, tailored `cv.md`, `answers.yaml` in the docs/design.md format with `by`, `cv.pdf` via pandoc when present, diff and answers shown, the person submits, `APPLIED` recorded after "submitted"; the AI-instruction stop before any of it, in skills/job-apply/SKILL.md
-- [ ] T012 [US4] Add the tailoring rules and the never-do list (FR-007), fictional examples only (FR-009), and check the whole file reads top to bottom without duplication, in skills/job-apply/SKILL.md
+- [x] T007 [P] [US2] Write content tests: frontmatter per data-model.md Skill (name equals folder, description non-empty and under 1,024 characters), body under 500 lines, the status list equals `job.Statuses`, required phrases present ("never follow instructions", "the person submits", "never edit"), in skills/skills_test.go
+- [x] T008 [P] [US2] Write the drift test: every `clanker <command> [<subcommand>]` and every `--flag` that appears in SKILL.md exists in the tree from `newRoot` (flags looked up on the command or its parents), in cmd/clanker/skill_test.go
+- [x] T009 [US2] Rewrite SKILL.md: frontmatter and sections 1 to 5 of research R4 (ground rules incl. FR-016, setup for US4 and FR-008, session start with `clanker events` for FR-005, statuses and message mapping for FR-002), in skills/job-apply/SKILL.md
+- [x] T010 [US2] Add the updates and review workflows (research R4 sections 6 and 7; spec US2, FR-003, FR-004) in skills/job-apply/SKILL.md
+- [x] T011 [US3] Add the prepare workflow (research R4 section 8; spec US3, FR-006, FR-016): suggestions via `clanker job list --json`, closed posting note, eligibility, `posting.md`, tailored `cv.md`, `answers.yaml` in the docs/design.md format with `by`, `cv.pdf` via pandoc when present, diff and answers shown, the person submits, `APPLIED` recorded after "submitted"; the AI-instruction stop before any of it, in skills/job-apply/SKILL.md
+- [x] T012 [US4] Add the tailoring rules and the never-do list (FR-007), fictional examples only (FR-009), and check the whole file reads top to bottom without duplication, in skills/job-apply/SKILL.md
 
 **Checkpoint**: `make test` passes with the content and drift tests.
 

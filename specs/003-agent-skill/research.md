@@ -87,3 +87,8 @@
 - Decision: the test lives in `cmd/clanker` (`skill_test.go`), which already builds the tree in
   `run`. A small helper `newRoot(a *app) *cobra.Command` is extracted from `run` so the test can
   walk the tree without executing it. `skills.FS` is imported there.
+
+## R7. History dates come from job show
+
+- Decision: `clanker job list --json` has no history, so the review workflow reads the last entry of `history` with `clanker job show <id> --json` for each open job. FR-004 says "list or show"; the skill uses show.
+- Alternative: adding history to the list output (new scope for a skill feature).
