@@ -10,7 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 
 	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
@@ -38,8 +38,9 @@ func (e EditedError) Error() string {
 }
 
 type marker struct {
-	Version string `json:"version"`
-	SHA256  string `json:"sha256"`
+	Version string   `json:"version"`
+	Files   []string `json:"files"`
+	SHA256  string   `json:"sha256"`
 }
 
 // Install writes the files of src into dir. It leaves a folder that matches
@@ -57,41 +58,24 @@ func Install(src fs.FS, dir, version string, force bool) (Result, error) {
 	}
 	res := Result{Path: dir, Version: version}
 	writeMarker := func() error {
-		data, err := json.Marshal(marker{Version: version, SHA256: want})
+		data, err := json.Marshal(marker{Version: version, Files: files, SHA256: want})
 		if err != nil {
 			return err
 		}
 		return workspace.WriteFileAtomic(filepath.Join(dir, markerFile), append(data, '\n'))
 	}
 
-	present := 0
-	for _, f := range files {
-		if _, err := os.Stat(filepath.Join(dir, f)); err == nil {
-			present++
-		}
-	}
+	m := readMarker(dir)
 	switch {
-	case present == 0:
+	case matches(dir, files, want):
+		res.Action = ActionUpToDate
+		if m == nil || m.SHA256 != want {
+			return res, writeMarker()
+		}
+		return res, nil
+	case !slices.ContainsFunc(files, func(f string) bool { return exists(dir, f) }):
 		res.Action = ActionInstalled
-	case present == len(files):
-		have, err := hashFS(os.DirFS(dir), files)
-		if err != nil {
-			return Result{}, err
-		}
-		m := readMarker(dir)
-		switch {
-		case have == want:
-			res.Action = ActionUpToDate
-			if m == nil {
-				return res, writeMarker()
-			}
-			return res, nil
-		case m != nil && m.SHA256 == have, force:
-			res.Action = ActionUpdated
-		default:
-			return Result{}, EditedError{dir}
-		}
-	case force:
+	case force || untouched(dir, m, files):
 		res.Action = ActionUpdated
 	default:
 		return Result{}, EditedError{dir}
@@ -117,6 +101,27 @@ func Install(src fs.FS, dir, version string, force bool) (Result, error) {
 	return res, nil
 }
 
+func exists(dir, file string) bool {
+	_, err := os.Lstat(filepath.Join(dir, file))
+	return err == nil
+}
+
+func matches(dir string, files []string, sum string) bool {
+	have, err := hashFS(os.DirFS(dir), files)
+	return err == nil && have == sum
+}
+
+// untouched reports whether dir still holds what the install recorded in m
+// wrote, and nothing of the person's where a file new in this version goes.
+func untouched(dir string, m *marker, files []string) bool {
+	if m == nil || !matches(dir, m.Files, m.SHA256) {
+		return false
+	}
+	return !slices.ContainsFunc(files, func(f string) bool {
+		return !slices.Contains(m.Files, f) && exists(dir, f)
+	})
+}
+
 func listFiles(src fs.FS) ([]string, error) {
 	var files []string
 	err := fs.WalkDir(src, ".", func(p string, d fs.DirEntry, err error) error {
@@ -131,7 +136,7 @@ func listFiles(src fs.FS) ([]string, error) {
 	if len(files) == 0 {
 		return nil, errors.New("the skill has no files")
 	}
-	sort.Strings(files)
+	slices.Sort(files)
 	return files, nil
 }
 

@@ -92,3 +92,11 @@
 
 - Decision: `clanker job list --json` has no history, so the review workflow reads the last entry of `history` with `clanker job show <id> --json` for each open job. FR-004 says "list or show"; the skill uses show.
 - Alternative: adding history to the list output (new scope for a skill feature).
+
+## R8. Marker fixes found in review
+
+- The marker also lists the files it covers. Without the list, a later version that adds a file
+  could not recognise an untouched older install and asked for `--force`.
+- A file of the person's where a new version wants to put one counts as an edit.
+- An install that finds the right files next to an older marker rewrites the marker. Otherwise
+  an update interrupted before the marker made the next upgrade ask for `--force`.

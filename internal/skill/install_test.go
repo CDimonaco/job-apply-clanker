@@ -95,6 +95,53 @@ func TestInstallUpdatesOlderVersion(t *testing.T) {
 	}
 }
 
+func TestInstallUpdateAddsAFile(t *testing.T) {
+	dir := t.TempDir()
+	install(t, srcFS("v1"), dir, "v0.1.0", false)
+	v2 := srcFS("v2")
+	v2["extra/new.md"] = &fstest.MapFile{Data: []byte("new")}
+	if res := install(t, v2, dir, "v0.2.0", false); res.Action != ActionUpdated {
+		t.Errorf("action %q", res.Action)
+	}
+	if got := read(t, filepath.Join(dir, "extra", "new.md")); got != "new" {
+		t.Errorf("new.md = %q", got)
+	}
+}
+
+func TestInstallUpdateKeepsAPersonsFileWithANewName(t *testing.T) {
+	dir := t.TempDir()
+	install(t, srcFS("v1"), dir, "v0.1.0", false)
+	mine := filepath.Join(dir, "extra", "new.md")
+	if err := os.WriteFile(mine, []byte("mine"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	v2 := srcFS("v2")
+	v2["extra/new.md"] = &fstest.MapFile{Data: []byte("new")}
+	if _, err := Install(v2, dir, "v0.2.0", false); !errors.As(err, new(EditedError)) {
+		t.Errorf("err = %v", err)
+	}
+	if got := read(t, mine); got != "mine" {
+		t.Errorf("the person's file was replaced: %q", got)
+	}
+}
+
+func TestInstallRefreshesAStaleMarker(t *testing.T) {
+	dir := t.TempDir()
+	install(t, srcFS("v1"), dir, "v0.1.0", false)
+	stale := read(t, filepath.Join(dir, markerFile))
+	install(t, srcFS("v2"), dir, "v0.2.0", false)
+	// An update interrupted before the marker: v2 files, v1 marker.
+	if err := os.WriteFile(filepath.Join(dir, markerFile), []byte(stale), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if res := install(t, srcFS("v2"), dir, "v0.2.0", false); res.Action != ActionUpToDate {
+		t.Errorf("action %q", res.Action)
+	}
+	if res := install(t, srcFS("v3"), dir, "v0.3.0", false); res.Action != ActionUpdated {
+		t.Errorf("next upgrade: %q", res.Action)
+	}
+}
+
 func TestInstallEditedNeedsForce(t *testing.T) {
 	dir := t.TempDir()
 	install(t, srcFS("v1"), dir, "v0.1.0", false)

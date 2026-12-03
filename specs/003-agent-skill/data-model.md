@@ -21,7 +21,8 @@
 | Field | Rule |
 |-------|------|
 | version | clanker version that wrote the skill (`clanker version` value) |
-| sha256 | hex SHA-256 over the skill's own files: for each file in sorted path order, `path`, NUL, content, NUL |
+| files | the skill's own files at that version, sorted |
+| sha256 | hex SHA-256 over `files`: for each file in sorted path order, `path`, NUL, content, NUL |
 
 Written last, after every skill file. Files in the folder that are not part of the skill are
 never read, hashed or changed.
