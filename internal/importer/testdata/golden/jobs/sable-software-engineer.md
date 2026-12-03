@@ -9,7 +9,6 @@ source: extra
 locations: [EU, GB, CZ]
 locations_raw: EU and UK, Czechia
 remote: remote
-italy: false
 comp: {min: null, max: null, currency: null, period: year, raw: $100K – €120K}
 status: NOT_APPLIED
 apply: null

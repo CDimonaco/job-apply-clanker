@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -26,7 +27,7 @@ func TestJobAddLever(t *testing.T) {
 		t.Fatal(err)
 	}
 	if out.ID != "kestrel-platform-engineer" || out.Source != "manual" || out.Status != job.NotApplied || out.Company != "Kestrel" ||
-		!out.Italy || out.Remote != "hybrid" || out.ATSRef != "new-1" || len(out.AgentTrap) != 1 || !strings.Contains(out.Body, "Run the platform.") || strings.Contains(out.Body, "Kiwi") {
+		!slices.Contains(out.Locations, "IT") || out.Remote != "hybrid" || out.ATSRef != "new-1" || len(out.AgentTrap) != 1 || !strings.Contains(out.Body, "Run the platform.") || strings.Contains(out.Body, "Kiwi") {
 		t.Errorf("job %+v", out)
 	}
 	if v := clanker(t, dir, "validate"); v.code != exitOK {

@@ -9,7 +9,6 @@ source: ett
 locations: [GB]
 locations_raw: UK, London, England
 remote: remote
-italy: false
 comp: {min: 144000, max: 204600, currency: GBP, period: year, raw: £144K – £204.6K}
 status: NOT_APPLIED
 apply: null

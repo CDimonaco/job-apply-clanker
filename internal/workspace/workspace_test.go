@@ -27,7 +27,7 @@ func newWorkspace(t *testing.T) *Workspace {
 func sampleJob(id string) job.Job {
 	return job.Job{
 		ID: id, Company: "Acme", Title: "Engineer", URL: "https://example.com/1",
-		ATS: "other", Source: "manual", Locations: []string{"IT"}, Remote: "remote", Italy: true,
+		ATS: "other", Source: "manual", Locations: []string{"IT"}, Remote: "remote",
 		Comp:   job.Comp{Period: "year"},
 		Status: job.NotApplied,
 		History: []job.HistoryEntry{

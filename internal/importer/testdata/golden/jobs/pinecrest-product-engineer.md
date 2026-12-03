@@ -9,7 +9,6 @@ source: ett
 locations: [AT]
 locations_raw: Austria e altri 10
 remote: remote
-italy: false
 comp: {min: 155000, max: 238000, currency: USD, period: year, raw: $155K – $238K}
 status: NOT_APPLIED
 apply: null

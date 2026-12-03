@@ -46,8 +46,6 @@ func TestValidateRules(t *testing.T) {
 		{"locations", func(j *Job, _ *string) { j.Locations = []string{"GBR"} }},
 		{"locations", func(j *Job, _ *string) { j.Locations = []string{"gb"} }},
 		{"remote", func(j *Job, _ *string) { j.Remote = "anywhere" }},
-		{"italy", func(j *Job, _ *string) { j.Italy = true }},
-		{"italy", func(j *Job, _ *string) { j.Locations = []string{"GB", "IT"} }},
 		{"comp.min", func(j *Job, _ *string) { j.Comp.Min = new(int64(-1)) }},
 		{"comp.max", func(j *Job, _ *string) { j.Comp.Max = new(int64(1)) }},
 		{"comp.currency", func(j *Job, _ *string) { j.Comp.Currency = nil }},

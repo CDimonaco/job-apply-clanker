@@ -9,7 +9,6 @@ source: ett
 locations: [GB, IE, BG, DE, PT, PL, ES]
 locations_raw: UK, Dublin, Sofia, Germany, Portugal, Poland, Madrid e altri 2
 remote: remote
-italy: false
 comp: {min: null, max: null, currency: null, period: year, raw: ""}
 status: IN_PROGRESS
 apply: null

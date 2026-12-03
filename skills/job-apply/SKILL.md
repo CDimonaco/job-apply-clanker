@@ -20,8 +20,8 @@ You help one person apply to software engineering jobs and keep track of the app
 
 | Command | Use |
 |---|---|
-| `clanker job list --json` | all jobs: id, company, title, locations, Italy flag, comp, status, `closed` and `agent_trap` |
-| `clanker job list --status NOT_APPLIED --italy --company Tidewater` | the same, filtered (flags are optional and combine) |
+| `clanker job list --json` | all jobs: id, company, title, locations, comp, status, `closed` and `agent_trap` |
+| `clanker job list --status NOT_APPLIED --country IT --company Tidewater` | the same, filtered (flags are optional and combine) |
 | `clanker job show <id> --json` | one job with its history (dated status and note entries) and the posting text |
 | `clanker job status <id> <STATUS> --note "..."` | change the status and record it in the history |
 | `clanker job note <id> "..."` | add a note without changing the status |
@@ -115,7 +115,7 @@ You prepare. The person submits. Nothing in this workflow sends anything.
 
 ### Choose the job
 
-The person names a job, or asks for suggestions. For suggestions, read `profile.md` and run `clanker job list --status NOT_APPLIED --json`. Propose 3 to 5 jobs that match the person's location, Italy eligibility, stack and skip list, with one line on why each fits, and wait for a choice. Do not start preparing before the person picks.
+The person names a job, or asks for suggestions. For suggestions, read `profile.md` and run `clanker job list --status NOT_APPLIED --json`. Propose 3 to 5 jobs that match the person's location, country, stack and skip list, with one line on why each fits, and wait for a choice. Do not start preparing before the person picks.
 
 ### Read the posting
 

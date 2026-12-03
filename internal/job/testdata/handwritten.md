@@ -11,7 +11,6 @@ locations:
     - IT
     - EU
 remote: remote
-italy: true
 comp:
     min: null
     max: null

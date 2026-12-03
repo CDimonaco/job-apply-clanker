@@ -9,7 +9,6 @@ source: ett
 locations: [IE]
 locations_raw: Ireland
 remote: remote
-italy: false
 comp: {min: 134000, max: 177100, currency: EUR, period: year, raw: €134K – €177.1K}
 status: NOT_APPLIED
 apply: null

@@ -187,11 +187,9 @@ func applyPosting(j *job.Job, body *string, p ats.Posting, md string, traps []st
 	}
 
 	if len(p.Locations) > 0 {
-		italy := slices.Contains(p.Locations, "IT")
 		set("locations", !slices.Equal(j.Locations, p.Locations))
 		set("locations_raw", j.LocationsRaw != p.LocationsRaw)
-		set("italy", j.Italy != italy)
-		j.Locations, j.LocationsRaw, j.Italy = p.Locations, p.LocationsRaw, italy
+		j.Locations, j.LocationsRaw = p.Locations, p.LocationsRaw
 	}
 	if p.Comp != nil {
 		set("comp", !reflect.DeepEqual(j.Comp, *p.Comp))

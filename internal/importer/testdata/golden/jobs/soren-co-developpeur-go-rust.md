@@ -9,7 +9,6 @@ source: extra
 locations: [GLOBAL]
 locations_raw: Remote
 remote: remote
-italy: false
 comp: {min: 90000, max: 120000, currency: EUR, period: year, raw: EUR 90K - 120K}
 status: NOT_APPLIED
 apply: null

@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 	"unicode"
 
@@ -81,7 +80,6 @@ func newJobAddCmd(a *app) *cobra.Command {
 				FirstSeen:    today,
 				LastSeen:     today,
 			}
-			j.Italy = slices.Contains(j.Locations, "IT")
 			if p.Remote != "" {
 				j.Remote = p.Remote
 			}

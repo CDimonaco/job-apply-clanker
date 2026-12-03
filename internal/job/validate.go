@@ -64,14 +64,11 @@ func Validate(file, id string, j Job, body string) []Problem {
 		add("locations", "is missing")
 	}
 	for _, l := range j.Locations {
-		if !countryRE.MatchString(l) && !slices.Contains(RegionCodes, l) {
+		if !ValidLocation(l) {
 			add("locations", "%q is not an ISO 3166 alpha-2 code nor one of %s", l, strings.Join(RegionCodes, ", "))
 		}
 	}
 	oneOf("remote", j.Remote, RemoteValues)
-	if hasIT := slices.Contains(j.Locations, "IT"); j.Italy != hasIT {
-		add("italy", "is %t but locations %s IT", j.Italy, map[bool]string{true: "contain", false: "do not contain"}[hasIT])
-	}
 
 	c := j.Comp
 	if c.Min != nil && *c.Min < 0 {
@@ -135,6 +132,11 @@ func Validate(file, id string, j Job, body string) []Problem {
 		add("body", "has no \"## Description\" heading")
 	}
 	return ps
+}
+
+// ValidLocation reports whether code is an ISO 3166 alpha-2 code or a region code.
+func ValidLocation(code string) bool {
+	return countryRE.MatchString(code) || slices.Contains(RegionCodes, code)
 }
 
 // StatusNames lists the allowed statuses for messages.

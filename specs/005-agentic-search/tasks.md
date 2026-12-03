@@ -6,7 +6,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 1: Any trade, any country
 
-- [ ] T001 Remove the `italy` field and `--italy`, add `--country` (R4), regenerate golden files and review the diff, in internal/job, internal/importer, cmd/clanker
+- [x] T001 Remove the `italy` field and `--italy`, add `--country` (R4), regenerate golden files and review the diff, in internal/job, internal/importer, cmd/clanker
 - [ ] T002 Add `SUGGESTED` and `DISCARDED` (R2): job list, web page and live patch hide discarded jobs, in internal/job, internal/server, cmd/clanker
 - [ ] T003 Make the `profile.md` template fit any trade (licences and certificates, languages, driving licence, portfolio), in internal/workspace/init.go
 

@@ -9,7 +9,6 @@ source: ett
 locations: [US, CA, EU]
 locations_raw: North America or Europe
 remote: remote
-italy: false
 comp: {min: 200000, max: 280000, currency: USD, period: year, raw: $200K – $280K}
 status: NOT_APPLIED
 apply: null

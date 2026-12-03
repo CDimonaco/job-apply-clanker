@@ -65,7 +65,6 @@ type Job struct {
 	Locations    []string       `yaml:"locations,flow" json:"locations"`
 	LocationsRaw string         `yaml:"locations_raw,omitempty" json:"locations_raw,omitempty"`
 	Remote       string         `yaml:"remote" json:"remote"`
-	Italy        bool           `yaml:"italy" json:"italy"`
 	Comp         Comp           `yaml:"comp" json:"comp"`
 	Status       Status         `yaml:"status" json:"status"`
 	Apply        *Apply         `yaml:"apply" json:"apply"`

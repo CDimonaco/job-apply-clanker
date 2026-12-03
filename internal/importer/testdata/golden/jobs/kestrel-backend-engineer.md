@@ -9,7 +9,6 @@ source: extra
 locations: [GLOBAL]
 locations_raw: Global
 remote: remote
-italy: false
 comp: {min: null, max: null, currency: null, period: year, raw: Competitive}
 status: DECLINED
 apply: null

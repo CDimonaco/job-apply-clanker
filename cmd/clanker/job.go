@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -36,7 +37,6 @@ type listItem struct {
 	Company   string     `json:"company"`
 	Title     string     `json:"title"`
 	Locations []string   `json:"locations"`
-	Italy     bool       `json:"italy"`
 	Comp      job.Comp   `json:"comp"`
 	Status    job.Status `json:"status"`
 	Closed    bool       `json:"closed"`
@@ -57,7 +57,7 @@ func (it listItem) flags() string {
 func newJobListCmd(a *app) *cobra.Command {
 	var (
 		status  string
-		italy   bool
+		country string
 		company string
 	)
 	cmd := &cobra.Command{
@@ -67,6 +67,10 @@ func newJobListCmd(a *app) *cobra.Command {
 		RunE: func(*cobra.Command, []string) error {
 			if status != "" && !job.Status(status).Valid() {
 				return usageError{fmt.Errorf("unknown status %q (want one of %s)", status, job.StatusNames())}
+			}
+			country = strings.ToUpper(strings.TrimSpace(country))
+			if country != "" && !job.ValidLocation(country) {
+				return usageError{fmt.Errorf("unknown country %q (want two letters, or one of %s)", country, strings.Join(job.RegionCodes, ", "))}
 			}
 			ws, err := a.workspace()
 			if err != nil {
@@ -83,11 +87,11 @@ func newJobListCmd(a *app) *cobra.Command {
 					return fmt.Errorf("%w (run \"clanker validate\")", err)
 				}
 				if status != "" && j.Status != job.Status(status) ||
-					italy && !j.Italy ||
+					country != "" && !slices.Contains(j.Locations, country) ||
 					company != "" && !strings.EqualFold(j.Company, company) {
 					continue
 				}
-				items = append(items, listItem{j.ID, j.Company, j.Title, j.Locations, j.Italy, j.Comp, j.Status, j.Closed, append([]string{}, j.AgentTrap...)})
+				items = append(items, listItem{j.ID, j.Company, j.Title, j.Locations, j.Comp, j.Status, j.Closed, append([]string{}, j.AgentTrap...)})
 			}
 			sort.SliceStable(items, func(x, y int) bool {
 				cx, cy := strings.ToLower(items[x].Company), strings.ToLower(items[y].Company)
@@ -98,21 +102,17 @@ func newJobListCmd(a *app) *cobra.Command {
 			})
 			return a.print(items, func(w io.Writer) error {
 				tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-				_, _ = fmt.Fprintln(tw, "ID\tCOMPANY\tTITLE\tLOCATIONS\tIT\tRANGE\tSTATUS\tFLAGS")
+				_, _ = fmt.Fprintln(tw, "ID\tCOMPANY\tTITLE\tLOCATIONS\tRANGE\tSTATUS\tFLAGS")
 				for _, it := range items {
-					it2 := ""
-					if it.Italy {
-						it2 = "yes"
-					}
-					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.ID, it.Company, it.Title,
-						strings.Join(it.Locations, " "), it2, it.Comp.Raw, it.Status, it.flags())
+					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.ID, it.Company, it.Title,
+						strings.Join(it.Locations, " "), it.Comp.Raw, it.Status, it.flags())
 				}
 				return tw.Flush()
 			})
 		},
 	}
 	cmd.Flags().StringVar(&status, "status", "", "only jobs with this status ("+job.StatusNames()+")")
-	cmd.Flags().BoolVar(&italy, "italy", false, "only jobs open to Italy")
+	cmd.Flags().StringVar(&country, "country", "", "only jobs open to this country (two letters, or EU, EMEA, GLOBAL)")
 	cmd.Flags().StringVar(&company, "company", "", "only jobs at this company (case-insensitive)")
 	return cmd
 }

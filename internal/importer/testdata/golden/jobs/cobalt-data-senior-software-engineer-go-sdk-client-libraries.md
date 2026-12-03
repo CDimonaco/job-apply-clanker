@@ -9,7 +9,6 @@ source: extra
 locations: [DE, PL, PT, FR, GB, ES, IT, NL, CH]
 locations_raw: Germany, Poland, Portugal, France, UK, Spain, Italy, Netherlands, Switzerland
 remote: remote
-italy: true
 comp: {min: 108600, max: 149300, currency: EUR, period: year, raw: €108.6K – €149.3K}
 status: REJECTED
 apply: null

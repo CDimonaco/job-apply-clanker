@@ -61,9 +61,9 @@ func TestJobList(t *testing.T) {
 		argv []string
 		want string
 	}{
-		{[]string{"--italy"}, "[cobalt-data-senior-software-engineer-go-sdk-client-libraries elmworks-infrastructure-security-engineer]"},
+		{[]string{"--country", "IT"}, "[cobalt-data-senior-software-engineer-go-sdk-client-libraries elmworks-infrastructure-security-engineer]"},
 		{[]string{"--status", "REJECTED"}, "[cobalt-data-senior-software-engineer-go-sdk-client-libraries]"},
-		{[]string{"--italy", "--status", "NOT_APPLIED"}, "[elmworks-infrastructure-security-engineer]"},
+		{[]string{"--country", "it", "--status", "NOT_APPLIED"}, "[elmworks-infrastructure-security-engineer]"},
 		{[]string{"--company", "tidewater"}, "[tidewater-senior-backend-engineer tidewater-senior-backend-engineer-2 tidewater-senior-backend-engineer-3]"},
 		{[]string{"--company", "tele"}, "[]"},
 	}
@@ -74,6 +74,12 @@ func TestJobList(t *testing.T) {
 	}
 	if r := clanker(t, dir, "job", "list", "--status", "DONE"); r.code != exitUsage {
 		t.Errorf("bad status: exit %d", r.code)
+	}
+	if r := clanker(t, dir, "job", "list", "--country", "ITA"); r.code != exitUsage {
+		t.Errorf("bad country: exit %d", r.code)
+	}
+	if r := clanker(t, dir, "job", "list", "--italy"); r.code != exitUsage {
+		t.Errorf("removed flag: exit %d", r.code)
 	}
 	if r := clanker(t, dir, "job", "list"); !strings.HasPrefix(r.stdout, "ID ") || strings.Count(r.stdout, "\n") != 16 {
 		t.Errorf("human table:\n%s", r.stdout)

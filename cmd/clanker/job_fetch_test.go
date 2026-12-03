@@ -149,7 +149,6 @@ func TestJobFetchFillsTheJob(t *testing.T) {
 	for _, s := range []string{
 		"locations: [IE, IT, HR]\n",
 		"locations_raw: Dublin; Rome; Zagreb\n",
-		"italy: true\n",
 		"comp: {min: 100000, max: 130000, currency: EUR, period: year, raw: €100K – €130K}\n",
 		"remote: remote\n",
 		"last_seen: 2026-12-02\n",

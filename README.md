@@ -28,7 +28,7 @@ macOS and Linux, amd64 and arm64.
 mkdir ~/jobs && cd ~/jobs
 clanker init                          # profile.md, cv/, jobs/, applications/
 clanker import tracker.md             # one jobs/<id>.md per row of a markdown tracker
-clanker job list --italy --status NOT_APPLIED
+clanker job list --country IT --status NOT_APPLIED
 clanker job status cobalt-data-go-sdk APPLIED --note "applied via Ashby"
 clanker job note cobalt-data-go-sdk "recruiter call on the 12th"
 clanker job fetch --all               # posting text, full locations, pay and closed flag from the ATS

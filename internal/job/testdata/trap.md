@@ -8,7 +8,6 @@ ats_ref: 00000000-0000-4000-8000-000000000009
 source: manual
 locations: [GB]
 remote: remote
-italy: false
 comp: {min: null, max: null, currency: null, period: year, raw: ""}
 status: NOT_APPLIED
 apply: null

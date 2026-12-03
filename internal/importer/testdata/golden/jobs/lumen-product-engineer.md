@@ -9,7 +9,6 @@ source: extra
 locations: [EU, US]
 locations_raw: Europe or US
 remote: remote
-italy: false
 comp: {min: 147000, max: 238000, currency: USD, period: year, raw: $147K – $238K}
 status: OFFER
 apply: null

@@ -3,7 +3,6 @@ package importer
 import (
 	"fmt"
 	"regexp"
-	"slices"
 	"sort"
 	"strings"
 
@@ -37,7 +36,6 @@ func mapRow(r Row, today job.Date) (job.Job, []string, error) {
 		Locations:    locations,
 		LocationsRaw: r.cell("Dove"),
 		Remote:       "remote",
-		Italy:        slices.Contains(locations, "IT"),
 		Comp:         job.ParseComp(r.cell("Range")),
 		Status:       status,
 		History:      noteHistory(r.cell("Note"), status, today),

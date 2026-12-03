@@ -8,7 +8,6 @@ ats_ref: ""
 source: manual
 locations: [IT, EU]
 remote: remote
-italy: true
 comp: {min: null, max: null, currency: null, period: year, raw: ""}
 status: NOT_APPLIED
 apply: null

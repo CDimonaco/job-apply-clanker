@@ -9,7 +9,6 @@ source: ett
 locations: [EMEA]
 locations_raw: EMEA
 remote: remote
-italy: false
 comp: {min: 230000, max: 230000, currency: USD, period: year, raw: $230K}
 status: APPLIED
 apply: null

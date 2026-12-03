@@ -52,7 +52,7 @@ func TestMapRow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if j.Source != "ett" || j.ATS != "lever" || j.ATSRef != "abc" || j.Remote != "remote" || !j.Italy || j.LocationsRaw != "UK, Sofia e altri 2" {
+	if j.Source != "ett" || j.ATS != "lever" || j.ATSRef != "abc" || j.Remote != "remote" || j.LocationsRaw != "UK, Sofia e altri 2" {
 		t.Errorf("job %+v", j)
 	}
 	if fmt.Sprint(j.Locations) != "[GB BG IT]" || j.Status != job.NotApplied || len(warnings) != 2 {

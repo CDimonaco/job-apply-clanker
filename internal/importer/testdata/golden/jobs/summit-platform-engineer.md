@@ -9,7 +9,6 @@ source: extra
 locations: []
 locations_raw: regione non specificata
 remote: remote
-italy: false
 comp: {min: null, max: null, currency: null, period: year, raw: ""}
 status: NOT_APPLIED
 apply: null
