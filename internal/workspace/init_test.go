@@ -19,7 +19,7 @@ func TestInit(t *testing.T) {
 		t.Errorf("created %v, want %v", created, want)
 	}
 	profile, _ := os.ReadFile(filepath.Join(dir, "profile.md"))
-	for _, field := range []string{"Full name", "Work authorization", "Notice period", "Salary expectation", "Roles, stacks or companies to skip"} {
+	for _, field := range []string{"Full name", "Right to work", "Driving licence", "Licences, certificates", "portfolio", "Notice period", "Pay expectation", "Languages", "Kinds of work or companies to skip"} {
 		if !strings.Contains(string(profile), field) {
 			t.Errorf("profile.md has no %q", field)
 		}

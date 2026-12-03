@@ -17,16 +17,18 @@ this file and leaves a question empty when the answer is not here.
 - Phone:
 - City, country:
 - LinkedIn:
-- GitHub / portfolio:
-- Work authorization (EU citizen? needs visa for UK/US?):
+- Website, portfolio or profile links:
+- Right to work (citizenship, permit or visa, by country):
+- Driving licence (type) and own vehicle:
+- Licences, certificates and registrations (name, number, expiry):
 - Notice period:
-- Salary expectation (gross yearly, currency):
-- Preferred work setup (remote only / hybrid ok):
+- Pay expectation (gross, currency, per year, month or hour):
+- Preferred work setup (remote, hybrid, on site, shifts):
 - Willing to relocate:
-- Languages:
+- Languages and level:
 - How they heard about the role (default):
 - Demographic / diversity questions: answer or "prefer not to say"
-- Roles, stacks or companies to skip:
+- Kinds of work or companies to skip:
 `
 
 // Init creates the workspace layout in dir and returns what it created,

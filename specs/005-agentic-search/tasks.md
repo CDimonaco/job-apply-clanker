@@ -8,7 +8,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 - [x] T001 Remove the `italy` field and `--italy`, add `--country` (R4), regenerate golden files and review the diff, in internal/job, internal/importer, cmd/clanker
 - [x] T002 Add `SUGGESTED` and `DISCARDED` (R2): job list, web page and live patch hide discarded jobs, in internal/job, internal/server, cmd/clanker
-- [ ] T003 Make the `profile.md` template fit any trade (licences and certificates, languages, driving licence, portfolio), in internal/workspace/init.go
+- [x] T003 Make the `profile.md` template fit any trade (licences and certificates, languages, driving licence, portfolio), in internal/workspace/init.go
 
 ## Phase 2: Saving what the agent finds
 
