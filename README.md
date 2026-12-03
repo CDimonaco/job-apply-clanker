@@ -4,7 +4,7 @@ clanker helps one person apply to jobs with a coding agent (Claude Code, Codex, 
 
 clanker calls no AI service and needs no account or API key. Your agent session does the thinking; the binary only reads and writes files.
 
-The design is in [docs/design.md](docs/design.md). The apply pipeline and the posting fetcher are not built yet; the web UI so far lists the jobs and changes their status.
+The design is in [docs/design.md](docs/design.md). The apply pipeline is not built yet; the web UI so far lists the jobs and changes their status.
 
 ## Install
 
@@ -31,6 +31,8 @@ clanker import tracker.md             # one jobs/<id>.md per row of a markdown t
 clanker job list --italy --status NOT_APPLIED
 clanker job status cobalt-data-go-sdk APPLIED --note "applied via Ashby"
 clanker job note cobalt-data-go-sdk "recruiter call on the 12th"
+clanker job fetch --all               # posting text, full locations, pay and closed flag from the ATS
+clanker job add https://jobs.ashbyhq.com/cobalt-data/<posting-id>
 clanker validate
 clanker skill install                 # the job-apply skill for Claude Code (--agent codex, --dir <path>)
 ```
@@ -38,6 +40,8 @@ clanker skill install                 # the job-apply skill for Claude Code (--a
 Every command takes `--workspace <dir>` (or `CLANKER_WORKSPACE`) and `--json`. With `--json`, stdout holds a single JSON document, and errors go to stderr as `{"error": "..."}`.
 
 The tracker that `import` reads is a markdown table with the columns `Azienda | Fonte | Ruolo | Dove | IT | Range | Link | STATUS | Note`. Rows that already have a job file are skipped, so running the import twice is safe. When the tracker shortens a location list (for example "Portugal e altri 6"), the import prints a warning and keeps the original text in `locations_raw`.
+
+`job fetch` and `job add` read the public Ashby, Greenhouse and Lever APIs (no key, no account) and send nothing but a generic `clanker` user agent. `job fetch <id>... | --all` refreshes the description, locations, pay, `closed` and `agent_trap`, and touches nothing else in the file. A posting that is gone from a board that still answers is marked `closed`; the status never changes. Sentences that speak to AI agents or ban the use of AI, found in the posting, its HTML comments and attributes, and the Greenhouse form questions, are stored in `agent_trap` and shown in the FLAGS column of `job list`, so you can write those applications by hand. Other sites (Workday and others) are reported as unsupported.
 
 Exit codes: 0 success, 1 failure (including validation problems), 2 timeout of `events --wait`, 64 invalid usage.
 

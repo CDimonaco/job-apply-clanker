@@ -30,6 +30,6 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 5: Polish
 
-- [ ] T013 [P] Update skills/job-apply/SKILL.md: run `clanker job fetch <id>` before preparing, stop on `agent_trap`, keep the browser and raw HTML check for unsupported sites and for forms
-- [ ] T014 [P] Update docs/design.md and README.md
-- [ ] T015 Run `make lint test build`
+- [x] T013 [P] Update skills/job-apply/SKILL.md: run `clanker job fetch <id>` before preparing, stop on `agent_trap`, keep the browser and raw HTML check for unsupported sites and for forms
+- [x] T014 [P] Update docs/design.md and README.md
+- [x] T015 Run `make lint test build`
