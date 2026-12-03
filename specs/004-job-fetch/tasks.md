@@ -6,12 +6,12 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 1: Foundational
 
-- [ ] T001 [P] Move the location names to internal/place with every ISO 3166 country and the aliases of R5, add `Parse` with table tests; the importer uses the table and its golden files do not change
-- [ ] T002 [P] Move `detectATS` to internal/ats/detect.go as `Detect`, returning the org too; the importer uses it
-- [ ] T003 [P] Move the range parser to internal/job/comp.go as `ParseComp`
-- [ ] T004 Add `agent_trap` to the job format (R7) with validation and golden files in internal/job
-- [ ] T005 Add `job.SetDescription` with tests: other headings byte-identical, `## ` inside a code fence, missing next heading, in internal/job/body.go
-- [ ] T006 Add `UpdateJobBody` and make `UpdateJobEmit` share its code, in internal/workspace/workspace.go
+- [x] T001 [P] Move the location names to internal/place with every ISO 3166 country and the aliases of R5, add `Parse` with table tests; the importer uses the table and its golden files do not change
+- [x] T002 [P] Move `detectATS` to internal/ats/detect.go as `Detect`, returning the org too; the importer uses it
+- [x] T003 [P] Move the range parser to internal/job/comp.go as `ParseComp`
+- [x] T004 Add `agent_trap` to the job format (R7) with validation and golden files in internal/job
+- [x] T005 Add `job.SetDescription` with tests: other headings byte-identical, `## ` inside a code fence, missing next heading, in internal/job/body.go
+- [x] T006 Add `UpdateJobBody` and make `UpdateJobEmit` share its code, in internal/workspace/workspace.go
 
 ## Phase 2: User Story 1 - Fetch (P1)
 

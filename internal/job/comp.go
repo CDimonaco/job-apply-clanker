@@ -1,12 +1,10 @@
-package importer
+package job
 
 import (
 	"math"
 	"regexp"
 	"strconv"
 	"strings"
-
-	"github.com/cdimonaco/job-apply-clanker/internal/job"
 )
 
 var (
@@ -15,10 +13,10 @@ var (
 	rangeSep   = regexp.MustCompile(`\s*(?:–|—|-|to)\s*`)
 )
 
-// parseComp reads a published range such as "$181,500 – $340,000" or
+// ParseComp reads a published range such as "$181,500 – $340,000" or
 // "€134K – €177.1K". When it cannot make sense of the text, only Raw is set.
-func parseComp(raw string) job.Comp {
-	c := job.Comp{Period: "year", Raw: raw}
+func ParseComp(raw string) Comp {
+	c := Comp{Period: "year", Raw: raw}
 	parts := rangeSep.Split(strings.TrimSpace(raw), -1)
 	if raw == "" || len(parts) > 2 {
 		return c

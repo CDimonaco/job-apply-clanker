@@ -7,26 +7,6 @@ import (
 	"github.com/cdimonaco/job-apply-clanker/internal/job"
 )
 
-func TestDetectATS(t *testing.T) {
-	tests := []struct{ link, ats, ref string }{
-		{"https://jobs.ashbyhq.com/tidewater/00000000-0000-4000-8000-000000000001", "ashby", "00000000-0000-4000-8000-000000000001"},
-		{"https://jobs.ashbyhq.com/Elmworks/a1b2c3d4/application", "ashby", "a1b2c3d4"},
-		{"https://job-boards.greenhouse.io/cobalt-data/jobs/5512345004", "greenhouse", "5512345004"},
-		{"https://boards.greenhouse.io/acme/jobs/123?gh_src=x", "greenhouse", "123"},
-		{"https://boards.greenhouse.io/embed/job_app?for=acme&gh_jid=456", "greenhouse", "456"},
-		{"https://jobs.lever.co/acme/7f1c-22/apply", "lever", "7f1c-22"},
-		{"https://soren.wd3.myworkdayjobs.com/en-US/careers/job/Remote/Engineer_R123", "workday", "Engineer_R123"},
-		{"https://careers.elmwood.example/jobs/1234", "other", ""},
-		{"not a url %%", "other", ""},
-	}
-	for _, tt := range tests {
-		ats, ref := detectATS(tt.link)
-		if ats != tt.ats || ref != tt.ref {
-			t.Errorf("detectATS(%q) = %q %q, want %q %q", tt.link, ats, ref, tt.ats, tt.ref)
-		}
-	}
-}
-
 func TestMapStatus(t *testing.T) {
 	tests := []struct {
 		in       string

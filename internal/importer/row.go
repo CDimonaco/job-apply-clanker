@@ -2,12 +2,12 @@ package importer
 
 import (
 	"fmt"
-	"net/url"
 	"regexp"
 	"slices"
 	"sort"
 	"strings"
 
+	"github.com/cdimonaco/job-apply-clanker/internal/ats"
 	"github.com/cdimonaco/job-apply-clanker/internal/job"
 )
 
@@ -21,7 +21,7 @@ func mapRow(r Row, today job.Date) (job.Job, []string, error) {
 	if !ok {
 		return job.Job{}, nil, fmt.Errorf("unknown Fonte %q (want ETT or Extra)", r.cell("Fonte"))
 	}
-	ats, ref := detectATS(r.cell("Link"))
+	kind, _, ref := ats.Detect(r.cell("Link"))
 	locations, w := mapLocations(r.cell("Dove"), r.cell("IT"))
 	warnings = append(warnings, w...)
 	status, w2 := mapStatus(r.cell("STATUS"))
@@ -31,14 +31,14 @@ func mapRow(r Row, today job.Date) (job.Job, []string, error) {
 		Company:      r.cell("Azienda"),
 		Title:        r.cell("Ruolo"),
 		URL:          r.cell("Link"),
-		ATS:          ats,
+		ATS:          kind,
 		ATSRef:       ref,
 		Source:       source,
 		Locations:    locations,
 		LocationsRaw: r.cell("Dove"),
 		Remote:       "remote",
 		Italy:        slices.Contains(locations, "IT"),
-		Comp:         parseComp(r.cell("Range")),
+		Comp:         job.ParseComp(r.cell("Range")),
 		Status:       status,
 		History:      noteHistory(r.cell("Note"), status, today),
 		FirstSeen:    today,
@@ -50,38 +50,6 @@ func mapRow(r Row, today job.Date) (job.Job, []string, error) {
 	}
 	j.Append(today, status, note)
 	return j, warnings, nil
-}
-
-// detectATS reads the ATS and the posting id on it from the posting link.
-func detectATS(link string) (ats, ref string) {
-	u, err := url.Parse(link)
-	if err != nil {
-		return "other", ""
-	}
-	segs := strings.FieldsFunc(u.Path, func(r rune) bool { return r == '/' })
-	last := func() string {
-		if len(segs) == 0 {
-			return ""
-		}
-		return segs[len(segs)-1]
-	}
-	host := strings.ToLower(u.Host)
-	switch {
-	case host == "jobs.ashbyhq.com" && len(segs) >= 2:
-		return "ashby", segs[1]
-	case host == "job-boards.greenhouse.io" || host == "boards.greenhouse.io":
-		if i := slices.Index(segs, "jobs"); i >= 0 && i+1 < len(segs) {
-			return "greenhouse", segs[i+1]
-		}
-		if id := u.Query().Get("gh_jid"); id != "" {
-			return "greenhouse", id
-		}
-	case host == "jobs.lever.co" && len(segs) >= 2:
-		return "lever", segs[1]
-	case strings.HasSuffix(host, ".myworkdayjobs.com") && last() != "":
-		return "workday", last()
-	}
-	return "other", ""
 }
 
 func mapStatus(s string) (job.Status, []string) {

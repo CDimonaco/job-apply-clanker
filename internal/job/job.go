@@ -73,6 +73,7 @@ type Job struct {
 	FirstSeen    Date           `yaml:"first_seen" json:"first_seen"`
 	LastSeen     Date           `yaml:"last_seen" json:"last_seen"`
 	Closed       bool           `yaml:"closed" json:"closed"`
+	AgentTrap    []string       `yaml:"agent_trap,omitempty,flow" json:"agent_trap,omitempty"`
 }
 
 type Comp struct {

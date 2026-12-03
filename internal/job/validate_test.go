@@ -63,6 +63,9 @@ func TestValidateRules(t *testing.T) {
 		{"first_seen", func(j *Job, _ *string) { j.FirstSeen = "" }},
 		{"last_seen", func(j *Job, _ *string) { j.LastSeen = "2026-13-01" }},
 		{"last_seen", func(j *Job, _ *string) { j.LastSeen = "2026-12-01" }},
+		{"agent_trap", func(j *Job, _ *string) { j.AgentTrap = []string{"a", "b", "c", "d", "e", "f"} }},
+		{"agent_trap[1]", func(j *Job, _ *string) { j.AgentTrap = []string{"a", " "} }},
+		{"agent_trap[0]", func(j *Job, _ *string) { j.AgentTrap = []string{strings.Repeat("x", 301)} }},
 		{"body", func(_ *Job, b *string) { *b = "\n## Descr\n" }},
 		{"body", func(_ *Job, b *string) { *b = "\nsee ## Description\n" }},
 	}

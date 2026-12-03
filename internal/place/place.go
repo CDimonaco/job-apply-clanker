@@ -1,0 +1,106 @@
+// Package place maps country, region and city names to the location codes of
+// the job file: ISO 3166 alpha-2 codes plus EU, EMEA and GLOBAL.
+package place
+
+import (
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// ponytail: cities are only the ones seen so far; unknown names are reported, extend the table when they are.
+var names = buildNames()
+
+func buildNames() map[string][]string {
+	m := map[string][]string{}
+	for line := range strings.SplitSeq(iso, "\n") {
+		code, name, _ := strings.Cut(line, " ")
+		m[strings.ToLower(name)] = []string{code}
+	}
+	aliases := map[string][]string{
+		"bosnia": {"BA"}, "czechia": {"CZ"}, "the netherlands": {"NL"}, "holland": {"NL"},
+		"uk": {"GB"}, "great britain": {"GB"}, "england": {"GB"}, "scotland": {"GB"}, "wales": {"GB"},
+		"northern ireland": {"GB"}, "republic of ireland": {"IE"},
+		"us": {"US"}, "usa": {"US"}, "u.s.": {"US"}, "u.s.a.": {"US"}, "united states of america": {"US"}, "america": {"US"},
+		"uae": {"AE"}, "russian federation": {"RU"}, "turkiye": {"TR"}, "türkiye": {"TR"}, "viet nam": {"VN"},
+		"korea": {"KR"}, "republic of korea": {"KR"},
+		"north america": {"US", "CA"}, "namer": {"US", "CA"},
+		"europe": {"EU"}, "eu": {"EU"}, "european union": {"EU"}, "emea": {"EMEA"},
+		"global": {"GLOBAL"}, "remote": {"GLOBAL"}, "worldwide": {"GLOBAL"},
+		"london": {"GB"}, "dublin": {"IE"}, "sofia": {"BG"}, "madrid": {"ES"}, "barcelona": {"ES"},
+		"amsterdam": {"NL"}, "berlin": {"DE"}, "munich": {"DE"}, "lisbon": {"PT"}, "paris": {"FR"},
+		"warsaw": {"PL"}, "milan": {"IT"}, "rome": {"IT"},
+	}
+	for k, v := range aliases {
+		m[k] = v
+	}
+	return m
+}
+
+// Lookup returns the codes for one name, ignoring case.
+func Lookup(name string) ([]string, bool) {
+	codes, ok := names[strings.ToLower(strings.TrimSpace(name))]
+	return codes, ok
+}
+
+var (
+	partSep  = regexp.MustCompile(`,|\(|\)|\s+[-–—]\s+`)
+	joiners  = regexp.MustCompile(`(?i)\s+(?:or|and)\s+`)
+	remoteRE = regexp.MustCompile(`(?i)\bremote\b`)
+)
+
+// Parse reads free location text such as "Remote, Poland; Remote, United
+// Kingdom" or "Germany (Remote)". Names that do not map are returned in
+// unknown, unless another name of the same ";" group maps. Text that only
+// says "Remote" or "Global" gives GLOBAL.
+func Parse(text string) (codes, unknown []string) {
+	codes = []string{}
+	global := false
+	for group := range strings.SplitSeq(text, ";") {
+		var found bool
+		var missing []string
+		for _, part := range partSep.Split(group, -1) {
+			if remoteRE.MatchString(part) {
+				global = true
+				part = remoteRE.ReplaceAllString(part, "")
+			}
+			part = strings.TrimSpace(part)
+			if part == "" {
+				continue
+			}
+			toks := []string{part}
+			if _, ok := Lookup(part); !ok {
+				toks = joiners.Split(part, -1)
+			}
+			for _, tok := range toks {
+				tok = strings.TrimSpace(tok)
+				cs, ok := Lookup(tok)
+				switch {
+				case tok == "":
+				case !ok:
+					missing = append(missing, tok)
+				case slices.Equal(cs, []string{"GLOBAL"}):
+					global = true
+				default:
+					found = true
+					for _, c := range cs {
+						if !slices.Contains(codes, c) {
+							codes = append(codes, c)
+						}
+					}
+				}
+			}
+		}
+		if !found {
+			for _, m := range missing {
+				if !slices.Contains(unknown, m) {
+					unknown = append(unknown, m)
+				}
+			}
+		}
+	}
+	if len(codes) == 0 && len(unknown) == 0 && global {
+		codes = []string{"GLOBAL"}
+	}
+	return codes, unknown
+}

@@ -6,6 +6,13 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
+)
+
+// Limits of agent_trap: a few quoted sentences, not the posting.
+const (
+	MaxTraps   = 5
+	MaxTrapLen = 300
 )
 
 // Problem is one violation of the job file contract.
@@ -113,6 +120,15 @@ func Validate(file, id string, j Job, body string) []Problem {
 		add("last_seen", "%q is not a YYYY-MM-DD date", j.LastSeen)
 	} else if j.FirstSeen.Valid() && j.LastSeen < j.FirstSeen {
 		add("last_seen", "%s is before first_seen %s", j.LastSeen, j.FirstSeen)
+	}
+
+	if len(j.AgentTrap) > MaxTraps {
+		add("agent_trap", "has %d entries, the limit is %d", len(j.AgentTrap), MaxTraps)
+	}
+	for i, t := range j.AgentTrap {
+		if strings.TrimSpace(t) == "" || utf8.RuneCountInString(t) > MaxTrapLen {
+			add(fmt.Sprintf("agent_trap[%d]", i), "must be 1 to %d characters", MaxTrapLen)
+		}
 	}
 
 	if !slices.Contains(strings.Split(body, "\n"), "## Description") {

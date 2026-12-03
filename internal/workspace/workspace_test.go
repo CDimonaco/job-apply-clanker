@@ -130,6 +130,35 @@ func TestUpdateJobErrorWritesNothing(t *testing.T) {
 	}
 }
 
+func TestUpdateJobBody(t *testing.T) {
+	w := newWorkspace(t)
+	if err := w.CreateJob(sampleJob("acme-engineer"), job.DescriptionBody); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(w.Dir, RelJobPath("acme-engineer"))
+	before, _ := os.ReadFile(path)
+	if _, err := w.UpdateJobBody("acme-engineer", func(j *job.Job, body *string) error {
+		*body += "\nText.\n"
+		return errors.New("refused")
+	}); err == nil {
+		t.Fatal("want error")
+	}
+	if after, _ := os.ReadFile(path); string(after) != string(before) {
+		t.Error("file changed after a refused update")
+	}
+	if _, err := w.UpdateJobBody("acme-engineer", func(j *job.Job, body *string) error {
+		*body += "\nText.\n"
+		j.Company = "Elmwood"
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	j, body, err := w.ReadJob("acme-engineer")
+	if err != nil || j.Company != "Elmwood" || body != job.DescriptionBody+"\nText.\n" {
+		t.Errorf("read back %+v %q %v", j, body, err)
+	}
+}
+
 // SC-004: concurrent writers never lose an entry.
 func TestUpdateJobConcurrent(t *testing.T) {
 	w := newWorkspace(t)

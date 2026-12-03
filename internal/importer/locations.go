@@ -5,27 +5,9 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-)
 
-// ponytail: only the names the tracker uses plus the rest of Europe; unknown names warn, extend the map when they do.
-var places = map[string][]string{
-	"albania": {"AL"}, "andorra": {"AD"}, "austria": {"AT"}, "belgium": {"BE"}, "bosnia": {"BA"},
-	"bosnia and herzegovina": {"BA"}, "bulgaria": {"BG"}, "croatia": {"HR"}, "cyprus": {"CY"},
-	"czech republic": {"CZ"}, "czechia": {"CZ"}, "denmark": {"DK"}, "estonia": {"EE"}, "finland": {"FI"},
-	"france": {"FR"}, "germany": {"DE"}, "greece": {"GR"}, "hungary": {"HU"}, "iceland": {"IS"},
-	"ireland": {"IE"}, "italy": {"IT"}, "latvia": {"LV"}, "liechtenstein": {"LI"}, "lithuania": {"LT"},
-	"luxembourg": {"LU"}, "malta": {"MT"}, "moldova": {"MD"}, "monaco": {"MC"}, "montenegro": {"ME"},
-	"netherlands": {"NL"}, "the netherlands": {"NL"}, "north macedonia": {"MK"}, "norway": {"NO"},
-	"poland": {"PL"}, "portugal": {"PT"}, "romania": {"RO"}, "serbia": {"RS"}, "slovakia": {"SK"},
-	"slovenia": {"SI"}, "spain": {"ES"}, "sweden": {"SE"}, "switzerland": {"CH"}, "ukraine": {"UA"},
-	"uk": {"GB"}, "united kingdom": {"GB"}, "england": {"GB"}, "scotland": {"GB"}, "wales": {"GB"},
-	"us": {"US"}, "usa": {"US"}, "united states": {"US"}, "canada": {"CA"}, "north america": {"US", "CA"},
-	"london": {"GB"}, "dublin": {"IE"}, "sofia": {"BG"}, "madrid": {"ES"}, "barcelona": {"ES"},
-	"amsterdam": {"NL"}, "berlin": {"DE"}, "munich": {"DE"}, "lisbon": {"PT"}, "paris": {"FR"},
-	"warsaw": {"PL"}, "milan": {"IT"}, "rome": {"IT"},
-	"europe": {"EU"}, "eu": {"EU"}, "emea": {"EMEA"}, "global": {"GLOBAL"}, "remote": {"GLOBAL"},
-	"worldwide": {"GLOBAL"},
-}
+	"github.com/cdimonaco/job-apply-clanker/internal/place"
+)
 
 var (
 	truncated = regexp.MustCompile(`\s+e altri \d+$`)
@@ -53,7 +35,7 @@ func mapLocations(dove, it string) (codes []string, warnings []string) {
 			if tok == "" {
 				continue
 			}
-			cs, ok := places[strings.ToLower(tok)]
+			cs, ok := place.Lookup(tok)
 			if !ok {
 				warnings = append(warnings, fmt.Sprintf("unknown location %q", tok))
 				continue

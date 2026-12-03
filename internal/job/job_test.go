@@ -9,6 +9,7 @@ import (
 func TestCodecGolden(t *testing.T) {
 	tests := []struct{ in, want string }{
 		{"testdata/canonical.md", "testdata/canonical.md"},
+		{"testdata/trap.md", "testdata/trap.md"},
 		{"testdata/handwritten.md", "testdata/handwritten.golden.md"},
 	}
 	for _, tt := range tests {

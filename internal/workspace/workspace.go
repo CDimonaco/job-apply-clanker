@@ -183,10 +183,19 @@ func (w *Workspace) UpdateJob(id string, fn func(*job.Job) error) (job.Job, erro
 	return w.UpdateJobEmit(id, func(j *job.Job) (*Event, error) { return nil, fn(j) })
 }
 
+// UpdateJobBody is UpdateJob with access to the body of the file.
+func (w *Workspace) UpdateJobBody(id string, fn func(*job.Job, *string) error) (job.Job, error) {
+	return w.updateJob(id, func(j *job.Job, body *string) (*Event, error) { return nil, fn(j, body) })
+}
+
 // UpdateJobEmit is UpdateJob with an event: when fn returns one, it is
 // appended under the same lock once the job is written. Nothing is written
 // when fn returns an error, and no event when the job write fails.
 func (w *Workspace) UpdateJobEmit(id string, fn func(*job.Job) (*Event, error)) (job.Job, error) {
+	return w.updateJob(id, func(j *job.Job, _ *string) (*Event, error) { return fn(j) })
+}
+
+func (w *Workspace) updateJob(id string, fn func(*job.Job, *string) (*Event, error)) (job.Job, error) {
 	path, err := w.jobPath(id)
 	if err != nil {
 		return job.Job{}, err
@@ -200,7 +209,7 @@ func (w *Workspace) UpdateJobEmit(id string, fn func(*job.Job) (*Event, error)) 
 	if err != nil {
 		return job.Job{}, err
 	}
-	ev, err := fn(&j)
+	ev, err := fn(&j, &body)
 	if err != nil {
 		return job.Job{}, err
 	}
