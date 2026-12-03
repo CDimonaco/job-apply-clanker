@@ -3,6 +3,7 @@ package ats
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -40,26 +41,44 @@ type ashbyJob struct {
 	} `json:"compensation"`
 }
 
-func (c *Client) fetchAshby(ctx context.Context, org, ref string) (Posting, error) {
-	jobs, ok := c.ashby[org]
-	if !ok {
-		status, body, err := c.get(ctx, "ashby", c.hosts.Ashby, "/posting-api/job-board/"+esc(org)+"?includeCompensation=true")
-		if err != nil {
-			return Posting{}, err
-		}
-		if status == 404 {
-			return Posting{}, fmt.Errorf("ashby has no board %q", org)
-		}
-		var board struct {
-			Jobs []ashbyJob `json:"jobs"`
-		}
-		if err := json.Unmarshal(body, &board); err != nil {
-			return Posting{}, fmt.Errorf("ashby answered something that is not a job board: %w", err)
-		}
-		jobs = board.Jobs
-		c.ashby[org] = jobs
+// boardAnswer is the answer of a board, kept for the run. A failure is kept
+// too, so a board that is down is not asked again for each of its jobs.
+type boardAnswer struct {
+	jobs []ashbyJob
+	err  error
+}
+
+func (c *Client) readAshbyBoard(ctx context.Context, org string) ([]ashbyJob, error) {
+	status, body, err := c.get(ctx, "ashby", c.hosts.Ashby, "/posting-api/job-board/"+esc(org)+"?includeCompensation=true")
+	if err != nil {
+		return nil, err
 	}
-	for _, j := range jobs {
+	if status == 404 {
+		return nil, fmt.Errorf("ashby has no board %q", org)
+	}
+	var board struct {
+		Jobs []ashbyJob `json:"jobs"`
+	}
+	if err := json.Unmarshal(body, &board); err != nil {
+		return nil, fmt.Errorf("ashby answered something that is not a job board: %w", err)
+	}
+	// Without this check an answer of another shape would close every job.
+	if board.Jobs == nil {
+		return nil, errors.New("ashby answered something that is not a job board: no jobs list")
+	}
+	return board.Jobs, nil
+}
+
+func (c *Client) fetchAshby(ctx context.Context, org, ref string) (Posting, error) {
+	board, ok := c.ashby[org]
+	if !ok {
+		board.jobs, board.err = c.readAshbyBoard(ctx, org)
+		c.ashby[org] = board
+	}
+	if board.err != nil {
+		return Posting{}, board.err
+	}
+	for _, j := range board.jobs {
 		if j.ID != ref {
 			continue
 		}

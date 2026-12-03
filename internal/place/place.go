@@ -21,7 +21,7 @@ func buildNames() map[string][]string {
 		isoCodes[code] = true
 	}
 	aliases := map[string][]string{
-		"bosnia": {"BA"}, "czechia": {"CZ"}, "the netherlands": {"NL"}, "holland": {"NL"},
+		"bosnia": {"BA"}, "kosovo": {"XK"}, "czechia": {"CZ"}, "the netherlands": {"NL"}, "holland": {"NL"},
 		"uk": {"GB"}, "great britain": {"GB"}, "england": {"GB"}, "scotland": {"GB"}, "wales": {"GB"},
 		"northern ireland": {"GB"}, "republic of ireland": {"IE"},
 		"us": {"US"}, "usa": {"US"}, "u.s.": {"US"}, "u.s.a.": {"US"}, "united states of america": {"US"}, "america": {"US"},

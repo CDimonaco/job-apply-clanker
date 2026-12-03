@@ -143,6 +143,9 @@ func (a *app) fetchJob(ws *workspace.Workspace, id string) (fetchedJob, error) {
 	if fallback {
 		f.Warnings = append(f.Warnings, "the description could not be read as HTML, tags were removed")
 	}
+	if md == "" && !p.Closed {
+		f.Warnings = append(f.Warnings, "the posting has no text, the description was kept")
+	}
 	for _, u := range p.Unknown {
 		f.Warnings = append(f.Warnings, fmt.Sprintf("unknown location %q", u))
 	}
@@ -174,12 +177,14 @@ func applyPosting(j *job.Job, body *string, p ats.Posting, md string, traps []st
 		return changed, validate(j, *body)
 	}
 
-	desc, err := job.SetDescription(*body, md)
-	if err != nil {
-		return nil, err
+	if md != "" {
+		desc, err := job.SetDescription(*body, md)
+		if err != nil {
+			return nil, err
+		}
+		set("description", desc != *body)
+		*body = desc
 	}
-	set("description", desc != *body)
-	*body = desc
 
 	if len(p.Locations) > 0 {
 		italy := slices.Contains(p.Locations, "IT")

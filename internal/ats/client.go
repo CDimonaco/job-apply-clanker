@@ -75,11 +75,11 @@ type Client struct {
 	http    *http.Client
 	hosts   Hosts
 	maxBody int64
-	ashby   map[string][]ashbyJob
+	ashby   map[string]boardAnswer
 }
 
 func New(c *http.Client, hosts Hosts) *Client {
-	return &Client{http: c, hosts: hosts, maxBody: maxBody, ashby: map[string][]ashbyJob{}}
+	return &Client{http: c, hosts: hosts, maxBody: maxBody, ashby: map[string]boardAnswer{}}
 }
 
 // Fetch reads one posting. org and ref come from Detect; they are checked and
