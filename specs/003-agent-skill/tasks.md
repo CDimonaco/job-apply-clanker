@@ -53,10 +53,10 @@ description: "Task list for agent skill and install"
 
 ## Phase 4: Polish
 
-- [ ] T013 [P] Update the CLI section of docs/design.md (`skill install` with `--force`, Codex folder, marker) in docs/design.md
-- [ ] T014 [P] Add `clanker skill install` to the README Quick start in README.md
-- [ ] T015 Run quickstart section 2 and record the results; run section 3 if an agent CLI is available in the environment, otherwise record it as not run, in specs/003-agent-skill/quickstart.md
-- [ ] T016 Run `make lint test build`; mutate one rule in Install (for example drop the marker check) and confirm a test fails, then restore (Makefile)
+- [x] T013 [P] Update the CLI section of docs/design.md (`skill install` with `--force`, Codex folder, marker) in docs/design.md
+- [x] T014 [P] Add `clanker skill install` to the README Quick start in README.md
+- [x] T015 Run quickstart section 2 and record the results; run section 3 if an agent CLI is available in the environment, otherwise record it as not run, in specs/003-agent-skill/quickstart.md
+- [x] T016 Run `make lint test build`; mutate one rule in Install (for example drop the marker check) and confirm a test fails, then restore (Makefile)
 
 ---
 

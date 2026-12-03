@@ -156,9 +156,11 @@ clanker job note <id> "..."
 clanker cv render <id>                applications/<id>/cv.md to cv.pdf
 clanker apply start|ready|submitted <id>
 
-clanker skill install [--agent claude|codex] [--dir path]
+clanker skill install [--agent claude|codex] [--dir path] [--force]
 clanker version
 ```
+
+`clanker skill install` writes the embedded skill to `~/.claude/skills/job-apply` (`--agent claude`, the default) or `~/.agents/skills/job-apply` (`--agent codex`), or to `<dir>/job-apply` with `--dir`. Next to `SKILL.md` it writes `.clanker-skill.json` with the clanker version and a SHA-256 of the skill's files. A run on an identical skill writes nothing, a skill that still matches the marker (written by an older clanker) is replaced, and any other content is treated as edited by the person and replaced only with `--force`. Files in the folder that clanker did not write are never touched.
 
 Writes from the CLI and from the server go through the same package, under an exclusive flock on `.clanker/lock`, with write-to-temp-and-rename so a reader never sees half a file. The server watches `jobs/` and `applications/` with fsnotify and pushes changes to the browser over Server-Sent Events, so a CV the agent attaches shows up without a reload.
 

@@ -43,3 +43,11 @@ agent session that loads it. Run these prompts and check:
 5. In an empty folder: "set up" makes the agent propose `clanker init` and `clanker import`.
 
 Record the results in this file.
+
+## Results (2026-12-03)
+
+Section 1: `make lint test build` passes (0 lint issues, all Go and Node tests).
+
+Section 2: run for real with `bin/clanker` and a temporary HOME. Every line behaved as expected: first run `installed`, second `up to date`, `--agent codex --json` gave `.agents/skills/job-apply` with action `installed`, the edited skill exited 1 and the message names the folder and `--force`, `--force` printed `updated`, `notes.md` survived the forced reinstall, `--agent cursor` exited 64.
+
+Section 3: not run, manual check (needs a live agent CLI).

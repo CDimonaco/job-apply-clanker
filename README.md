@@ -32,6 +32,7 @@ clanker job list --italy --status NOT_APPLIED
 clanker job status cobalt-data-go-sdk APPLIED --note "applied via Ashby"
 clanker job note cobalt-data-go-sdk "recruiter call on the 12th"
 clanker validate
+clanker skill install                 # the job-apply skill for Claude Code (--agent codex, --dir <path>)
 ```
 
 Every command takes `--workspace <dir>` (or `CLANKER_WORKSPACE`) and `--json`. With `--json`, stdout holds a single JSON document, and errors go to stderr as `{"error": "..."}`.
