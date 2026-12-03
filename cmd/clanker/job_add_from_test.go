@@ -4,12 +4,17 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	assets "github.com/cdimonaco/job-apply-clanker"
 	"github.com/cdimonaco/job-apply-clanker/internal/ats"
 	"github.com/cdimonaco/job-apply-clanker/internal/job"
 )
@@ -297,6 +302,33 @@ func TestJobAddFromSupportedATSLinkIsReadFromTheATS(t *testing.T) {
 	}
 	if _, body, err := job.Parse([]byte(f)); err != nil || strings.Contains(f, "Invented") || strings.Contains(body, "Kiwi") {
 		t.Errorf("the agent's text was kept or the trap text leaked (%v):\n%s", err, f)
+	}
+}
+
+func TestJobSearchSkillListsTheFieldsOfAPosting(t *testing.T) {
+	data, err := fs.ReadFile(assets.Assets, "skills/job-search/SKILL.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, table, _ := strings.Cut(string(data), "| Field | Rule |")
+	var documented []string
+	for _, row := range strings.Split(table, "\n")[2:] {
+		if !strings.HasPrefix(row, "| `") {
+			break
+		}
+		for _, f := range regexp.MustCompile("`([a-z_]+)`").FindAllStringSubmatch(strings.SplitN(row, "|", 3)[1], -1) {
+			documented = append(documented, f[1])
+		}
+	}
+	var real []string
+	typ := reflect.TypeFor[postingInput]()
+	for i := range typ.NumField() {
+		real = append(real, strings.Split(typ.Field(i).Tag.Get("json"), ",")[0])
+	}
+	slices.Sort(documented)
+	slices.Sort(real)
+	if !slices.Equal(documented, real) {
+		t.Errorf("the skill documents %v, job add --from reads %v", documented, real)
 	}
 }
 

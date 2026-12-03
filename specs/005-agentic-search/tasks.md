@@ -21,7 +21,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 - [x] T007 The seven bundled presets (R5), each under 60 lines
 - [x] T008 agents/job-scout.md (R1), under 40 lines
 - [x] T009 Update skills/job-apply/SKILL.md for any trade, `--country`, the new statuses, and hand over to job-search for finding jobs
-- [ ] T010 Extend the skill content and drift tests to both skills, the agent and the presets
+- [x] T010 Extend the skill content and drift tests to both skills, the agent and the presets
 
 ## Phase 4: Polish
 

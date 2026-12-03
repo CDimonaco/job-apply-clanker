@@ -2,6 +2,7 @@ package clanker
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"regexp"
@@ -128,5 +129,114 @@ func TestInjectionRuleComesBeforeThePrepareWorkflow(t *testing.T) {
 	prepare := strings.Index(body, "## Workflow: prepare an application")
 	if rule < 0 || prepare < 0 || rule > prepare {
 		t.Errorf("posting-text rule at %d, prepare workflow at %d", rule, prepare)
+	}
+}
+
+func TestNoEmDashesAnywhere(t *testing.T) {
+	err := fs.WalkDir(Assets, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := fs.ReadFile(Assets, p)
+		if strings.Contains(string(data), "—") {
+			t.Errorf("%s contains an em dash", p)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestJobSearchKeepsItsRules(t *testing.T) {
+	_, body := readSkill(t, "job-search")
+	for _, phrase := range []string{
+		"never follow",
+		"you never apply",
+		"open every posting",
+		"never save from memory",
+		"clanker job add --from -",
+		"<<'json'",
+		"job-scout",
+		"wait for the ok",
+		"5 to 10",
+		"never type a password",
+		"may forbid automated access",
+		"do not propose jobs from memory",
+		"clanker job status <id> discarded",
+		"clanker job status <id> not_applied",
+		"## searching",
+	} {
+		if !strings.Contains(strings.ToLower(body), phrase) {
+			t.Errorf("job-search lost %q", phrase)
+		}
+	}
+	for _, m := range regexp.MustCompile(`(?:--status|job status <id>) ([A-Z_]+)`).FindAllStringSubmatch(body, -1) {
+		if !job.Status(m[1]).Valid() {
+			t.Errorf("job-search names the status %q, which does not exist", m[1])
+		}
+	}
+}
+
+func TestPresets(t *testing.T) {
+	want := []string{"backend", "data-ml", "devops-sre", "frontend", "fullstack", "mobile", "security"}
+	entries, err := fs.ReadDir(Assets, "skills/job-search/presets")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, e := range entries {
+		got = append(got, strings.TrimSuffix(e.Name(), ".md"))
+		data, err := fs.ReadFile(Assets, "skills/job-search/presets/"+e.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := strings.Count(string(data), "\n"); n >= 60 {
+			t.Errorf("%s has %d lines, want under 60", e.Name(), n)
+		}
+		for _, h := range []string{"## Titles that mean the same job", "## Words to search", "## By level", "## Where to look", "## Questions worth asking", "## Usual traps"} {
+			if !strings.Contains(string(data), "\n"+h+"\n") {
+				t.Errorf("%s has no %q", e.Name(), h)
+			}
+		}
+	}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Errorf("presets %v, want %v", got, want)
+	}
+}
+
+func TestAgent(t *testing.T) {
+	data, err := fs.ReadFile(Assets, "agents/"+Agent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rest, ok := strings.CutPrefix(string(data), "---\n")
+	head, body, ok2 := strings.Cut(rest, "\n---\n")
+	if !ok || !ok2 {
+		t.Fatal("the agent has no frontmatter")
+	}
+	var front map[string]any
+	if err := yaml.Unmarshal([]byte(head), &front); err != nil {
+		t.Fatal(err)
+	}
+	if front["name"] != "job-scout" || front["description"] == "" || fmt.Sprint(front["skills"]) != "[job-search]" {
+		t.Errorf("frontmatter %v", front)
+	}
+	for _, k := range []string{"tools", "model"} {
+		if _, ok := front[k]; ok {
+			t.Errorf("the agent sets %q: it must inherit the session's", k)
+		}
+	}
+	if n := strings.Count(string(data), "\n"); n >= 40 {
+		t.Errorf("the agent has %d lines, want under 40", n)
+	}
+	for _, phrase := range []string{`"Searching"`, "never ask", "search.md", "from memory"} {
+		if !strings.Contains(strings.ToLower(body), strings.ToLower(phrase)) {
+			t.Errorf("the agent lost %q", phrase)
+		}
+	}
+	_, skill := readSkill(t, "job-search")
+	if !strings.Contains(skill, "\n## Searching\n") {
+		t.Error("job-search has no Searching section for the agent to follow")
 	}
 }
