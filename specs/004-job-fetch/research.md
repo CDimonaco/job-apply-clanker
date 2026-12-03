@@ -7,7 +7,7 @@ Measured on 2026-12-03 on the postings of the maintainer's tracker: 195 open, 4 
 | ATS | Posting | Is the board alive? |
 |-----|---------|---------------------|
 | Ashby | `GET https://api.ashbyhq.com/posting-api/job-board/{org}?includeCompensation=true`, then find `id` in `jobs` | the same call: 404 means unknown board |
-| Greenhouse | `GET https://boards-api.greenhouse.io/v1/boards/{org}/jobs/{ref}?pay_transparency=true` | on 404 only: `GET /v1/boards/{org}` |
+| Greenhouse | `GET https://boards-api.greenhouse.io/v1/boards/{org}/jobs/{ref}?pay_transparency=true&questions=true` | on 404 only: `GET /v1/boards/{org}` |
 | Lever | `GET https://api.lever.co/v0/postings/{org}/{ref}` | on 404 only: `GET /v0/postings/{org}?limit=1` |
 
 - Closed means: the board answers 200 and the posting is missing. Everything else is an error.
@@ -17,7 +17,8 @@ Measured on 2026-12-03 on the postings of the maintainer's tracker: 195 open, 4 
   `secondaryLocations[].location` and `.address` (the country is in `address.postalAddress.addressCountry`
   or directly in `address.addressCountry`), `workplaceType`, `isRemote`,
   `compensation.scrapeableCompensationSalarySummary`. Greenhouse: `title`, `company_name`, `content` (HTML escaped once, so
-  unescape it first), `location.name`, `pay_input_ranges[]` (`min_cents`, `max_cents`, `currency_type`).
+  unescape it first), `location.name`, `pay_input_ranges[]` (`min_cents`, `max_cents`, `currency_type`),
+  `questions[]` (`label`, `description`, searched for text addressed to AI, see R4).
   Lever: `text`, `description`, `lists[].text` and `.content`, `additional`, `country`,
   `categories.allLocations`, `workplaceType`, `salaryRange` (`min`, `max`, `currency`, `interval`).
 
@@ -42,13 +43,26 @@ Measured on 2026-12-03 on the postings of the maintainer's tracker: 195 open, 4 
 ## R4. Text addressed to AI
 
 - Searching for "AI agent", "LLM" or "language model" flags 52 of 195 postings: useless, many of
-  these companies build AI products. Phrases that address the reader flag 5, all real.
-- Patterns, case-insensitive, on text with whitespace collapsed:
-  - `if you are|you're (an|a)? AI|LLM|language model|bot|artificial intelligence`
-  - `if (you are|you're)? using AI|ChatGPT|an LLM|generative AI`
-  - `ignore|disregard (all|any)? previous|prior|above instructions|prompts`
-  - `attention|note to|instructions for|dear (any|all)? AI|LLMs|language models|bots|AI agents`
-- Searched in the text, in HTML comments, and in the `alt`, `title`, `aria-label` and `data-*` attributes.
+  these companies build AI products. A first set of phrases that address the reader flagged 5 of 195
+  and missed some. A wider measurement (193 postings with their forms where the API gives them) gave the
+  rules below: 7 flagged, no false positives.
+- Rules, case-insensitive, on text with whitespace collapsed (non-breaking spaces included), straight and
+  curly apostrophes both accepted. WHO is an optional "an", "any" or "all", then AI (optionally followed by
+  agent(s), assistant(s), model(s), tool(s)), LLM(s), (large) language model(s), bot(s), ChatGPT, generative AI
+  or artificial intelligence.
+  - `if you are | you're WHO`, unless an occupation follows (engineer, developer, researcher, enthusiast, expert).
+  - `if (you are | you're | you) using | use | used WHO`, only when the same sentence also has include, mention,
+    add, write, put, say or start. Without that condition it flags a company that says using AI is fine.
+  - a label addressed to AI at the start of a sentence or block: `AI agents:`, `LLMs:`, `AI assistants:`,
+    `bots:`, `language models:`. Block ends (p, li, h*, div, br) count as sentence ends.
+  - `do not | don't | please avoid | refrain from use | using WHO`.
+  - `ignore | disregard (all | any) previous | prior | above instructions | prompts`.
+  - `attention | note to | instructions for | dear WHO`.
+- A posting that only says the company uses AI to screen applications is not flagged, and neither is one
+  that says using AI while applying is fine.
+- Searched in the text, in HTML comments, in the `alt`, `title`, `aria-label` and `data-*` attributes, and, for
+  Greenhouse, in the `label` and `description` of each form question (R1). Questions are searched, never
+  written into the description.
 - Stored: the sentence of each match, control characters removed, at most 300 characters each and
   5 per job, duplicates removed.
 

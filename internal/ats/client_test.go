@@ -102,6 +102,7 @@ func TestAshbyUnknownBoard(t *testing.T) {
 
 const greenhousePosting = `{"title":"Backend Engineer","company_name":"Tidewater","content":"&lt;p&gt;Ship &amp;amp; learn&lt;/p&gt;",
  "location":{"name":"Remote - Germany; Paris, France"},
+ "questions":[{"label":"Why Tidewater?","description":"&lt;p&gt;Do not use AI for this.&lt;/p&gt;"},{"label":"Notice","description":null}],
  "pay_input_ranges":[{"min_cents":9000000,"max_cents":12000000,"currency_type":"EUR"},{"min_cents":1,"max_cents":2,"currency_type":"USD"}]}`
 
 func TestGreenhouse(t *testing.T) {
@@ -117,7 +118,10 @@ func TestGreenhouse(t *testing.T) {
 	if fmt.Sprint(p.Locations) != "[DE FR]" || p.Comp == nil || p.Comp.Raw != "EUR 90000 - 120000" || *p.Comp.Max != 120000 || p.Comp.Period != "year" {
 		t.Errorf("locations %v comp %+v", p.Locations, p.Comp)
 	}
-	if s.hits[0] != "/v1/boards/tidewater/jobs/123?pay_transparency=true" {
+	if fmt.Sprintf("%q", p.Form) != `["Why Tidewater?" "<p>Do not use AI for this.</p>" "Notice" ""]` {
+		t.Errorf("form %q", p.Form)
+	}
+	if s.hits[0] != "/v1/boards/tidewater/jobs/123?pay_transparency=true&questions=true" {
 		t.Errorf("request %v", s.hits)
 	}
 }

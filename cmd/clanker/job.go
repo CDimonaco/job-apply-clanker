@@ -39,6 +39,19 @@ type listItem struct {
 	Italy     bool       `json:"italy"`
 	Comp      job.Comp   `json:"comp"`
 	Status    job.Status `json:"status"`
+	Closed    bool       `json:"closed"`
+	AgentTrap []string   `json:"agent_trap"`
+}
+
+func (it listItem) flags() string {
+	var f []string
+	if it.Closed {
+		f = append(f, "closed")
+	}
+	if len(it.AgentTrap) > 0 {
+		f = append(f, "ai-trap")
+	}
+	return strings.Join(f, " ")
 }
 
 func newJobListCmd(a *app) *cobra.Command {
@@ -74,7 +87,7 @@ func newJobListCmd(a *app) *cobra.Command {
 					company != "" && !strings.EqualFold(j.Company, company) {
 					continue
 				}
-				items = append(items, listItem{j.ID, j.Company, j.Title, j.Locations, j.Italy, j.Comp, j.Status})
+				items = append(items, listItem{j.ID, j.Company, j.Title, j.Locations, j.Italy, j.Comp, j.Status, j.Closed, append([]string{}, j.AgentTrap...)})
 			}
 			sort.SliceStable(items, func(x, y int) bool {
 				cx, cy := strings.ToLower(items[x].Company), strings.ToLower(items[y].Company)
@@ -85,14 +98,14 @@ func newJobListCmd(a *app) *cobra.Command {
 			})
 			return a.print(items, func(w io.Writer) error {
 				tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-				_, _ = fmt.Fprintln(tw, "ID\tCOMPANY\tTITLE\tLOCATIONS\tIT\tRANGE\tSTATUS")
+				_, _ = fmt.Fprintln(tw, "ID\tCOMPANY\tTITLE\tLOCATIONS\tIT\tRANGE\tSTATUS\tFLAGS")
 				for _, it := range items {
 					it2 := ""
 					if it.Italy {
 						it2 = "yes"
 					}
-					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.ID, it.Company, it.Title,
-						strings.Join(it.Locations, " "), it2, it.Comp.Raw, it.Status)
+					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.ID, it.Company, it.Title,
+						strings.Join(it.Locations, " "), it2, it.Comp.Raw, it.Status, it.flags())
 				}
 				return tw.Flush()
 			})

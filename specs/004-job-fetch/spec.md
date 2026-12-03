@@ -81,7 +81,8 @@ The person finds a posting on their own and runs `clanker job add <url>`.
 - **FR-003**: `closed` MUST change only when the board answers and the posting is missing. Closing
   and reopening each add one history note; the status never changes.
 - **FR-004**: `agent_trap` MUST hold the sentences addressed to AI agents or to applicants using AI,
-  found in visible text, comments and attributes; it is absent when there are none.
+  found in visible text, comments and attributes, in the application form questions where the API gives them
+  (Greenhouse), and the sentences that ban using AI; it is absent when there are none.
 - **FR-005**: `clanker job list` MUST show `closed` and the trap flag, in the table and in JSON.
 - **FR-006**: `clanker job add <url> [--company NAME]` MUST create one job per posting, never two.
 - **FR-007**: Requests MUST go only to the fixed public API hosts, with no cookies, no personal
@@ -94,11 +95,11 @@ The person finds a posting on their own and runs `clanker job add <url>`.
 - **SC-001**: After `--all` on the real tracker, every open posting on a supported ATS has a
   description, and `clanker validate` reports 0 problems.
 - **SC-002**: `--all` on about 200 jobs takes under 2 minutes.
-- **SC-003**: On the postings measured on 2026-12-03, the 5 known traps are flagged and no other
+- **SC-003**: On the postings measured on 2026-12-03, the 7 known traps are flagged and no other
   posting is.
 
 ## Assumptions
 
 - The three APIs stay public and need no key.
 - Out of scope: `clanker search`, Workday, showing the flag in the web UI (the page layout is
-  still to be discussed), reading application forms.
+  still to be discussed), reading application forms, except the questions that the Greenhouse API returns.

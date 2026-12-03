@@ -8,7 +8,7 @@ import (
 )
 
 func (c *Client) fetchGreenhouse(ctx context.Context, org, ref string) (Posting, error) {
-	status, body, err := c.get(ctx, "greenhouse", c.hosts.Greenhouse, "/v1/boards/"+esc(org)+"/jobs/"+esc(ref)+"?pay_transparency=true")
+	status, body, err := c.get(ctx, "greenhouse", c.hosts.Greenhouse, "/v1/boards/"+esc(org)+"/jobs/"+esc(ref)+"?pay_transparency=true&questions=true")
 	if err != nil {
 		return Posting{}, err
 	}
@@ -22,6 +22,10 @@ func (c *Client) fetchGreenhouse(ctx context.Context, org, ref string) (Posting,
 		Location    struct {
 			Name string `json:"name"`
 		} `json:"location"`
+		Questions []struct {
+			Label       string `json:"label"`
+			Description string `json:"description"`
+		} `json:"questions"`
 		PayInputRanges []struct {
 			MinCents     int64  `json:"min_cents"`
 			MaxCents     int64  `json:"max_cents"`
@@ -32,6 +36,9 @@ func (c *Client) fetchGreenhouse(ctx context.Context, org, ref string) (Posting,
 		return Posting{}, fmt.Errorf("greenhouse answered something that is not a posting: %w", err)
 	}
 	p := Posting{Title: j.Title, Company: j.CompanyName, HTML: html.UnescapeString(j.Content)}
+	for _, q := range j.Questions {
+		p.Form = append(p.Form, html.UnescapeString(q.Label), html.UnescapeString(q.Description))
+	}
 	p.Locations, p.LocationsRaw, p.Unknown = locate([]locEntry{{text: j.Location.Name}})
 	if len(j.PayInputRanges) > 0 {
 		r := j.PayInputRanges[0]

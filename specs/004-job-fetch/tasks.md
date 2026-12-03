@@ -21,8 +21,8 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 3: User Story 2 - AI traps (P1)
 
-- [ ] T010 [US2] Trap detection per R4 with tests: each pattern, text in comments and attributes, product text about AI that must not match, limits, in internal/posting/trap.go; wire it into fetch
-- [ ] T011 [US2] `closed` and `agent_trap` in `job list`, in cmd/clanker/job.go
+- [x] T010 [US2] Trap detection per R4 with tests: each pattern, text in comments and attributes, product text about AI that must not match, limits, in internal/posting/trap.go; wire it into fetch
+- [x] T011 [US2] `closed` and `agent_trap` in `job list`, in cmd/clanker/job.go
 
 ## Phase 4: User Story 3 - Add (P2)
 

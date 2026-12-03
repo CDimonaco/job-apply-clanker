@@ -53,6 +53,9 @@ type Posting struct {
 	Company string
 	// HTML is the posting text as the ATS serves it.
 	HTML string
+	// Form holds the text of the application form questions where the API
+	// gives them. It is searched for instructions to AI, never written to the job.
+	Form []string
 	// Locations are location codes, empty when no name could be mapped.
 	Locations    []string
 	LocationsRaw string

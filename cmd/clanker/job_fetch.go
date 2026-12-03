@@ -138,7 +138,8 @@ func (a *app) fetchJob(ws *workspace.Workspace, id string) (fetchedJob, error) {
 	}
 	md, fallback := posting.Markdown(p.HTML)
 
-	f := fetchedJob{ID: id, AgentTrap: []string{}, Warnings: []string{}}
+	traps := posting.Traps(strings.Join(append([]string{p.HTML}, p.Form...), "<hr>"))
+	f := fetchedJob{ID: id, AgentTrap: append([]string{}, traps...), Warnings: []string{}}
 	if fallback {
 		f.Warnings = append(f.Warnings, "the description could not be read as HTML, tags were removed")
 	}
@@ -146,7 +147,7 @@ func (a *app) fetchJob(ws *workspace.Workspace, id string) (fetchedJob, error) {
 		f.Warnings = append(f.Warnings, fmt.Sprintf("unknown location %q", u))
 	}
 	_, err = ws.UpdateJobBody(id, func(j *job.Job, body *string) error {
-		f.Changed, err = applyPosting(j, body, p, md, a.today())
+		f.Changed, err = applyPosting(j, body, p, md, traps, a.today())
 		return err
 	})
 	if err != nil {
@@ -157,7 +158,7 @@ func (a *app) fetchJob(ws *workspace.Workspace, id string) (fetchedJob, error) {
 
 // applyPosting writes what the ATS says into the job and its body, and
 // returns the names of the fields that changed. last_seen is not one of them.
-func applyPosting(j *job.Job, body *string, p ats.Posting, md string, today job.Date) ([]string, error) {
+func applyPosting(j *job.Job, body *string, p ats.Posting, md string, traps []string, today job.Date) ([]string, error) {
 	changed := []string{}
 	set := func(name string, differs bool) {
 		if differs {
@@ -200,6 +201,8 @@ func applyPosting(j *job.Job, body *string, p ats.Posting, md string, today job.
 		j.Closed = false
 		j.Append(today, j.Status, "posting reopened")
 	}
+	set("agent_trap", !slices.Equal(j.AgentTrap, traps))
+	j.AgentTrap = traps
 	j.LastSeen = today
 	return changed, validate(j, *body)
 }
