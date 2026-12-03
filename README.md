@@ -1,6 +1,6 @@
 # clanker
 
-clanker helps one person apply to jobs with a coding agent (Claude Code, Codex, anything that runs shell commands). Each posting is a markdown file in a folder you choose. The agent reads and updates those files through the `clanker` CLI, and every change lands in the job's history.
+clanker helps one person find jobs and apply to them with a coding agent (Claude Code, Codex, anything that runs shell commands), in any trade and any country. Each posting is a markdown file in a folder you choose. The agent reads and updates those files through the `clanker` CLI, and every change lands in the job's history.
 
 clanker calls no AI service and needs no account or API key. Your agent session does the thinking; the binary only reads and writes files.
 
@@ -34,7 +34,8 @@ clanker job note cobalt-data-go-sdk "recruiter call on the 12th"
 clanker job fetch --all               # posting text, full locations, pay and closed flag from the ATS
 clanker job add https://jobs.ashbyhq.com/cobalt-data/<posting-id>
 clanker validate
-clanker skill install                 # the job-apply skill for Claude Code (--agent codex, --dir <path>)
+clanker job add --from postings.json  # postings an agent read on any site (JSON on a file or on stdin with -)
+clanker skill install                 # the job-apply and job-search skills, and for Claude Code the job-scout agent (--agent codex, --dir <path>)
 ```
 
 Every command takes `--workspace <dir>` (or `CLANKER_WORKSPACE`) and `--json`. With `--json`, stdout holds a single JSON document, and errors go to stderr as `{"error": "..."}`.
@@ -42,6 +43,16 @@ Every command takes `--workspace <dir>` (or `CLANKER_WORKSPACE`) and `--json`. W
 The tracker that `import` reads is a markdown table with the columns `Azienda | Fonte | Ruolo | Dove | IT | Range | Link | STATUS | Note`. Rows that already have a job file are skipped, so running the import twice is safe. When the tracker shortens a location list (for example "Portugal e altri 6"), the import prints a warning and keeps the original text in `locations_raw`.
 
 `job fetch` and `job add` read the public Ashby, Greenhouse and Lever APIs (no key, no account) and send nothing but a generic `clanker` user agent. `job fetch <id>... | --all` refreshes the description, locations, pay, `closed` and `agent_trap`, and touches nothing else in the file. A posting that is gone from a board that still answers is marked `closed`; the status never changes. Sentences that speak to AI agents or ban the use of AI, found in the posting, its HTML comments and attributes, and the Greenhouse form questions, are stored in `agent_trap` and shown in the FLAGS column of `job list`, so you can write those applications by hand. Other sites (Workday and others) are reported as unsupported.
+
+## Finding jobs
+
+Say "find me a job" to your agent once the skills are installed. The `job-search` skill asks a few questions in plain words (what work, where, hours, pay, what you never want), starting from a bundled preset (backend, frontend, full stack, devops and SRE, mobile, data and ML, security), from your description, or from nothing if you do not know yet. It writes `search.md` in the workspace, shows it and waits for your ok. Then the `job-scout` agent searches the web, opens every posting and saves the good ones as `SUGGESTED` jobs, and the skill shows you the best 5 to 10 with why each fits and what does not. A job you accept becomes `NOT_APPLIED`; one you refuse becomes `DISCARDED` with your reason and is never proposed again. Your own presets go in `presets/` in the workspace.
+
+`job add --from` takes one JSON object or an array of at most 100 (`url`, `company`, `title`, `description` of at least 200 characters, `location`, `remote`, and optionally `pay`, `pay_period`, `status` and `note`). Each posting is handled on its own: the output lists `added`, `duplicates` (a link already in the workspace, discarded jobs included) and `failed` with the field that failed, and the exit code is 1 when something failed. For an Ashby, Greenhouse or Lever link clanker reads the posting itself and ignores the agent's text. clanker never requests the page the agent read.
+
+`job list` hides `DISCARDED` jobs unless you ask for `--status DISCARDED`, and `--country IT` (two letters, or `EU`, `EMEA`, `GLOBAL`) keeps the jobs open to a country.
+
+The repository is also a Claude Code plugin (`.claude-plugin/`, `skills/`, `agents/`). `clanker skill install` writes the same files for you: `~/.claude/skills/job-apply`, `~/.claude/skills/job-search` and `~/.claude/agents/job-scout.md`, or the two skills in `~/.agents/skills` with `--agent codex`. An edited skill is reported and skipped, the others are still installed, and the exit code is 1; `--force` overwrites it.
 
 Exit codes: 0 success, 1 failure (including validation problems), 2 timeout of `events --wait`, 64 invalid usage.
 
