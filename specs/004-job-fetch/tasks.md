@@ -26,7 +26,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 4: User Story 3 - Add (P2)
 
-- [ ] T012 [US3] `clanker job add` per contracts/cli.md and R8 with tests, in cmd/clanker/job_add.go
+- [x] T012 [US3] `clanker job add` per contracts/cli.md and R8 with tests, in cmd/clanker/job_add.go
 
 ## Phase 5: Polish
 

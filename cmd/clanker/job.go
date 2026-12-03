@@ -27,7 +27,7 @@ func newJobCmd(a *app) *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	cmd.AddCommand(newJobListCmd(a), newJobShowCmd(a), newJobStatusCmd(a), newJobNoteCmd(a), newJobFetchCmd(a))
+	cmd.AddCommand(newJobListCmd(a), newJobShowCmd(a), newJobStatusCmd(a), newJobNoteCmd(a), newJobFetchCmd(a), newJobAddCmd(a))
 	return cmd
 }
 
@@ -136,16 +136,21 @@ func newJobShowCmd(a *app) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return a.print(showOutput{j, body}, func(w io.Writer) error {
-				data, err := os.ReadFile(filepath.Join(ws.Dir, workspace.RelJobPath(j.ID)))
-				if err != nil {
-					return err
-				}
-				_, err = w.Write(data)
-				return err
-			})
+			return a.printJob(ws, j, body)
 		},
 	}
+}
+
+// printJob prints a job as "job show" does: the file, or the job and its body as JSON.
+func (a *app) printJob(ws *workspace.Workspace, j job.Job, body string) error {
+	return a.print(showOutput{j, body}, func(w io.Writer) error {
+		data, err := os.ReadFile(filepath.Join(ws.Dir, workspace.RelJobPath(j.ID)))
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(data)
+		return err
+	})
 }
 
 func newJobStatusCmd(a *app) *cobra.Command {
