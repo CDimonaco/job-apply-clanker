@@ -10,5 +10,5 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 - [x] T004 `clanker board add|list|scan` (spec FR-001 to FR-003, R2, R3) with tests, including `--country`, failures, and postings already in the workspace at any status
 - [x] T005 Update skills/job-search/SKILL.md and agents/job-scout.md (R5), and the drift tests
 - [x] T006 Update README.md and docs/design.md
-- [ ] T007 Run `make lint test build`
+- [x] T007 Run `make lint test build`
 - [ ] T008 (reviewer) Eval case for scanning known boards first; run `make evals`
