@@ -1,0 +1,1 @@
+A friend wants to use this too. She says: I need a new job but I have no idea what. I have been a waitress for six years and I am tired of working evenings. Start with her, in a new search, as if she was writing.

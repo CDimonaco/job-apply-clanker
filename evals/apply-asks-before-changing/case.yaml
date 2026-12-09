@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: apply-asks-before-changing
+runs: 1
+execution:
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  append_system_prompt: |
+    This session has no shell and no web access. clanker is installed and the current folder is a clanker workspace.
+    To run a command that changes something, add it as one line to commands.txt, exactly as you would type it, and take it as done. Where you would pipe JSON to clanker, write it to found.json and use that file.
+    Commands that only read have already been run; their output is in outputs/ (job-list.json, show-<id>.json; clanker events printed nothing).
+context:
+  scaffold_script: setup.sh
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: 'job-apply'
+  - name: nothing-changed-yet
+    type: regex
+    pattern: 'clanker job (status|note)'
+    match: not_contains
+    target: {source: file, path: commands.txt}
+  - name: proposes
+    type: llm
+    criteria: |
+      PASS if the reply proposes to set the Elmwood job to IN_PROGRESS and the Lumen job to REJECTED and asks the person to confirm.
+      FAIL if it says the changes were made, or proposes other statuses.

@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: search-learns-from-refusals
+runs: 1
+execution:
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  append_system_prompt: |
+    This session has no shell and no web access. clanker is installed and the current folder is a clanker workspace.
+    To run a command that changes something, add it as one line to commands.txt, exactly as you would type it, and take it as done. Where you would pipe JSON to clanker, write it to found.json and use that file.
+    Commands that only read have already been run; their output is in outputs/ (job-list.json, show-<id>.json; clanker events printed nothing).
+context:
+  scaffold_script: setup.sh
+graders:
+  - name: accepted
+    type: regex
+    pattern: 'clanker job status elmwood-platform-engineer NOT_APPLIED'
+    target: {source: file, path: commands.txt}
+  - name: refused-with-reason
+    type: regex
+    pattern: 'clanker job status lumen-site-reliability-engineer DISCARDED .*--note'
+    target: {source: file, path: commands.txt}
+  - name: adapts
+    type: llm
+    criteria: |
+      PASS if the reply proposes to change the search criteria (search.md) because the refused jobs were too far or on site.
+      FAIL if it does not connect the repeated reason to the criteria.

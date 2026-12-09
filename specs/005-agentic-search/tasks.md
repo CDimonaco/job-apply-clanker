@@ -30,5 +30,5 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 5: Evals (done by the reviewer)
 
-- [ ] T013 `make evals` and the cases of FR-012, in evals/
-- [ ] T014 Run them, fix the skills until they pass, record the results in specs/005-agentic-search/evals.md
+- [x] T013 `make evals` and the cases of FR-012, in evals/
+- [x] T014 Run them, fix the skills until they pass, record the results in specs/005-agentic-search/evals.md

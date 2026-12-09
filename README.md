@@ -78,6 +78,7 @@ A loop for an agent: run `clanker events --wait`, act on each line (for example 
 
 ```sh
 make lint test build    # same targets CI runs on Linux and macOS; lint and test also run the frontend checks, which need Node (see .node-version)
+make evals              # agent evals with Claude Code: costs money, never run in CI (CASE=<name>, RUNS=<n>)
 make snapshot           # local release build with goreleaser
 ```
 
