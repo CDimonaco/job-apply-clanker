@@ -56,7 +56,7 @@ func Lookup(name string) ([]string, bool) {
 var (
 	partSep  = regexp.MustCompile(`,|\(|\)|\s+[-–—]\s+`)
 	joiners  = regexp.MustCompile(`(?i)\s+(?:or|and)\s+`)
-	remoteRE = regexp.MustCompile(`(?i)\bremote\b`)
+	remoteRE = regexp.MustCompile(`(?i)\b(?:remote|home[- ]based)\b`)
 )
 
 // Parse reads free location text such as "Remote, Poland; Remote, United
@@ -65,7 +65,7 @@ var (
 // says "Remote" or "Global" gives GLOBAL.
 func Parse(text string) (codes, unknown []string) {
 	codes = []string{}
-	global := false
+	global, everywhere := false, false
 	for group := range strings.SplitSeq(text, ";") {
 		var found bool
 		var missing []string
@@ -90,7 +90,7 @@ func Parse(text string) (codes, unknown []string) {
 				case !ok:
 					missing = append(missing, tok)
 				case slices.Equal(cs, []string{"GLOBAL"}):
-					global = true
+					everywhere, found = true, true
 				default:
 					found = true
 					for _, c := range cs {
@@ -109,7 +109,7 @@ func Parse(text string) (codes, unknown []string) {
 			}
 		}
 	}
-	if len(codes) == 0 && len(unknown) == 0 && global {
+	if len(codes) == 0 && (everywhere || global && len(unknown) == 0) {
 		codes = []string{"GLOBAL"}
 	}
 	return codes, unknown
