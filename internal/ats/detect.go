@@ -9,7 +9,8 @@ import (
 
 // Detect reads the ATS, the board name and the posting id on it from the
 // posting link. The ATS is "other" when the link is not recognised, and
-// org is empty where the link does not carry the board name.
+// org is empty where the link does not carry the board name. A link to a
+// board without a posting gives an empty ref.
 func Detect(link string) (ats, org, ref string) {
 	u, err := url.Parse(link)
 	if err != nil {
@@ -24,6 +25,8 @@ func Detect(link string) (ats, org, ref string) {
 	}
 	host := strings.ToLower(u.Host)
 	switch {
+	case host == "jobs.ashbyhq.com" && len(segs) == 1:
+		return "ashby", segs[0], ""
 	case host == "jobs.ashbyhq.com" && len(segs) >= 2:
 		return "ashby", segs[0], segs[1]
 	case host == "job-boards.greenhouse.io" || host == "boards.greenhouse.io":
@@ -39,10 +42,32 @@ func Detect(link string) (ats, org, ref string) {
 		if id := u.Query().Get("gh_jid"); id != "" {
 			return "greenhouse", org, id
 		}
+		if org != "" {
+			return "greenhouse", org, ""
+		}
+	case host == "jobs.lever.co" && len(segs) == 1:
+		return "lever", segs[0], ""
 	case host == "jobs.lever.co" && len(segs) >= 2:
 		return "lever", segs[0], segs[1]
 	case strings.HasSuffix(host, ".myworkdayjobs.com") && last() != "":
 		return "workday", "", last()
 	}
 	return "other", "", ""
+}
+
+// BoardID is the id of the board a link points to, "<ats>:<org>" with the org
+// in lowercase, since the APIs accept any case. ok is false when the link is
+// not an http(s) link to a board or posting of a supported ATS, when it has
+// characters that would run in a shell, or when the board name cannot go in a
+// request.
+func BoardID(link string) (id string, ok bool) {
+	u, err := url.Parse(link)
+	if err != nil || u.Scheme != "http" && u.Scheme != "https" || strings.ContainsAny(link, "\"'`$\\ \t") {
+		return "", false
+	}
+	kind, org, _ := Detect(link)
+	if !Supported(kind) || !partRE.MatchString(org) || strings.Contains(org, "..") {
+		return "", false
+	}
+	return kind + ":" + strings.ToLower(org), true
 }

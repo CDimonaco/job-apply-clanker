@@ -21,6 +21,9 @@ func mapRow(r Row, today job.Date) (job.Job, []string, error) {
 		return job.Job{}, nil, fmt.Errorf("unknown Fonte %q (want ETT or Extra)", r.cell("Fonte"))
 	}
 	kind, _, ref := ats.Detect(r.cell("Link"))
+	if ref == "" {
+		kind = "other"
+	}
 	locations, w := mapLocations(r.cell("Dove"), r.cell("IT"))
 	warnings = append(warnings, w...)
 	status, w2 := mapStatus(r.cell("STATUS"))
