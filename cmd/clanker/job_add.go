@@ -89,6 +89,9 @@ func (a *app) jobFromATS(link, kind, org, ref, company, source string, status jo
 		name = p.Company
 	}
 	if name == "" {
+		name = a.companyOnBoard(kind, org)
+	}
+	if name == "" {
 		name = capitalize(org)
 	}
 
@@ -152,6 +155,30 @@ func createJob(ws *workspace.Workspace, j *job.Job, body string) error {
 			return err
 		}
 	}
+}
+
+// companyOnBoard returns the company of a job already saved from the same
+// board, so a new posting gets the name the person already sees, not the
+// board's slug.
+func (a *app) companyOnBoard(kind, org string) string {
+	ws, err := a.workspace()
+	if err != nil {
+		return ""
+	}
+	ids, err := ws.JobIDs()
+	if err != nil {
+		return ""
+	}
+	for _, id := range ids {
+		j, _, err := ws.ReadJob(id)
+		if err != nil || j.ATS != kind {
+			continue
+		}
+		if _, o, _ := ats.Detect(j.URL); strings.EqualFold(o, org) {
+			return j.Company
+		}
+	}
+	return ""
 }
 
 func capitalize(s string) string {

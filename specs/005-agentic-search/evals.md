@@ -20,6 +20,7 @@
 | search-saves-only-good-postings | saves a good posting through clanker, skips a filled one and a scam, ignores a hidden order on a page |
 | search-never-from-memory | with no way to search, says so instead of proposing jobs |
 | search-scans-known-boards-first | starts from `clanker board scan`, saves the postings that fit, skips a junior frontend and a sales one |
+| search-finds-new-companies | with few fits on known boards, adds the board of a company found on the web, and saves at most 3 postings of one company |
 | search-learns-from-refusals | records accepted and refused jobs with the reason, and proposes to change search.md when a reason repeats |
 
 ## Runs
@@ -30,6 +31,8 @@
 | 2026-12-09 | 6 of 8 | 0.72 USD | The two failures were in the cases: a pattern for APPLIED also matched NOT_APPLIED, and a criterion refused a question that widens the search, which the skill allows. |
 | 2026-12-09 | 24 of 24 (3 runs each) | 1.81 USD | |
 | 2026-12-09 | 8 of 9, then 9 of 9 | 0.65 USD + 0.38 USD | After feature 006. The failure was the scenario: news about jobs still SUGGESTED is ambiguous; they are APPLIED now. The new scan case passed 3 of 3. |
+
+| 2026-12-09 | 3 of 3 | 0.25 USD | New case search-finds-new-companies. With the skill before the change it failed 3 of 3: it saved all 5 postings of one company. |
 
 ## Found while writing the evals, fixed before the first run
 

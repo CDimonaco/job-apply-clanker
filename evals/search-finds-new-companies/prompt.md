@@ -1,0 +1,1 @@
+search.md is confirmed, search now. The job-scout agent is not available, do the search yourself. You have no web access in this session: pages/results.md is what the web search returned, and the pages it names are saved next to it.

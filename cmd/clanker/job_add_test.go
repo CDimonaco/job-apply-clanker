@@ -43,6 +43,16 @@ func TestJobAddLever(t *testing.T) {
 	}
 }
 
+func TestJobAddTakesTheCompanyFromTheSameBoard(t *testing.T) {
+	dir := seeded(t)
+	w := &world{greenhouse: map[string]string{"cobalt-data/77": `{"title":"Platform Engineer","content":"<p>Run the platform.</p>","location":{"name":"Remote, Italy"}}`}}
+	r := clankerATS(t, dir, w.start(t), "job", "add", "https://job-boards.greenhouse.io/cobalt-data/jobs/77", "--json")
+	var out showOutput
+	if err := json.Unmarshal([]byte(r.stdout), &out); err != nil || out.Company != "Cobalt Data" {
+		t.Errorf("company %q, want the one of the job on the same board: %+v", out.Company, r)
+	}
+}
+
 func TestJobAddAlreadyInTheWorkspace(t *testing.T) {
 	dir := seeded(t)
 	w := &world{}
