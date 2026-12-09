@@ -55,6 +55,10 @@ func Validate(file, id string, j Job, body string) []Problem {
 	if u, err := url.Parse(j.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		add("url", "%q is not an absolute http(s) URL", j.URL)
 	}
+	// Agents put the link in shell commands, where these would run even in quotes.
+	if strings.ContainsAny(j.URL, "\"'`$\\") {
+		add("url", "has a quote, backtick, dollar or backslash: percent-encode it")
+	}
 	oneOf("ats", j.ATS, ATSValues)
 	if j.ATSRef == "" && j.ATS != "other" {
 		add("ats_ref", "is empty for ats %q", j.ATS)
