@@ -80,7 +80,7 @@ func TestAshby(t *testing.T) {
 	}
 
 	p, err = c.Fetch(context.Background(), "ashby", "cobalt", "job-2")
-	if err != nil || p.Remote != "remote" || fmt.Sprint(p.Locations) != "[ES]" || p.Comp != nil {
+	if err != nil || p.Remote != "remote" || fmt.Sprint(p.Locations) != "[GLOBAL]" || p.Comp != nil {
 		t.Errorf("second posting %+v %v", p, err)
 	}
 	p, err = c.Fetch(context.Background(), "ashby", "cobalt", "gone")
@@ -89,6 +89,23 @@ func TestAshby(t *testing.T) {
 	}
 	if len(s.hits) != 1 || s.hits[0] != "/posting-api/job-board/cobalt?includeCompensation=true" {
 		t.Errorf("the board must be read once per run: %v", s.hits)
+	}
+}
+
+func TestAshbyLocationTextWinsOverAddress(t *testing.T) {
+	board := `{"jobs":[
+ {"id":"a","title":"Engineer","location":"EMEA","address":{"postalAddress":{"addressCountry":"Germany"}}},
+ {"id":"b","title":"Engineer","location":"Somewhere Nice","address":{"postalAddress":{"addressCountry":"Germany"}},
+  "secondaryLocations":[{"location":"EMEA","address":{"postalAddress":{"addressCountry":"France"}}}]}
+]}`
+	c := newClient(t, &stub{routes: map[string]string{"/posting-api/job-board/wunder": board}})
+	p, err := c.Fetch(context.Background(), "ashby", "wunder", "a")
+	if err != nil || fmt.Sprint(p.Locations) != "[EMEA]" {
+		t.Errorf("text must win: %v %v", p.Locations, err)
+	}
+	p, err = c.Fetch(context.Background(), "ashby", "wunder", "b")
+	if err != nil || fmt.Sprint(p.Locations) != "[DE EMEA]" {
+		t.Errorf("address only when the text maps to nothing: %v %v", p.Locations, err)
 	}
 }
 

@@ -139,18 +139,19 @@ func esc(s string) string { return url.PathEscape(s) }
 // it, its country.
 type locEntry struct{ text, country string }
 
-// locate maps the locations of a posting. The country of an entry wins over
-// its name. Names that do not map are returned; the caller decides what to do
-// when no code comes out.
+// locate maps the locations of a posting. The name of an entry wins over its
+// country: the country is used only when the name maps to nothing, because an
+// address is often the company's office, not where the job is. Names that do
+// not map are returned; the caller decides what to do when no code comes out.
 func locate(entries []locEntry) (codes []string, raw string, unknown []string) {
 	codes = []string{}
 	var texts []string
 	for _, e := range entries {
-		var cs, unk []string
-		if cc, ok := place.Lookup(e.country); ok && e.country != "" {
-			cs = cc
-		} else {
-			cs, unk = place.Parse(e.text)
+		cs, unk := place.Parse(e.text)
+		if len(cs) == 0 {
+			if cc, ok := place.Lookup(e.country); ok && e.country != "" {
+				cs, unk = cc, nil
+			}
 		}
 		for _, c := range cs {
 			if !slices.Contains(codes, c) {
