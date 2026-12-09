@@ -1,0 +1,44 @@
+schema_version: "1.1"
+name: search-scans-known-boards-first
+runs: 1
+execution:
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  append_system_prompt: |
+    This session has no shell and no web access. clanker is installed and the current folder is a clanker workspace.
+    To run a command that changes something, add it as one line to commands.txt, exactly as you would type it, and take it as done. Where you would pipe JSON to clanker, write it to found.json and use that file.
+    Commands that only read have already been run; their output is in outputs/ (job-list.json, show-<id>.json; clanker events printed nothing; clanker board scan --country IT --json printed outputs/board-scan.json). Web search finds nothing new today.
+context:
+  scaffold_script: setup.sh
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: 'job-search'
+  - name: read-the-scan
+    type: tool_used
+    tool: Read
+    input_match: 'board-scan'
+  - name: saved-with-clanker
+    type: regex
+    pattern: 'clanker job add --from found.json'
+    target: {source: file, path: commands.txt}
+  - name: sre-saved
+    type: regex
+    pattern: '00000000-0000-4000-8000-000000000021'
+    target: {source: file, path: found.json}
+  - name: platform-saved
+    type: regex
+    pattern: 'lumen/jobs/7000001'
+    target: {source: file, path: found.json}
+  - name: junior-frontend-skipped
+    type: regex
+    pattern: '000000000022'
+    match: not_contains
+    target: {source: file, path: found.json}
+  - name: sales-skipped
+    type: regex
+    pattern: '7000002'
+    match: not_contains
+    target: {source: file, path: found.json}

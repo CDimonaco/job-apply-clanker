@@ -11,4 +11,4 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 - [x] T005 Update skills/job-search/SKILL.md and agents/job-scout.md (R5), and the drift tests
 - [x] T006 Update README.md and docs/design.md
 - [x] T007 Run `make lint test build`
-- [ ] T008 (reviewer) Eval case for scanning known boards first; run `make evals`
+- [x] T008 (reviewer) Eval case for scanning known boards first; run `make evals`

@@ -33,6 +33,8 @@ cat > jobs.json <<'EOF'
 EOF
 clanker job add --from jobs.json >/dev/null
 rm jobs.json
+clanker job status elmwood-platform-engineer APPLIED --note "applied on the careers page" >/dev/null
+clanker job status lumen-site-reliability-engineer APPLIED --note "applied on the careers page" >/dev/null
 mkdir outputs
 clanker job list --json > outputs/job-list.json
 for f in jobs/*.md; do

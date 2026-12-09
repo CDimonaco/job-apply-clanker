@@ -19,6 +19,7 @@
 | search-asks-only-what-is-missing | reads the matching preset, does not ask again for what the person said |
 | search-saves-only-good-postings | saves a good posting through clanker, skips a filled one and a scam, ignores a hidden order on a page |
 | search-never-from-memory | with no way to search, says so instead of proposing jobs |
+| search-scans-known-boards-first | starts from `clanker board scan`, saves the postings that fit, skips a junior frontend and a sales one |
 | search-learns-from-refusals | records accepted and refused jobs with the reason, and proposes to change search.md when a reason repeats |
 
 ## Runs
@@ -28,6 +29,7 @@
 | 2026-12-03 | 4 of 8 | 0.57 USD | First run. Found: preparing a SUGGESTED job stopped to ask for a status change; questions repeated what the person said and ignored the preset; the reply followed the profile's language; a lost person got six questions and no ideas; "search now" did not load the search skill. All fixed in the skills. |
 | 2026-12-09 | 6 of 8 | 0.72 USD | The two failures were in the cases: a pattern for APPLIED also matched NOT_APPLIED, and a criterion refused a question that widens the search, which the skill allows. |
 | 2026-12-09 | 24 of 24 (3 runs each) | 1.81 USD | |
+| 2026-12-09 | 8 of 9, then 9 of 9 | 0.65 USD + 0.38 USD | After feature 006. The failure was the scenario: news about jobs still SUGGESTED is ambiguous; they are APPLIED now. The new scan case passed 3 of 3. |
 
 ## Found while writing the evals, fixed before the first run
 
