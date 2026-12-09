@@ -164,6 +164,7 @@ func newRoot(a *app, e env) *cobra.Command {
 		newInitCmd(a),
 		newImportCmd(a),
 		newJobCmd(a),
+		newBoardCmd(a),
 		newValidateCmd(a),
 		newVersionCmd(a),
 		newUICmd(a),

@@ -71,3 +71,9 @@ func BoardID(link string) (id string, ok bool) {
 	}
 	return kind + ":" + strings.ToLower(org), true
 }
+
+// BoardLink is the link to the board of an org, as boards.txt keeps it.
+func BoardLink(name, org string) string {
+	host := map[string]string{"ashby": "jobs.ashbyhq.com", "greenhouse": "job-boards.greenhouse.io", "lever": "jobs.lever.co"}[name]
+	return "https://" + host + "/" + org
+}
