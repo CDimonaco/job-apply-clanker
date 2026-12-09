@@ -36,6 +36,8 @@ type ashbyJob struct {
 	} `json:"secondaryLocations"`
 	WorkplaceType string `json:"workplaceType"`
 	IsRemote      bool   `json:"isRemote"`
+	PublishedAt   string `json:"publishedAt"`
+	JobURL        string `json:"jobUrl"`
 	Compensation  struct {
 		Summary string `json:"scrapeableCompensationSalarySummary"`
 	} `json:"compensation"`
@@ -69,37 +71,52 @@ func (c *Client) readAshbyBoard(ctx context.Context, org string) ([]ashbyJob, er
 	return board.Jobs, nil
 }
 
-func (c *Client) fetchAshby(ctx context.Context, org, ref string) (Posting, error) {
-	board, ok := c.ashby[org]
+func (j ashbyJob) entries() []locEntry {
+	entries := []locEntry{{j.Location, j.Address.country()}}
+	for _, s := range j.SecondaryLocations {
+		entries = append(entries, locEntry{s.Location, s.Address.country()})
+	}
+	return entries
+}
+
+func (j ashbyJob) remote() string {
+	switch strings.ToLower(j.WorkplaceType) {
+	case "remote":
+		return "remote"
+	case "hybrid":
+		return "hybrid"
+	case "onsite", "on-site":
+		return "onsite"
+	}
+	if j.IsRemote {
+		return "remote"
+	}
+	return ""
+}
+
+// ashbyBoard reads a board once per run. Names are compared without case,
+// since Ashby accepts any.
+func (c *Client) ashbyBoard(ctx context.Context, org string) ([]ashbyJob, error) {
+	key := strings.ToLower(org)
+	board, ok := c.ashby[key]
 	if !ok {
 		board.jobs, board.err = c.readAshbyBoard(ctx, org)
-		c.ashby[org] = board
+		c.ashby[key] = board
 	}
-	if board.err != nil {
-		return Posting{}, board.err
+	return board.jobs, board.err
+}
+
+func (c *Client) fetchAshby(ctx context.Context, org, ref string) (Posting, error) {
+	jobs, err := c.ashbyBoard(ctx, org)
+	if err != nil {
+		return Posting{}, err
 	}
-	for _, j := range board.jobs {
+	for _, j := range jobs {
 		if j.ID != ref {
 			continue
 		}
-		entries := []locEntry{{j.Location, j.Address.country()}}
-		for _, s := range j.SecondaryLocations {
-			entries = append(entries, locEntry{s.Location, s.Address.country()})
-		}
-		p := Posting{Title: j.Title, HTML: j.DescriptionHTML}
-		p.Locations, p.LocationsRaw, p.Unknown = locate(entries)
-		switch strings.ToLower(j.WorkplaceType) {
-		case "remote":
-			p.Remote = "remote"
-		case "hybrid":
-			p.Remote = "hybrid"
-		case "onsite", "on-site":
-			p.Remote = "onsite"
-		default:
-			if j.IsRemote {
-				p.Remote = "remote"
-			}
-		}
+		p := Posting{Title: j.Title, HTML: j.DescriptionHTML, Remote: j.remote()}
+		p.Locations, p.LocationsRaw, p.Unknown = locate(j.entries())
 		if s := strings.TrimSpace(j.Compensation.Summary); s != "" {
 			if c := job.ParseComp(s); c.Min != nil {
 				p.Comp = &c

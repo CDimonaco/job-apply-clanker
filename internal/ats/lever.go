@@ -48,27 +48,8 @@ func (c *Client) fetchLever(ctx context.Context, org, ref string) (Posting, erro
 	}
 	html.WriteString(j.Additional)
 
-	names := j.Categories.AllLocations
-	if len(names) == 0 && j.Categories.Location != "" {
-		names = []string{j.Categories.Location}
-	}
-	var entries []locEntry
-	for _, n := range names {
-		entries = append(entries, locEntry{text: n})
-	}
-	if j.Country != "" {
-		entries = append(entries, locEntry{country: j.Country})
-	}
-	p := Posting{Title: j.Text, HTML: html.String()}
-	p.Locations, p.LocationsRaw, p.Unknown = locate(entries)
-	switch strings.ToLower(j.WorkplaceType) {
-	case "remote":
-		p.Remote = "remote"
-	case "hybrid":
-		p.Remote = "hybrid"
-	case "on-site", "onsite":
-		p.Remote = "onsite"
-	}
+	p := Posting{Title: j.Text, HTML: html.String(), Remote: leverRemote(j.WorkplaceType)}
+	p.Locations, p.LocationsRaw, p.Unknown = locate(leverEntries(j.Categories.Location, j.Categories.AllLocations, j.Country))
 	if s := j.SalaryRange; s != nil {
 		period := map[string]string{"per-year-salary": "year", "per-month-salary": "month", "per-hour-wage": "hour"}[s.Interval]
 		if period != "" {
