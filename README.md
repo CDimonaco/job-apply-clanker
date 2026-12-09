@@ -35,6 +35,8 @@ clanker job fetch --all               # posting text, full locations, pay and cl
 clanker job add https://jobs.ashbyhq.com/cobalt-data/<posting-id>
 clanker validate
 clanker job add --from postings.json  # postings an agent read on any site (JSON on a file or on stdin with -)
+clanker board scan --country IT       # open postings of the known boards that are not in the workspace yet
+clanker board add https://jobs.lever.co/kestrel   # remember a board (also from a posting link); board list shows them all
 clanker skill install                 # the job-apply and job-search skills, and for Claude Code the job-scout agent (--agent codex, --dir <path>)
 ```
 
@@ -46,7 +48,9 @@ The tracker that `import` reads is a markdown table with the columns `Azienda | 
 
 ## Finding jobs
 
-Say "find me a job" to your agent once the skills are installed. The `job-search` skill asks a few questions in plain words (what work, where, hours, pay, what you never want), starting from a bundled preset (backend, frontend, full stack, devops and SRE, mobile, data and ML, security), from your description, or from nothing if you do not know yet. It writes `search.md` in the workspace, shows it and waits for your ok. Then the `job-scout` agent searches the web, opens every posting and saves the good ones as `SUGGESTED` jobs, and the skill shows you the best 5 to 10 with why each fits and what does not. A job you accept becomes `NOT_APPLIED`; one you refuse becomes `DISCARDED` with your reason and is never proposed again. Your own presets go in `presets/` in the workspace.
+Say "find me a job" to your agent once the skills are installed. The `job-search` skill asks a few questions in plain words (what work, where, hours, pay, what you never want), starting from a bundled preset (backend, frontend, full stack, devops and SRE, mobile, data and ML, security), from your description, or from nothing if you do not know yet. It writes `search.md` in the workspace, shows it and waits for your ok. Then the `job-scout` agent reads the boards it already knows, looks for new companies and adds their boards, searches the rest of the web, opens every posting and saves the good ones as `SUGGESTED` jobs, and the skill shows you the best 5 to 10 with why each fits and what does not. A job you accept becomes `NOT_APPLIED`; one you refuse becomes `DISCARDED` with your reason and is never proposed again. Your own presets go in `presets/` in the workspace.
+
+A board is known when a job of the workspace is on it, or when its link is in `boards.txt` in the workspace root: one link per line, `#` comments allowed, which you can edit by hand. `board add` takes a board link or the link of a posting on it, checks that the board answers and writes it to `boards.txt` once. `board scan [--country XX] [--board <id>]...` reads every known board, one after the other, and lists the open postings that no job of the workspace has, discarded jobs included; it writes nothing. `--country` keeps postings whose places include that country, the EU, EMEA or everywhere, or have none that clanker could map. A board that fails is reported in `failed` and the others are still listed, with exit code 1.
 
 `job add --from` takes one JSON object or an array of at most 100 (`url`, `company`, `title`, `description` of at least 200 characters, `location`, `remote`, and optionally `pay`, `pay_period`, `status` and `note`). Each posting is handled on its own: the output lists `added`, `duplicates` (a link already in the workspace, discarded jobs included) and `failed` with the field that failed, and the exit code is 1 when something failed. For an Ashby, Greenhouse or Lever link clanker reads the posting itself and ignores the agent's text. clanker never requests the page the agent read.
 

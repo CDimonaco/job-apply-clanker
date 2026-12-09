@@ -34,6 +34,7 @@
 
 - `locate` in `internal/ats`: for each entry, use the codes mapped from the text; use the country of the address only when the text maps to nothing. The same applies to Ashby secondary locations.
 - After the change, `clanker job fetch --all` repairs existing jobs.
+- Consequence checked in the code: text that says only "Remote" maps to GLOBAL, so an Ashby posting "Remote" with an address in Spain is now GLOBAL, not ES. The rule is kept as written: the text wins, the address is for text that maps to nothing.
 
 ## R5. Skill
 

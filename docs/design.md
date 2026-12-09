@@ -7,10 +7,10 @@ A coding agent (Claude Code, Codex, anything that runs shell commands) helps one
 Two deliverables:
 
 - `clanker`, a single Go binary: CLI for the agent, local web server with the embedded UI, PDF rendering, posting fetch from public ATS APIs.
-- The `job-search` skill and the `job-scout` agent, which find jobs in any trade and any country: the skill interviews the person and writes `search.md`, the agent searches the web and saves what it read with `clanker job add --from`. The binary embeds them and the repository is also a Claude Code plugin.
+- The `job-search` skill and the `job-scout` agent, which find jobs in any trade and any country: the skill interviews the person and writes `search.md`, the agent reads the known boards with `clanker board scan`, adds the boards of new companies, searches the rest of the web and saves what it read with `clanker job add --from`. The binary embeds them and the repository is also a Claude Code plugin.
 - The `job-apply` skill, which teaches the agent the application workflow and the CLI. The binary embeds it and can install it.
 
-Out of scope for now: the scheduled routine that searches boards on its own (the data model is ready for it, see "Later"), and any automatic submit. A form is submitted only after the person approves it in the UI.
+Out of scope for now: the scheduled routine that searches boards on its own (the data model is ready for it, see "Later"; the manual scan is `clanker board scan`), and any automatic submit. A form is submitted only after the person approves it in the UI.
 
 ## Workspace
 
@@ -20,6 +20,7 @@ Everything lives in one folder the person chooses (the "workspace"), plain files
 workspace/
   profile.md                 answers forms ask every time (name, right to work, licences, notice, pay...)
   search.md                  what the person is looking for, written by the job-search skill
+  boards.txt                 company boards to scan, one link per line (the boards of the jobs are known without it)
   presets/                   the person's own search presets, which win over the bundled ones
   cv/
     base.pdf                 base CV uploaded from the UI (pdf, md or docx)
@@ -157,6 +158,10 @@ clanker job fetch <id>... | --all     refresh description, locations, pay, last_
 clanker job status <id> <STATUS> [--note "..."]
 clanker job note <id> "..."
 
+clanker board list                    known boards and where each comes from (jobs, boards.txt)
+clanker board add <link>              check a board or posting link of Ashby, Greenhouse or Lever and add the board to boards.txt
+clanker board scan [--country XX] [--board <id>]...   open postings of the known boards that no job has; writes nothing
+
 clanker cv render <id>                applications/<id>/cv.md to cv.pdf
 clanker apply start|ready|submitted <id>
 
@@ -165,6 +170,8 @@ clanker version
 ```
 
 `clanker skill install` writes the embedded skills `job-apply` and `job-search` to `~/.claude/skills/<name>` (`--agent claude`, the default) or `~/.agents/skills/<name>` (`--agent codex`), or to `<dir>/<name>` with `--dir`. For Claude Code, without `--dir`, it also writes `job-scout.md` to `~/.claude/agents`. Each one has its own `.clanker-skill.json` with the clanker version and a SHA-256 of its files. A run on identical files writes nothing, files that still match the marker (written by an older clanker) are replaced, and any other content is treated as edited by the person and replaced only with `--force`: an edited one is reported and skipped, the others are still installed, and the exit code is 1. Files in the folder that clanker did not write are never touched.
+
+A board id is `<ats>:<org>` with the org in lowercase, for example `ashby:elmwood`; the APIs accept any case, so boards are compared without it, and the first spelling seen is the one requested. The known boards are the ones named by the URL of every job on a supported ATS, closed and discarded ones included, plus the links in `boards.txt`; a line that is not a board link is reported by `board list` and ignored. Each board is read once per run, one after the other, from the same public APIs as `job fetch` (Ashby `GET /posting-api/job-board/{org}`, Greenhouse `GET /v1/boards/{org}/jobs`, Lever `GET /v0/postings/{org}?mode=json`). An answer without the list of postings is an error, never an empty board. `board scan` lists a posting when no job has the same ATS and posting id, whatever the job's status. The output is `{"postings": [{board, company, title, url, location, locations, remote, published}], "failed": [{board, error}], "boards": N}`, the company is the one of a job on that board, else the board name, and the exit code is 1 when `failed` is not empty. `--country XX` keeps postings whose `locations` include XX, EU, EMEA or GLOBAL, or are empty; membership of XX in the EU or EMEA is left to the agent. Places come from the location text; the postal address of an Ashby posting is used only when the text maps to no place, because it is often the company's office. Every `job fetch --all` applies the same rule to jobs already saved.
 
 `clanker job add --from` takes one JSON object or an array of at most 100: `url`, `company`, `title`, `description` (at least 200 characters), `location`, `remote` and optionally `pay`, `pay_period`, `status` (`SUGGESTED` by default, `NOT_APPLIED` or `DISCARDED`) and `note`. Each posting is handled on its own and the answer lists `added`, `duplicates` and `failed`, with the field that failed; exit 1 when something failed. A link to Ashby, Greenhouse or Lever is read from the API and the agent's text is ignored. A link already in the workspace, discarded jobs included, is a duplicate: same ATS and posting id, or the same link once the fragment, `utm_*`, `gh_src`, `ref`, `source` and `trk` parameters and the final slash are removed. The text goes through the same escaping and the same search for text addressed to AI as a fetched posting, and clanker requests nothing from the page.
 
@@ -223,7 +230,7 @@ Some postings contain text addressed to AI agents ("if you are an AI, include th
 
 ## Later
 
-The scheduled routine: `clanker search` reads a `companies.yaml` (company, ATS, board slug, filters) and pulls postings from the public Ashby, Greenhouse and Lever APIs, creating new job files with `source: search`, updating `last_seen`, and marking `closed: true` when a posting disappears. The agent can run it on a schedule. The job format already carries `ats`, `ats_ref`, `first_seen`, `last_seen` and `closed` for this.
+The scheduled routine: `clanker search` pulls the postings of the known boards (see `clanker board scan`, which already lists them without writing) and creates new job files with `source: search`, updating `last_seen`, and marking `closed: true` when a posting disappears. The agent can run it on a schedule. The job format already carries `ats`, `ats_ref`, `first_seen`, `last_seen` and `closed` for this.
 
 ## Decisions
 
