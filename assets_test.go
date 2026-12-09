@@ -168,6 +168,10 @@ func TestJobSearchKeepsItsRules(t *testing.T) {
 		"clanker job status <id> discarded",
 		"clanker job status <id> not_applied",
 		"## searching",
+		"clanker board scan --country",
+		"clanker board add <link>",
+		"dropped by the scout: <",
+		"known companies and new ones count the same",
 	} {
 		if !strings.Contains(strings.ToLower(body), phrase) {
 			t.Errorf("job-search lost %q", phrase)
