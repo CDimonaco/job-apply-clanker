@@ -1,3 +1,4 @@
+import { rememberList } from "./job.js";
 import { defaultState, parseState, serializeState } from "./state.js";
 import { computeView } from "./view.js";
 
@@ -68,6 +69,7 @@ export function initFilters() {
     }
     const query = serializeState(state);
     history.replaceState(null, "", location.pathname + (query ? `?${query}` : ""));
+    rememberList(location.search);
   }
 
   function change(next) {

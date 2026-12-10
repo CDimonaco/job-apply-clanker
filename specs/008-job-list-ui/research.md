@@ -112,4 +112,5 @@ A toolbar above the table: search `<input type="search">` (autofocus), status as
 
 ## Deviations
 
-None yet.
+- R8, back link: `document.referrer` is always empty because every response sets `Referrer-Policy: no-referrer` (002), so the page cannot tell whether it was opened from the list. The list page now stores its query string in `sessionStorage` on every change (`filters.js` through `rememberList`), and `job.js` points the "Back to the list" link at `/` plus that query string. Same result for FR-012, no change to the security headers.
+- T010: the column header click handlers are in `filters.js` (T013) with the rest of the view state, not in T010, because they need the state module wired to the page.
