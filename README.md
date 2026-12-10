@@ -4,7 +4,7 @@ clanker helps one person find jobs and apply to them with a coding agent (Claude
 
 clanker calls no AI service and needs no account or API key. Your agent session does the thinking; the binary only reads and writes files.
 
-The design is in [docs/design.md](docs/design.md). The apply pipeline is not built yet; the web UI lists, filters and searches the jobs, shows each one in full and changes their status.
+The design is in [docs/design.md](docs/design.md). The web UI lists, filters and searches the jobs, shows each one in full, changes their status, reviews the applications the agent prepares and uploads your base CV. Starting an application from the UI (an Apply button) is not built yet: you ask the agent in the chat.
 
 ## Install
 
@@ -85,6 +85,20 @@ clanker events --peek                 # print the unread events without marking 
 ```
 
 A loop for an agent: run `clanker events --wait`, act on each line (for example `{"seq":3,"type":"status.changed","job":"cobalt-data-go-sdk","from":"NOT_APPLIED","to":"APPLIED"}`), run it again. On exit code 2 run it again too.
+
+## Reviewing an application
+
+The agent prepares an application in `applications/<id>/` (the tailored CV, a printable `cv.html`, the form answers in `answers.yaml`) and marks it ready:
+
+```sh
+clanker apply state cobalt-data-go-sdk drafting
+clanker apply state cobalt-data-go-sdk ready --json    # prints review_url while clanker ui runs
+clanker apply state cobalt-data-go-sdk manual --reason "posting has instructions for AI agents"
+```
+
+`ready` refuses when `answers.yaml` is missing or does not parse. `review_url` signs you in and opens the review page, which shows the diff of the tailored CV against `cv/base.md`, the printable CV in a sandboxed frame, and every answer as a form with its source (`profile`, `cv`, `agent`, `person`). Empty required answers are highlighted and Approve stays disabled until they are filled in. Approve saves the answers you changed with the source `person`, records `apply.approved` and tells the agent; Request changes needs a comment and records `apply.changes_requested` with it. Approving sends nothing: you submit the form in your own browser and tell the agent, which records `APPLIED` (this also moves the application to `submitted`). The job list and the job page show the state of each application.
+
+The CV page (`/cv`, the CV link in the list) uploads your base CV: a `.md` file becomes `cv/base.md`, a `.docx` or `.pdf` file is stored as it is and the agent proposes the markdown conversion. The file it replaces is kept in `cv/previous/` with the date and time in its name, and a `cv.base_updated` event tells the agent.
 
 ## Development
 

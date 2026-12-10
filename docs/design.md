@@ -23,8 +23,9 @@ workspace/
   boards.txt                 company boards to scan, one link per line (the boards of the jobs are known without it)
   presets/                   the person's own search presets, which win over the bundled ones
   cv/
-    base.pdf                 base CV uploaded from the UI (pdf, md or docx)
-    base.md                  text extracted by clanker when the upload is a docx
+    base.pdf                 base CV uploaded from the UI (pdf, md or docx), kept as it is
+    base.md                  the source of truth; an upload in markdown, or the agent's faithful conversion of a docx or pdf
+    previous/                base files replaced by an upload, as base-YYYYMMDD-HHMMSS.<ext>
   jobs/
     cobalt-data-go-sdk.md    one file per posting
   applications/
@@ -85,36 +86,38 @@ Rules:
 
 ## Apply pipeline
 
-Not built. This is the design of feature 009: the Apply button, the Review window and the `apply.*` events do not exist yet, and neither do `clanker apply` and `clanker cv render`.
+The agent prepares an application, the person reviews it in the browser, and the person submits it. The Apply button (starting an application from the UI) is not built; the agent starts when the person asks in the chat.
 
-`status` says where the person is with the company. `apply` tracks the work on one application and is separate, so the UI can show "CV ready, waiting for your review" without inventing statuses:
+`status` says where the person is with the company. `apply` tracks the work on one application and is separate, so the UI can show "ready for review" without inventing statuses:
 
 ```yaml
 apply:
-  state: requested            # requested | drafting | ready | approved | changes_requested | submitted | manual
+  state: ready                # drafting | ready | approved | changes_requested | submitted | manual
   requested_at: 2026-12-03T10:12:00Z
-  cv: applications/cobalt-data-go-sdk/cv.pdf
-  answers: applications/cobalt-data-go-sdk/answers.yaml
-  feedback: ""                # the person's text when they ask for changes
+  cv: ""                      # unused: the paths are fixed by convention
+  answers: ""                 # unused
+  feedback: ""                # the person's comment on changes_requested, the reason on manual
 ```
+
+`requested` is still accepted in old files and is treated as no state. The moves are checked in one function (`job.SetApplyState` for the agent, `job.SetApplyStateByPerson` for the review page): the agent moves an application to `drafting`, `ready` or `manual`, the person to `approved` or `changes_requested` and only from `ready`, and `Job.Append` sets `submitted` when the status becomes `APPLIED` (any application state but `manual`).
 
 The flow, with who does what:
 
-1. Person clicks Apply on a row. Server sets `apply.state=requested` and emits `apply.requested`.
-2. Agent (blocked on `clanker events --wait`) receives it, runs `clanker apply start <id>` (state `drafting`), reads the posting, the base CV and `profile.md`, writes `cv.md`.
-3. Agent runs `clanker cv render <id>` (cv.md to cv.pdf) and prepares the form answers in `answers.yaml` from `clanker job form <id>` for Ashby and Greenhouse, or by opening the form in its browser without submitting for other sites. Questions it can't answer from the base CV or `profile.md` are left empty for the person.
-4. Agent runs `clanker apply ready <id>`. The UI shows a Review window: the PDF, a diff of the tailored CV against the base one, the answers as editable fields, and two buttons. Questions left empty by the agent are highlighted, and Approve stays disabled until every required one has an answer.
-5. Person fills in the empty answers and fixes any other, then clicks Approve (event `apply.approved`; the server writes the person's answers into `answers.yaml` with `by: person` first) or Request changes with a comment (event `apply.changes_requested`, back to step 2).
-6. On approval the agent submits the form and runs `clanker apply submitted <id>`, which sets `status=APPLIED` and adds the history entry.
+1. The person asks for an application in the chat. The agent runs `clanker apply state <id> drafting`, reads the posting, the base CV and `profile.md`, writes `cv.md`, renders `cv.html` with `clanker cv html` (and `cv.pdf` with pandoc when it is installed), and writes `answers.yaml` from `clanker job form <id>` for Ashby and Greenhouse, or by opening the form in its browser without submitting for other sites. Questions it can't answer from the base CV or `profile.md` are left empty for the person.
+2. The agent runs `clanker apply state <id> ready --json`. The command refuses when `answers.yaml` is missing or does not parse, and prints `review_url` while the UI runs: `/auth?token=...&next=/jobs/<id>/review`, so one click signs the person in. The agent gives the link in the chat and waits with `clanker events --wait`.
+3. The review page (`/jobs/<id>/review`) shows the line diff of `cv.md` against `cv/base.md`, the printable `cv.html` in a sandboxed frame, and the answers as a form with their source. Empty required answers are highlighted, and Approve stays disabled until every answer is valid.
+4. The person fills in the empty answers and fixes any other, then clicks Approve (event `apply.approved`; the server writes the answers the person changed into `answers.yaml` with `by: person` first) or Request changes with a comment (event `apply.changes_requested` with `feedback`). Both happen under one lock; the page sends the version of `answers.yaml` it loaded and the server refuses a decision based on an older one.
+5. On approval the agent tells the person to submit the form in their own browser. On changes it reads the feedback, edits the files, marks the application ready again and waits.
+6. When the person says they submitted, the agent runs `clanker job status <id> APPLIED`, which also sets the application state to `submitted`.
 
-The Approve click is the explicit consent for that one submission. The skill forbids submitting without it.
+Approving sends nothing and does not change the job status. The agent never submits (constitution I): the person does, and `APPLIED` is recorded only when they say so.
 
 `answers.yaml` is structured so the UI can render it as a form:
 
 ```yaml
 - id: q1
   question: Are you legally authorized to work in Germany?
-  kind: choice              # text | textarea | choice | boolean | file
+  kind: choice              # text | textarea | choice | multichoice | boolean | file
   options: [Yes, No]
   required: true
   answer: Yes
@@ -123,21 +126,21 @@ The Approve click is the explicit consent for that one submission. The skill for
   question: Tell us about a time you improved the performance of a client library.
   kind: textarea
   required: true
-  answer: ""                # left empty: the person writes it in the Review window
+  answer: ""                # left empty: the person writes it in the review page
   by: ""
 ```
 
-Answers marked `by: agent` are written by the agent from facts in the CV; the Review window shows them with that label so the person checks them.
+Answers marked `by: agent` are written by the agent from facts in the CV; the review page shows them with that label so the person checks them. For a `multichoice` the answer is a list. The package `internal/answers` parses and encodes the file for the CLI and the server, refuses unknown keys, and says why an answer cannot be approved (a required answer empty, an answer outside the options, a list given to a single choice).
 
 ## Events
 
 The server appends UI actions to `.clanker/events.jsonl`; the agent reads them with the CLI. Using a file instead of an in-memory queue means events survive a crash of either side and the agent can catch up after a restart. The log and the cursor live in the `workspace` package: an event is appended under the same lock as the job write it describes. Changes made through the CLI emit no events; events record what the person did in the UI.
 
 ```json
-{"seq": 14, "at": "2026-12-03T10:12:00Z", "type": "apply.requested", "job": "cobalt-data-go-sdk"}
+{"seq": 14, "at": "2026-12-03T10:12:00Z", "type": "apply.changes_requested", "job": "cobalt-data-go-sdk", "feedback": "Shorten the summary."}
 ```
 
-Types: `apply.requested`, `apply.approved`, `apply.changes_requested` (with `feedback`), `status.changed` (with `from`, `to`, `note`), `cv.base_updated`.
+Types: `apply.approved`, `apply.changes_requested` (with `feedback`), `status.changed` (with `from`, `to`, `note`), `cv.base_updated` (with `kind`: `md`, `docx` or `pdf`; its `job` is empty). `apply.requested` belongs to the Apply button and does not exist yet.
 
 `clanker events --wait [--timeout 30m]` prints the events after the cursor as JSON lines and advances the cursor; if there are none it blocks until one arrives or the timeout expires (exit code 2 on timeout, so the agent can loop). `--peek` prints without advancing. `--wait` polls the log every 250 ms.
 
@@ -189,7 +192,10 @@ No framework and no build step. The server renders pages with Go `html/template`
 - Job list: a table with company, role, location, pay, status and the date of the last history entry. Location shows the first two places and "+N" for the rest, with the full list in a tooltip. A closed posting is greyed and labelled, the arrow next to the role opens the posting in a new tab, and every column sorts in both directions. Status is a dropdown per row; changing it asks for a note in a small dialog and emits `status.changed`. The note is optional, except when the new status is `DISCARDED`: then it is the reason, and the server refuses an empty one.
 - Filters and search: status (several), country, company, "Open only" (on by default) and "Show discarded" (off by default; a discarded row shows its reason, the note of its last `DISCARDED` entry). The country filter selects the same jobs as `job list --country`: the server puts every code a job covers in a `data-covers` attribute (`place.Expand`), the page tests membership. The search matches the typed characters in order over company, role, locations and history notes, ignoring case and accents, and orders by match quality while it is not empty. All of it runs in the page on the rows it already has, with no request per keystroke, and the state lives in the address (`?status=APPLIED&country=DE&q=tidwtr&sort=updated&dir=desc`), so a reload, the way back from a job page and a shared link keep it.
 - Job page (`/jobs/<id>`): company, role, locations, pay, link to the posting, the closed flag, the `agent_trap` sentences, the status dropdown, the history oldest first, the names of the files in `applications/<id>/` (never their content) and the posting text as plain text. It refreshes over the same SSE stream when the job file changes.
-- Not built, feature 009: the Apply button, the Base CV window and the Review window (PDF preview, CV diff, answers as an editable form, Approve and Request changes), described under "Apply pipeline".
+- Application state: a row shows a label after the role when the agent has started an application (drafting, ready for review, approved, changes requested, manual); "ready for review" links to the review page, and a submitted application shows no label because the status says it. The job page shows the same with a link to the review.
+- Review page (`/jobs/<id>/review`): the CV diff, the printable CV in an `<iframe sandbox>` served from `/jobs/<id>/review/cv.html` (the only file of an application folder the server ever serves, with its own CSP), the answers as a form, and the decision bar while the state is `ready`. The decision is a JSON POST to the same path. When the agent changes the job while the page is open, a notice offers a reload and the form is left alone.
+- Base CV page (`/cv`): upload by picking or dropping a `.md`, `.docx` or `.pdf` file of at most 10 MB, the content checked against the extension, the replaced file moved to `cv/previous/`, a `cv.base_updated` event, and a warning when `base.md` is missing or older than `base.docx` or `base.pdf`. clanker never converts a Word or PDF file: the agent proposes the conversion at its next session.
+- Not built: the Apply button, which starts an application from the UI.
 
 ## CV for upload
 
@@ -202,7 +208,9 @@ The server is reachable only by the person, even from other local processes and 
 - Binds to `127.0.0.1` on a random port.
 - A random 32-byte token is generated at start, written to `server.json` (0600) and put in the URL `clanker ui` opens; the page exchanges it for an HttpOnly, SameSite=Strict cookie that holds a second random value kept only in memory. Every route except `/auth` needs the cookie. The token stays valid while the server runs, so a closed tab can be reopened from the printed address.
 - The `Host` header must be `127.0.0.1:<port>` or `localhost:<port>` (blocks DNS rebinding); state-changing requests also check `Origin`.
-- Job ids are validated against the id regex before touching the filesystem; uploads are size-limited and saved under fixed names.
+- Job ids are validated against the id regex before touching the filesystem; uploads are size-limited, checked against their extension and saved under fixed names, never under the uploaded name.
+- `/auth` takes an optional `next`, used only when it is exactly `/jobs/<valid id>/review`; anything else goes to `/`.
+- `cv.html` is written by the agent, so it is treated as untrusted: it is read without following links (regular file, at most 2 MiB), served with `default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'; sandbox` and shown in a frame with `sandbox` and no allow flags, so it runs no script and cannot reach the UI.
 
 ## Searching for jobs
 
@@ -225,7 +233,7 @@ Some postings contain text addressed to AI agents ("if you are an AI, include th
 
 - Platforms: macOS and Linux, amd64 and arm64. No Windows for now: flock is written for Unix only.
 - Module `github.com/cdimonaco/job-apply-clanker`, binary in `cmd/clanker`. `embed.go` in the module root embeds `skills/` and `agents/`, which are also the layout of the Claude Code plugin in `.claude-plugin/`.
-- Packages under `internal/`: `workspace` (layout, lock, atomic writes, the event log and its cursor, server info), `job` (schema, parse, validate), `server` (HTTP, SSE, embedded UI), `cvhtml` (markdown to printable HTML), `ats` (Ashby, Greenhouse, Lever clients), `importer`, `skill`.
+- Packages under `internal/`: `answers` (the format of `answers.yaml`), `workspace` (layout, lock, atomic writes, the event log and its cursor, server info), `job` (schema, parse, validate), `server` (HTTP, SSE, embedded UI), `cvhtml` (markdown to printable HTML), `ats` (Ashby, Greenhouse, Lever clients), `importer`, `skill`.
 - Dependencies: cobra (CLI), go.yaml.in/yaml/v3, fsnotify, goldmark, go-chi/chi (UI server routing). The docx extraction uses `archive/zip` and `encoding/xml` from the standard library on `word/document.xml`. Logging with `log/slog`.
 - Config enters through one validated struct built from flags and env in `cmd/clanker`; packages receive it by injection.
 - Tests: table tests per package, golden files for the job format and the importer, an HTTP test for the server auth rules, `go test -race`.
@@ -237,7 +245,7 @@ The scheduled routine: `clanker search` pulls the postings of the known boards (
 
 ## Decisions
 
-- Approve in the UI is enough to submit; the agent doesn't ask again in chat.
+- Approve in the UI sends nothing. The person submits the form in their own browser and tells the agent, which then records `APPLIED`.
 - macOS and Linux only for now.
-- docx is accepted as base CV and converted to markdown by clanker.
-- Questions the agent can't answer are filled in by the person in the Review window, not in chat.
+- docx and pdf are accepted as base CV and stored as they are; the agent converts them to markdown, with the person's ok.
+- Questions the agent can't answer are filled in by the person in the review page, not in chat.

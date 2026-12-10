@@ -42,7 +42,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 ## Phase 7: Skill and docs
 
 - [x] T018 Skill skills/job-apply/SKILL.md per research R13; the drift test in cmd/clanker/skill_test.go passes with `apply state` in the commands table
-- [ ] T019 [P] docs/design.md and README.md per research R14
+- [x] T019 [P] docs/design.md and README.md per research R14
 - [ ] T020 Run `make lint test build`
 - [ ] T021 (reviewer) Quickstart checks 1 to 10 in a throwaway workspace; mutation checks on the R1 table, the R2 submitted rule, the version check, the approval problems, the `next` filter, the CV content checks and the previous-file move; result in research.md
 
