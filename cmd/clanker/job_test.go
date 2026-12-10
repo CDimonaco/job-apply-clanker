@@ -102,6 +102,7 @@ func TestCountryFlag(t *testing.T) {
 		{"amer", "AMER", ""},
 		{"UK", "", `unknown country "UK", did you mean GB?`},
 		{"XX", "", `unknown country "XX" (want an ISO 3166 alpha-2 code, or one of EU, EMEA, AMER, GLOBAL)`},
+		{"NAMER", "", `unknown country "NAMER" (want an ISO 3166 alpha-2 code, or one of EU, EMEA, AMER, GLOBAL)`},
 	}
 	for _, tt := range tests {
 		got, err := countryFlag(tt.in)
