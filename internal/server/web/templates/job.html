@@ -33,7 +33,8 @@
 </table>
 {{else}}<p>No history.</p>
 {{end}}<h3>Application</h3>
-{{if eq .AppState "files"}}{{if .Files}}<ul class="files">{{range .Files}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>The application folder is empty.</p>{{end}}{{else if eq .AppState "none"}}<p>No application prepared yet.</p>{{else}}<p>The application folder cannot be read.</p>{{end}}
+{{if or .Row.ApplyState (eq .AppState "files")}}<p class="app-state">Application: {{if .Row.ApplyLabel}}<span class="label apply"{{if .Row.ApplyReason}} title="{{.Row.ApplyReason}}"{{end}}>{{.Row.ApplyLabel}}</span>{{else}}not marked by the agent{{end}}{{if eq .AppState "files"}} <a href="/jobs/{{.ID}}/review">Review</a>{{end}}</p>
+{{end}}{{if eq .AppState "files"}}{{if .Files}}<ul class="files">{{range .Files}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>The application folder is empty.</p>{{end}}{{else if eq .AppState "none"}}<p>No application prepared yet.</p>{{else}}<p>The application folder cannot be read.</p>{{end}}
 <h3>Posting</h3>
 <pre class="posting">{{.Body}}</pre>
 {{end}}{{end}}

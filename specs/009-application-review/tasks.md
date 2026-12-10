@@ -36,8 +36,8 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 6: User Story 4 - Application state in the list (P2)
 
-- [ ] T016 [US4] Tests first in internal/server/handlers_test.go: rows and the job page show each R12 label, ready links to the review page, submitted shows none, `data-apply` set; a patch after `apply state ready` carries the label
-- [ ] T017 [US4] `ApplyState` on `rowView` and the job page (internal/server/render.go, row.html, job.html, app.css) per research R12
+- [x] T016 [US4] Tests first in internal/server/handlers_test.go: rows and the job page show each R12 label, ready links to the review page, submitted shows none, `data-apply` set; a patch after `apply state ready` carries the label
+- [x] T017 [US4] `ApplyState` on `rowView` and the job page (internal/server/render.go, row.html, job.html, app.css) per research R12
 
 ## Phase 7: Skill and docs
 

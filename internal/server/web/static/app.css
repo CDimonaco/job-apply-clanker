@@ -313,3 +313,7 @@ body {
 .drop.over {
   background: #eee;
 }
+
+.label.apply {
+  font-weight: bold;
+}

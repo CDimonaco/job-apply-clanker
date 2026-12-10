@@ -41,6 +41,11 @@ type rowView struct {
 	Closed        bool
 	Reason        string
 	Search        string
+	// ApplyState is the state of the application ("" when there is none), ApplyLabel its words
+	// and ApplyReason the reason of a manual application.
+	ApplyState  string
+	ApplyLabel  string
+	ApplyReason string
 }
 
 func newRowView(j job.Job) rowView {
@@ -59,6 +64,11 @@ func newRowView(j job.Job) rowView {
 		Covers:        strings.Join(place.Expand(j.Locations), " "),
 		Pay:           j.Comp.Raw,
 		Closed:        j.Closed,
+	}
+	v.ApplyState = applyState(j)
+	v.ApplyLabel = applyLabels[v.ApplyState]
+	if v.ApplyState == "manual" {
+		v.ApplyReason = j.Apply.Feedback
 	}
 	if len(j.Locations) > 0 {
 		v.FirstLocation = j.Locations[0]

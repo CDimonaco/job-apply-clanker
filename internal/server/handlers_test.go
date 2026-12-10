@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cdimonaco/job-apply-clanker/internal/job"
 	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
@@ -824,5 +825,99 @@ func TestJobRoutesAreGuarded(t *testing.T) {
 		if rec := s.do(t, req{path: path, host: "evil.example.com"}); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s with a foreign host: %d", path, rec.Code)
 		}
+	}
+}
+
+func TestRowsAndJobPageShowTheApplicationState(t *testing.T) {
+	tests := []struct {
+		state, feedback, label string
+	}{
+		{"drafting", "", "drafting"},
+		{"ready", "", "ready for review"},
+		{"approved", "", "approved"},
+		{"changes_requested", "shorten it", "changes requested"},
+		{"manual", "posting has instructions for AI agents", "manual"},
+	}
+	ws := emptyWorkspace(t)
+	for _, tt := range tests {
+		id := "acme-" + strings.ReplaceAll(tt.state, "_", "-")
+		addJob(t, ws, fictional{id: id, company: "Acme", title: tt.state})
+		setState(t, ws, id, tt.state, tt.feedback)
+		if err := os.MkdirAll(filepath.Join(ws.ApplicationsPath(), id), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	addJob(t, ws, fictional{id: "acme-submitted", company: "Acme", title: "submitted"})
+	setState(t, ws, "acme-submitted", "submitted", "")
+	addJob(t, ws, fictional{id: "acme-plain", company: "Acme", title: "plain"})
+	s := newServer(t, ws)
+
+	for _, path := range []string{"/", "/rows"} {
+		body := s.do(t, req{path: path}).Body.String()
+		for _, tt := range tests {
+			id := "acme-" + strings.ReplaceAll(tt.state, "_", "-")
+			row := rowOf(t, body, id)
+			if !strings.Contains(row, `data-apply="`+tt.state+`"`) || !strings.Contains(row, ">"+tt.label+"<") {
+				t.Errorf("%s %s: %s", path, tt.state, row)
+			}
+			link := `<a class="label apply" href="/jobs/` + id + `/review">`
+			if strings.Contains(row, link) != (tt.state == "ready") {
+				t.Errorf("%s %s: review link wrong: %s", path, tt.state, row)
+			}
+			if tt.state == "manual" && !strings.Contains(row, `title="posting has instructions for AI agents"`) {
+				t.Errorf("%s: manual reason missing: %s", path, row)
+			}
+		}
+		sub := rowOf(t, body, "acme-submitted")
+		if !strings.Contains(sub, `data-apply="submitted"`) || strings.Contains(sub, "label apply") {
+			t.Errorf("%s: submitted row: %s", path, sub)
+		}
+		plain := rowOf(t, body, "acme-plain")
+		if !strings.Contains(plain, `data-apply=""`) || strings.Contains(plain, "label apply") {
+			t.Errorf("%s: plain row: %s", path, plain)
+		}
+	}
+
+	for _, tt := range tests {
+		id := "acme-" + strings.ReplaceAll(tt.state, "_", "-")
+		body := s.do(t, req{path: "/jobs/" + id}).Body.String()
+		if !strings.Contains(body, "Application: ") || !strings.Contains(body, tt.label) || !strings.Contains(body, `href="/jobs/`+id+`/review"`) {
+			t.Errorf("job page %s lacks the state or the link", tt.state)
+		}
+	}
+	if body := s.do(t, req{path: "/jobs/acme-plain"}).Body.String(); strings.Contains(body, "Application: ") {
+		t.Error("job without an application shows a state")
+	}
+}
+
+func TestApplicationLabelIsEscaped(t *testing.T) {
+	ws := emptyWorkspace(t)
+	addJob(t, ws, fictional{id: "acme-manual", company: "Acme", title: "Clerk"})
+	setState(t, ws, "acme-manual", "manual", `x" onmouseover="alert(1)<script>`)
+	body := newServer(t, ws).do(t, req{path: "/rows"}).Body.String()
+	if strings.Contains(body, `onmouseover="alert`) || strings.Contains(body, "<script>") {
+		t.Errorf("reason not escaped: %s", body)
+	}
+}
+
+func TestPatchAfterApplyStateReadyCarriesTheLabel(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	s.coalesce = 100 * time.Millisecond
+	runServer(t, s)
+	st := openStream(t, s)
+	if _, err := ws.UpdateJob(liveJob, func(j *job.Job) error { return job.SetApplyState(j, "drafting", testNow(), "") }); err != nil {
+		t.Fatal(err)
+	}
+	p := st.patch(t, 5*time.Second)
+	if row := p.Rows[liveJob]; !strings.Contains(row, `data-apply="drafting"`) || !strings.Contains(row, ">drafting<") {
+		t.Errorf("row %s", row)
+	}
+	if _, err := ws.UpdateJob(liveJob, func(j *job.Job) error { j.Apply.State = "ready"; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	p = st.patch(t, 5*time.Second)
+	if row := p.Rows[liveJob]; !strings.Contains(row, `data-apply="ready"`) || !strings.Contains(row, "ready for review") || !strings.Contains(row, `/jobs/`+liveJob+`/review`) {
+		t.Errorf("row %s", row)
 	}
 }
