@@ -171,6 +171,7 @@ func newRoot(a *app, e env) *cobra.Command {
 		newEventsCmd(a),
 		newSkillCmd(a),
 		newCVCmd(a),
+		newApplyCmd(a),
 	)
 	return root
 }

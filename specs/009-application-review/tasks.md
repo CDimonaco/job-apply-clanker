@@ -14,8 +14,8 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 2: User Story 2 agent side - `apply state` (P1)
 
-- [ ] T006 [US2] CLI tests first in cmd/clanker/apply_test.go (contracts/cli.md): each allowed transition, refused transition exit 1 with the R1 message, `ready` without or with an unparseable answers.yaml exit 1, `agent_trap` job refused except manual, usage errors exit 2 (unknown state, approved, manual without reason, reason with ready), JSON with empty `review_url`, JSON with the URL when a fake live server info file exists (use the current process PID); `job status APPLIED` sets `submitted`
-- [ ] T007 [US2] `clanker apply state` in new cmd/clanker/apply.go (research R3, R9 URL part), registered in cmd/clanker/main.go
+- [x] T006 [US2] CLI tests first in cmd/clanker/apply_test.go (contracts/cli.md): each allowed transition, refused transition exit 1 with the R1 message, `ready` without or with an unparseable answers.yaml exit 1, `agent_trap` job refused except manual, usage errors exit 2 (unknown state, approved, manual without reason, reason with ready), JSON with empty `review_url`, JSON with the URL when a fake live server info file exists (use the current process PID); `job status APPLIED` sets `submitted`
+- [x] T007 [US2] `clanker apply state` in new cmd/clanker/apply.go (research R3, R9 URL part), registered in cmd/clanker/main.go
 
 ## Phase 3: User Story 1 - Review page (P1)
 
