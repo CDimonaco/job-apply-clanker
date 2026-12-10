@@ -1,3 +1,4 @@
+import { initCV } from "./cv.js";
 import { initFilters } from "./filters.js";
 import { initJob } from "./job.js";
 import { initReview } from "./review.js";
@@ -44,6 +45,7 @@ function reviewPage() {
   });
 }
 
-if (document.getElementById("review")) reviewPage();
+if (document.getElementById("cv-form")) initCV();
+else if (document.getElementById("review")) reviewPage();
 else if (document.getElementById("job-view")) jobPage();
 else listPage();

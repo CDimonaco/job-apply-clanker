@@ -1,0 +1,25 @@
+{{define "cv-page"}}<div class="window page">
+<div class="title-bar"><h1 class="title">Base CV</h1></div>
+<div class="window-pane">
+<p><a href="/">Back to the list</a></p>
+{{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
+{{if .Error}}<p class="notice" role="alert">{{.Error}}</p>{{end}}
+{{if .Warning}}<p class="notice" role="note">{{.Warning}}</p>{{end}}
+<form id="cv-form" method="post" action="/cv" enctype="multipart/form-data">
+<div id="drop" class="drop"><label for="cv-file">Drop a .md, .docx or .pdf file here, or choose one (up to 10 MB)</label>
+<input type="file" id="cv-file" name="file" accept=".md,.docx,.pdf"></div>
+<button type="submit" class="btn">Upload</button>
+</form>
+<h3>Files</h3>
+{{if .Files}}<table class="history">
+<thead><tr><th>File</th><th>Modified</th></tr></thead>
+<tbody>
+{{range .Files}}<tr><td>cv/{{.Name}}</td><td>{{.Modified}}</td></tr>
+{{end}}</tbody>
+</table>
+{{else}}<p>No base CV files.</p>{{end}}
+{{if .HasText}}<h3>base.md</h3>
+<pre class="posting">{{.BaseText}}</pre>
+{{end}}</div>
+</div>
+{{end}}

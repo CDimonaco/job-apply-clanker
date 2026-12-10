@@ -303,3 +303,13 @@ body {
   box-sizing: border-box;
   width: 100%;
 }
+
+.drop {
+  border: 2px dashed #000;
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+}
+
+.drop.over {
+  background: #eee;
+}

@@ -134,10 +134,12 @@ func (s *Server) routes() http.Handler {
 		r.Get("/jobs/{id}/view", s.handleJobView)
 		r.Get("/jobs/{id}/review", s.handleReview)
 		r.Get("/jobs/{id}/review/cv.html", s.handleReviewCV)
+		r.Get("/cv", s.handleCV)
 		r.Get("/stream", s.handleStream)
 		r.Method(http.MethodGet, "/static/*", s.static)
 		r.With(s.originGuard).Post("/jobs/{id}/status", s.handleStatus)
 		r.With(s.originGuard).Post("/jobs/{id}/review", s.handleDecision)
+		r.With(s.originGuard).Post("/cv", s.handleCVUpload)
 	})
 	return r
 }

@@ -61,6 +61,7 @@ func newServer(t *testing.T, ws *workspace.Workspace) *Server {
 type req struct {
 	method, path string
 	body         string
+	contentType  string
 	host         string
 	origin       string
 	noOrigin     bool
@@ -74,6 +75,9 @@ func (s *Server) do(t *testing.T, r req) *httptest.ResponseRecorder {
 		r.method = http.MethodGet
 	}
 	hr := httptest.NewRequest(r.method, r.path, strings.NewReader(r.body))
+	if r.contentType != "" {
+		hr.Header.Set("Content-Type", r.contentType)
+	}
 	hr.Host = r.host
 	if hr.Host == "" {
 		hr.Host = fmt.Sprintf("127.0.0.1:%d", s.port)

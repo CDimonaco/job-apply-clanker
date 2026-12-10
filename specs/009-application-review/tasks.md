@@ -31,8 +31,8 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 5: User Story 3 - Base CV upload (P2)
 
-- [ ] T014 [US3] Server tests first in new internal/server/cv_test.go: `GET /cv` lists base files with dates, shows base.md escaped, warns when base.md is missing or older than docx or pdf; `POST /cv` with a .md, a fictional .docx (zip with word/document.xml built in the test) and a .pdf succeeds with 303 and the event; refusals with nothing written: no file, `.txt`, `.md` with invalid UTF-8 or NUL, `.docx` that is not a zip or lacks word/document.xml, `.pdf` without the signature, over 10 MiB (413); Origin check enforced; the uploaded file name never reaches the path (a name like `../../x.md` still writes cv/base.md)
-- [ ] T015 [US3] CV page and upload in new internal/server/cv.go, template internal/server/web/templates/cv.html, drag and drop in internal/server/web/static/js/cv.js, "CV" links in jobs.html and job.html (research R10)
+- [x] T014 [US3] Server tests first in new internal/server/cv_test.go: `GET /cv` lists base files with dates, shows base.md escaped, warns when base.md is missing or older than docx or pdf; `POST /cv` with a .md, a fictional .docx (zip with word/document.xml built in the test) and a .pdf succeeds with 303 and the event; refusals with nothing written: no file, `.txt`, `.md` with invalid UTF-8 or NUL, `.docx` that is not a zip or lacks word/document.xml, `.pdf` without the signature, over 10 MiB (413); Origin check enforced; the uploaded file name never reaches the path (a name like `../../x.md` still writes cv/base.md)
+- [x] T015 [US3] CV page and upload in new internal/server/cv.go, template internal/server/web/templates/cv.html, drag and drop in internal/server/web/static/js/cv.js, "CV" links in jobs.html and job.html (research R10)
 
 ## Phase 6: User Story 4 - Application state in the list (P2)
 

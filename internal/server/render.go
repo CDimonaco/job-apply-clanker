@@ -107,6 +107,8 @@ type pageData struct {
 	Job *jobView
 	// Review is set on the review page of one job.
 	Review *reviewView
+	// CV is set on the base CV page.
+	CV *cvView
 }
 
 func parseTemplates() (*template.Template, error) {
