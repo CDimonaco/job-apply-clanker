@@ -172,6 +172,10 @@ From `clanker job form`, `id` is the question `id`, and `kind` and `options` are
    When the wait times out (exit code 2), wait again unless the person has moved on to something else. In listening mode ("Working from the UI") go back to its loop instead.
 3. If `review_url` is empty, no UI is running. Show the review in the chat: the diff of `cv.md` against the base CV with the reason for each change and every gap between the posting and the CV, the answers with their source (`profile`, `cv`, `agent`), and the questions left empty, which the person must answer themselves. Say that the person submits the form in their own browser, and offer to start `clanker ui` for a review page. If they ask for changes, edit the files and show the new diff.
 
+### After the person submits
+
+Only when the person says they submitted ("fatto", "inviata", "submitted"), run `clanker job status <id> APPLIED --note "applied, CV applications/<id>"`. Recording `APPLIED` also marks the application as submitted. Do not record `APPLIED` on your own belief that they did, and not because the person approved it in the UI: approving sends nothing. If the person says they gave up on this application, leave the status and add a note with `clanker job note`.
+
 ## Working from the UI
 
 The person presses Apply on a job in the web UI, optionally writing a note for you, and the job's application becomes `requested`. You pick it up in listening mode, which the person starts once ("work from the UI", "lavora dalla UI", "listen"). Do not start it on your own. Everything here follows the rules of "Workflow: prepare an application"; the review page, the person's decision and the submission are unchanged.
@@ -185,10 +189,6 @@ The person presses Apply on a job in the web UI, optionally writing a note for y
    After handling, wait again. When the wait times out (exit code 2), wait again while the person keeps listening mode on. Requests made while you are busy are not lost: run `clanker apply list --state requested --json` again before you wait.
 3. If `clanker events --wait` fails with "another agent is already waiting for events", tell the person that another session already listens and leave listening mode: two listeners would split the events between them and prepare an application twice.
 4. Stop when the person asks you to, or leaves. The UI then says no agent is listening, and new requests wait for the next session, which finds them at its start.
-
-### After the person submits
-
-Only when the person says they submitted ("fatto", "inviata", "submitted"), run `clanker job status <id> APPLIED --note "applied, CV applications/<id>"`. Recording `APPLIED` also marks the application as submitted. Do not record `APPLIED` on your own belief that they did, and not because the person approved it in the UI: approving sends nothing. If the person says they gave up on this application, leave the status and add a note with `clanker job note`.
 
 ## Tailoring rules
 
