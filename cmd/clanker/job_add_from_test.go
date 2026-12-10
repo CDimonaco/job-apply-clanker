@@ -31,7 +31,7 @@ func clankerFrom(t *testing.T, dir, host, stdin string, argv ...string) result {
 		cwd:    dir,
 		now:    testNow,
 		http:   ats.NewHTTPClient(5 * time.Second),
-		hosts:  ats.Hosts{Ashby: host, Greenhouse: host, Lever: host},
+		hosts:  ats.Hosts{Ashby: host, AshbyJobs: host, Greenhouse: host, Lever: host},
 		stdin:  strings.NewReader(stdin),
 		stdout: &out,
 		stderr: &errOut,

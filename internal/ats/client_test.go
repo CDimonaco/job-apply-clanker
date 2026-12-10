@@ -50,7 +50,7 @@ func newClient(t *testing.T, s *stub) *Client {
 	t.Helper()
 	srv := httptest.NewServer(s)
 	t.Cleanup(srv.Close)
-	return New(NewHTTPClient(5*time.Second), Hosts{Ashby: srv.URL, Greenhouse: srv.URL, Lever: srv.URL})
+	return New(NewHTTPClient(5*time.Second), Hosts{Ashby: srv.URL, AshbyJobs: srv.URL, Greenhouse: srv.URL, Lever: srv.URL})
 }
 
 const ashbyBoard = `{"jobs":[

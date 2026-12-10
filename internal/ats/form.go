@@ -75,11 +75,14 @@ func helpText(s string) string {
 // Form reads the application form of a posting. It does not tell a closed
 // posting from a missing one: run Fetch first.
 func (c *Client) Form(ctx context.Context, name, org, ref string) (Form, error) {
-	if name != "greenhouse" {
+	if name != "ashby" && name != "greenhouse" {
 		return Form{}, fmt.Errorf("%s: %w", name, ErrUnsupported)
 	}
 	if err := checkParts(name, org, ref); err != nil {
 		return Form{}, err
+	}
+	if name == "ashby" {
+		return c.formAshby(ctx, org, ref)
 	}
 	return c.formGreenhouse(ctx, org, ref)
 }

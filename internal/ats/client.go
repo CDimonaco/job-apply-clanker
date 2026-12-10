@@ -1,6 +1,7 @@
 package ats
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -23,12 +24,14 @@ var ErrUnsupported = errors.New("not supported")
 
 var partRE = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 
-// Hosts are the base URLs of the three public APIs.
-type Hosts struct{ Ashby, Greenhouse, Lever string }
+// Hosts are the base URLs of the public APIs. AshbyJobs is the host of the
+// Ashby job pages, which serves the application forms.
+type Hosts struct{ Ashby, AshbyJobs, Greenhouse, Lever string }
 
 func DefaultHosts() Hosts {
 	return Hosts{
 		Ashby:      "https://api.ashbyhq.com",
+		AshbyJobs:  "https://jobs.ashbyhq.com",
 		Greenhouse: "https://boards-api.greenhouse.io",
 		Lever:      "https://api.lever.co",
 	}
@@ -112,9 +115,25 @@ func checkParts(name, org, ref string) error {
 // get returns the status and body of a GET to one of the fixed hosts. Only
 // 200 and 404 are answers; anything else is an error naming the status.
 func (c *Client) get(ctx context.Context, name, base, path string) (status int, body []byte, err error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+path, nil)
+	return c.do(ctx, http.MethodGet, name, base, path, nil)
+}
+
+// post is get with a JSON body.
+func (c *Client) post(ctx context.Context, name, base, path string, payload []byte) (status int, body []byte, err error) {
+	return c.do(ctx, http.MethodPost, name, base, path, payload)
+}
+
+func (c *Client) do(ctx context.Context, method, name, base, path string, payload []byte) (status int, body []byte, err error) {
+	var rd io.Reader
+	if payload != nil {
+		rd = bytes.NewReader(payload)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, base+path, rd)
 	if err != nil {
 		return 0, nil, err
+	}
+	if payload != nil {
+		req.Header.Set("Content-Type", "application/json")
 	}
 	req.Header.Set("User-Agent", "clanker")
 	req.Header.Set("Accept", "application/json")
