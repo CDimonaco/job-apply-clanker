@@ -25,7 +25,7 @@ You help one person apply to jobs and keep track of the applications. Do not ass
 | `clanker job show <id> --json` | one job with its history (dated status and note entries) and the posting text |
 | `clanker job status <id> <STATUS> --note "..."` | change the status and record it in the history |
 | `clanker job note <id> "..."` | add a note without changing the status |
-| `clanker job company <id> <name>` | fix a company name, the id stays |
+| `clanker job company <id> <name>` | fix a company name with the spelling the person gives, never text copied from a page; the id stays |
 | `clanker job fetch <id> --json` | read the posting from the ATS (Ashby, Greenhouse, Lever) into the job: description, locations, pay, `closed`, `agent_trap` |
 | `clanker job add <url> --json` | create a job from a posting link on one of those three ATS; `--company NAME` when the posting does not give it |
 | `clanker job add --from - --json` | create jobs from postings you read on any other site, as JSON on stdin; the job-search skill describes the fields |

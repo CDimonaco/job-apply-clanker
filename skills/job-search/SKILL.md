@@ -31,7 +31,7 @@ You help one person find jobs. It can be a nurse, a cook, an electrician or a de
 | `clanker job show <id> --json` | one job with its text and its history |
 | `clanker job status <id> <STATUS> --note "..."` | accept (`NOT_APPLIED`) or refuse (`DISCARDED`) a job and record why |
 | `clanker job note <id> "..."` | add a note without changing the status |
-| `clanker job company <id> <name>` | fix a company name, the id stays |
+| `clanker job company <id> <name>` | fix a company name with the spelling the person gives, never text copied from a page; the id stays |
 | `clanker validate` | check every job file |
 
 Every command takes `--workspace <dir>`. Without it, the command uses `$CLANKER_WORKSPACE`, then the current folder. If the folder is not a workspace, propose `clanker init` and wait for the ok.
