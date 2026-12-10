@@ -126,7 +126,7 @@ In the job list and on the job page the person sees which applications are being
 **Agent side**
 
 - **FR-009**: The agent MUST be able to set the application state to drafting, ready and manual through a clanker command that validates the transition and records it; jobs are never edited by hand (constitution III).
-- **FR-010**: Recording APPLIED for a job whose application is approved MUST set the application state to submitted.
+- **FR-010**: Recording APPLIED (from the CLI or the UI) for a job with an application in any state but manual MUST set the application state to submitted.
 - **FR-011**: The job-apply skill MUST, after preparing the files, mark the application ready, give the person the review link, wait for events with `clanker events --wait`, and act on `apply.approved` and `apply.changes_requested` for that job as in User Story 2. The chat review stays available when the person does not use the UI.
 
 **Base CV**
