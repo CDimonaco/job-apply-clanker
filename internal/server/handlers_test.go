@@ -539,3 +539,100 @@ func TestPageHasTheToolbar(t *testing.T) {
 		t.Error("countries are not sorted by name")
 	}
 }
+
+func TestDiscardedRowsCarryTheirReason(t *testing.T) {
+	ws := emptyWorkspace(t)
+	addJob(t, ws, fictional{
+		id: "acme-clerk", company: "Acme", title: "Clerk", status: job.Discarded,
+		history: []job.HistoryEntry{
+			{At: "2026-12-01", Status: job.Discarded, Note: "old reason"},
+			{At: "2026-12-02", Status: job.NotApplied},
+			{At: "2026-12-03", Status: job.Discarded, Note: "salary too low <b>x</b>"},
+			{At: "2026-12-04", Status: job.Discarded},
+		},
+	})
+	addJob(t, ws, fictional{
+		id: "lumen-clerk", company: "Lumen", title: "Clerk", status: job.Discarded,
+		history: []job.HistoryEntry{{At: "2026-12-01", Status: job.NotApplied}, {At: "2026-12-02", Status: job.Discarded}},
+	})
+	addJob(t, ws, fictional{id: "kestrel-clerk", company: "Kestrel", title: "Clerk"})
+	s := newServer(t, ws)
+	for _, path := range []string{"/", "/rows"} {
+		body := s.do(t, req{path: path}).Body.String()
+		if got := len(rowIDs(body)); got != 3 {
+			t.Errorf("%s: %d rows, want 3", path, got)
+		}
+		acme := rowOf(t, body, "acme-clerk")
+		if !strings.Contains(acme, `<span class="reason">Discarded: no reason recorded</span>`) {
+			t.Errorf("%s: last DISCARDED entry has no note, want no reason recorded: %s", path, acme)
+		}
+		lumen := rowOf(t, body, "lumen-clerk")
+		if !strings.Contains(lumen, "Discarded: no reason recorded") {
+			t.Errorf("%s: %s", path, lumen)
+		}
+		if strings.Contains(rowOf(t, body, "kestrel-clerk"), "Discarded:") {
+			t.Errorf("%s: open job shows a reason", path)
+		}
+	}
+}
+
+func TestDiscardedReasonIsTheLastDiscardedNoteEscaped(t *testing.T) {
+	ws := emptyWorkspace(t)
+	addJob(t, ws, fictional{
+		id: "acme-clerk", company: "Acme", title: "Clerk", status: job.Discarded,
+		history: []job.HistoryEntry{
+			{At: "2026-12-01", Status: job.Discarded, Note: "first reason"},
+			{At: "2026-12-02", Status: job.NotApplied, Note: "reconsidered"},
+			{At: "2026-12-03", Status: job.Discarded, Note: "on site <i>only</i>"},
+		},
+	})
+	s := newServer(t, ws)
+	row := rowOf(t, s.do(t, req{path: "/"}).Body.String(), "acme-clerk")
+	if !strings.Contains(row, `<span class="reason">Discarded: on site &lt;i&gt;only&lt;/i&gt;</span>`) {
+		t.Errorf("row %s", row)
+	}
+}
+
+func TestDiscardNeedsAReason(t *testing.T) {
+	for name, note := range map[string]string{"missing": ``, "empty": `""`, "spaces": `"  \n\t "`} {
+		ws := seeded(t)
+		s := newServer(t, ws)
+		const id = "kestrel-backend-engineer"
+		body := `{"status":"DISCARDED"}`
+		if note != "" {
+			body = `{"status":"DISCARDED","note":` + note + `}`
+		}
+		code, resp := postStatus(t, s, id, body)
+		if code != http.StatusBadRequest {
+			t.Errorf("%s: status %d: %s", name, code, resp)
+			continue
+		}
+		if got := errorOf(t, resp); got != "a reason is required to discard a job" {
+			t.Errorf("%s: message %q", name, got)
+		}
+		j, _, _ := ws.ReadJob(id)
+		if j.Status == job.Discarded {
+			t.Errorf("%s: job was written", name)
+		}
+		if events, _, _ := ws.ReadEvents(false); len(events) != 0 {
+			t.Errorf("%s: events %+v", name, events)
+		}
+	}
+}
+
+func TestDiscardWithAReasonAndOtherStatusesKeepTheOptionalNote(t *testing.T) {
+	ws := seeded(t)
+	s := newServer(t, ws)
+	const id = "kestrel-backend-engineer"
+	code, body := postStatus(t, s, id, `{"status":"DISCARDED","note":"on site only"}`)
+	if code != http.StatusOK || !strings.Contains(body, "Discarded: on site only") {
+		t.Fatalf("%d %s", code, body)
+	}
+	if code, body := postStatus(t, s, id, `{"status":"SUGGESTED"}`); code != http.StatusOK {
+		t.Errorf("a status without a note: %d %s", code, body)
+	}
+	events, _, _ := ws.ReadEvents(false)
+	if len(events) != 2 || events[0].Note != "on site only" || events[1].To != "SUGGESTED" {
+		t.Errorf("events %+v", events)
+	}
+}

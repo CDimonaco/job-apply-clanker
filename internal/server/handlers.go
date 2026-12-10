@@ -110,6 +110,10 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("the note is %d characters; the limit is %d", n, maxNote))
 		return
 	}
+	if status == job.Discarded && note == "" {
+		writeJSONError(w, http.StatusBadRequest, "a reason is required to discard a job")
+		return
+	}
 	now := s.now()
 	j, err := s.ws.UpdateJobEmit(id, func(j *job.Job) (*workspace.Event, error) {
 		if j.Status == status {

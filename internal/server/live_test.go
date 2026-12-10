@@ -324,7 +324,7 @@ func TestSlowClientIsDroppedWithoutBlockingOthers(t *testing.T) {
 	h.unsubscribe(fast)
 }
 
-func TestDiscardedJobIsRemovedAndComesBack(t *testing.T) {
+func TestDiscardedJobStaysInTheRowsAndComesBack(t *testing.T) {
 	ws := seeded(t)
 	s := newServer(t, ws)
 	s.coalesce = 100 * time.Millisecond
@@ -333,18 +333,22 @@ func TestDiscardedJobIsRemovedAndComesBack(t *testing.T) {
 
 	setStatus(t, s, liveJob, job.Discarded)
 	p := st.patch(t, 5*time.Second)
-	if len(p.Rows) != 0 || len(p.Removed) != 1 || p.Removed[0] != liveJob {
-		t.Errorf("discarding: patch %+v", p)
+	row, ok := p.Rows[liveJob]
+	if len(p.Rows) != 1 || !ok || len(p.Removed) != 0 {
+		t.Fatalf("discarding: patch %+v", p)
+	}
+	if !strings.Contains(row, `data-status="DISCARDED"`) || !strings.Contains(row, "Discarded: no reason recorded") {
+		t.Errorf("row %s", row)
 	}
 	for _, path := range []string{"/", "/rows"} {
-		if body := s.do(t, req{path: path}).Body.String(); strings.Contains(body, `id="job-`+liveJob+`"`) {
-			t.Errorf("%s still shows the discarded job", path)
+		if body := s.do(t, req{path: path}).Body.String(); !strings.Contains(body, `id="job-`+liveJob+`"`) {
+			t.Errorf("%s lacks the discarded job", path)
 		}
 	}
 
 	setStatus(t, s, liveJob, job.Suggested)
 	p = st.patch(t, 5*time.Second)
-	if _, ok := p.Rows[liveJob]; !ok || len(p.Removed) != 0 {
+	if row, ok := p.Rows[liveJob]; !ok || len(p.Removed) != 0 || strings.Contains(row, "Discarded:") {
 		t.Errorf("suggesting again: patch %+v", p)
 	}
 }

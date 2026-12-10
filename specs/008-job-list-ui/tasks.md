@@ -32,8 +32,8 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 4: User Story 3 - Discarded jobs and why (P2)
 
-- [ ] T014 [US3] Tests first: `GET /` and `GET /rows` include DISCARDED rows with "Discarded: <last DISCARDED note>" and "Discarded: no reason recorded"; a patch for a job that becomes DISCARDED carries it in `rows`, not `removed` (internal/server/live_test.go); `POST /jobs/{id}/status` to DISCARDED with an empty or whitespace note returns 400 with the contract message, writes nothing and appends no event; with a note it succeeds as before
-- [ ] T015 [US3] Keep DISCARDED jobs in `loadRows` (internal/server/render.go) and `buildPatch` (internal/server/live.go); `Reason` from the last DISCARDED history entry; the reason check in `handleStatus` (internal/server/handlers.go)
+- [x] T014 [US3] Tests first: `GET /` and `GET /rows` include DISCARDED rows with "Discarded: <last DISCARDED note>" and "Discarded: no reason recorded"; a patch for a job that becomes DISCARDED carries it in `rows`, not `removed` (internal/server/live_test.go); `POST /jobs/{id}/status` to DISCARDED with an empty or whitespace note returns 400 with the contract message, writes nothing and appends no event; with a note it succeeds as before
+- [x] T015 [US3] Keep DISCARDED jobs in `loadRows` (internal/server/render.go) and `buildPatch` (internal/server/live.go); `Reason` from the last DISCARDED history entry; the reason check in `handleStatus` (internal/server/handlers.go)
 - [ ] T016 [US3] status.js: when the target is DISCARDED, the label reads "Reason (required, up to 500 characters)" and `checkNote(text, true)` drives Confirm; otherwise the 002 label and optional note
 
 ## Phase 5: User Story 4 - One job in full (P2)
