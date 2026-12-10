@@ -1,0 +1,42 @@
+{{define "review-page"}}<div class="window page">
+<div class="title-bar"><h1 class="title">Review</h1></div>
+<div class="window-pane">
+<p id="offline" class="notice" role="status" hidden>Offline, reconnecting...</p>
+<p><a href="/jobs/{{.ID}}">Back to the job</a></p>
+<main id="review" data-id="{{.ID}}">
+{{if .Gone}}<p class="notice" role="alert">{{.Notice}}</p>{{else}}<h2>{{.Title}}</h2>
+<p class="job-company">{{.Company}}{{if .StateLabel}} <span class="label">{{.StateLabel}}</span>{{end}}</p>
+{{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
+<p id="stale" class="notice" role="status" hidden>The agent changed this application. Reload to see it. <button type="button" id="reload" class="btn">Reload</button></p>
+<h3>CV changes</h3>
+{{if .DiffNotice}}<p>{{.DiffNotice}}</p>{{else}}<div class="diff-scroll"><table class="diff"><tbody>
+{{range .Diff}}<tr class="{{.Class}}"><td class="sign">{{.Sign}}</td><td class="line">{{.Text}}</td></tr>
+{{end}}</tbody></table></div>{{end}}
+<h3>Printable CV</h3>
+{{if .PreviewURL}}<iframe sandbox src="{{.PreviewURL}}" title="Printable CV" class="preview"></iframe>{{else}}<p>{{.PreviewNotice}}</p>{{end}}
+<h3>Answers</h3>
+{{if .AnswersNotice}}<p class="notice" role="alert">{{.AnswersNotice}}</p>{{else}}<form id="review-form" data-version="{{.Version}}" novalidate>
+<p id="problems" role="status">{{if .Problems}}{{.Problems}} {{if eq .Problems 1}}answer{{else}}answers{{end}} to fix before you can approve{{else}}Every answer is ready for approval{{end}}</p>
+<fieldset class="questions"{{if not .Editable}} disabled{{end}}>
+{{range .Questions}}<fieldset class="question{{if .Missing}} missing{{end}}{{if .Invalid}} invalid{{end}}" data-qid="{{.ID}}" data-kind="{{.Kind}}" data-required="{{.Required}}">
+<legend>{{.Question}}{{if .Required}} <span class="required">required</span>{{end}} <span class="source">{{.Source}}</span></legend>
+{{if .Warning}}<p class="warning" role="note">{{.Warning}}</p>{{end}}
+{{if eq .Control "text"}}<input type="text" name="q{{.Index}}" value="{{.Text}}" aria-label="{{.Question}}">
+{{else if eq .Control "textarea"}}<textarea name="q{{.Index}}" rows="4" aria-label="{{.Question}}">{{.Text}}</textarea>
+{{else if eq .Control "radio"}}{{$i := .Index}}{{range .Options}}<label class="option"><input type="radio" name="q{{$i}}" value="{{.Value}}"{{if .Checked}} checked{{end}}> {{.Value}}{{if .Invalid}} (not an option){{end}}</label>
+{{end}}{{else if eq .Control "checkbox"}}{{$i := .Index}}{{range .Options}}<label class="option"><input type="checkbox" name="q{{$i}}" value="{{.Value}}"{{if .Checked}} checked{{end}}> {{.Value}}{{if .Invalid}} (not an option){{end}}</label>
+{{end}}{{else}}<p>Upload: {{.Text}}</p>
+{{end}}</fieldset>
+{{end}}</fieldset>
+{{if .Editable}}<div id="decision" class="decision">
+<button type="button" id="approve" class="btn" disabled>Approve</button>
+<label for="feedback">Comment for the agent</label>
+<textarea id="feedback" rows="3" maxlength="2000"></textarea>
+<button type="button" id="request-changes" class="btn" disabled>Request changes</button>
+<p id="decision-error" class="notice" role="alert" hidden></p>
+</div>
+{{end}}</form>{{end}}
+{{end}}</main>
+</div>
+</div>
+{{end}}

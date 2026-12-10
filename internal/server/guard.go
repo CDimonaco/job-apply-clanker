@@ -3,9 +3,15 @@ package server
 import (
 	"crypto/subtle"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/cdimonaco/job-apply-clanker/internal/job"
 )
+
+// reviewNext is the only address /auth may send the person on to.
+var reviewNext = regexp.MustCompile(`^/jobs/([^/]+)/review$`)
 
 const (
 	sessionCookie = "clanker_session"
@@ -86,5 +92,9 @@ func (s *Server) handleAuth(w http.ResponseWriter, r *http.Request) {
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 	})
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	next := "/"
+	if m := reviewNext.FindStringSubmatch(r.URL.Query().Get("next")); m != nil && job.ValidID(m[1]) {
+		next = m[0]
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }

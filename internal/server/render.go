@@ -105,6 +105,8 @@ type pageData struct {
 	FilterStatuses []job.Status
 	// Job is set on the page of one job; the layout shows it instead of the list.
 	Job *jobView
+	// Review is set on the review page of one job.
+	Review *reviewView
 }
 
 func parseTemplates() (*template.Template, error) {

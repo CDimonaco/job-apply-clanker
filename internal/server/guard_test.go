@@ -3,6 +3,7 @@ package server
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
@@ -173,5 +174,45 @@ func TestForeignOriginCannotChangeAJob(t *testing.T) {
 	}
 	if events, _, _ := ws.ReadEvents(false); len(events) != 0 {
 		t.Error("event written by a refused request")
+	}
+}
+
+func TestAuthNext(t *testing.T) {
+	s := newServer(t, seeded(t))
+	tests := []struct{ next, want string }{
+		{"/jobs/kestrel-backend-engineer/review", "/jobs/kestrel-backend-engineer/review"},
+		{"/jobs/a/review", "/jobs/a/review"},
+		{"https://example.com", "/"},
+		{"//example.com", "/"},
+		{"/\\example.com", "/"},
+		{"/jobs/../x/review", "/"},
+		{"/jobs/BAD ID/review", "/"},
+		{"/jobs/Bad_Id/review", "/"},
+		{"/jobs/a--b/review", "/"},
+		{"/jobs//review", "/"},
+		{"/jobs/a/review/", "/"},
+		{"/jobs/a/review?x=1", "/"},
+		{"/jobs/a/review/cv.html", "/"},
+		{"/jobs/a/status", "/"},
+		{"/jobs/a/review\n", "/"},
+		{"/", "/"},
+		{"", "/"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.next, func(t *testing.T) {
+			q := url.Values{"token": {s.token}, "next": {tt.next}}
+			rec := s.do(t, req{path: "/auth?" + q.Encode(), noCookie: true})
+			if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != tt.want {
+				t.Errorf("%d %q, want 303 %q", rec.Code, rec.Header().Get("Location"), tt.want)
+			}
+			if len(rec.Result().Cookies()) != 1 {
+				t.Errorf("cookie not set")
+			}
+		})
+	}
+	q := url.Values{"token": {"wrong"}, "next": {"/jobs/a/review"}}
+	rec := s.do(t, req{path: "/auth?" + q.Encode(), noCookie: true})
+	if rec.Code != http.StatusUnauthorized || rec.Header().Get("Location") != "" || len(rec.Result().Cookies()) != 0 {
+		t.Errorf("wrong token: %d %v", rec.Code, rec.Header())
 	}
 }
