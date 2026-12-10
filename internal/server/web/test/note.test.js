@@ -30,3 +30,14 @@ test("characters outside the BMP count once", () => {
   assert.equal(checkNote("😀".repeat(MAX_NOTE)).error, "");
   assert.notEqual(checkNote("😀".repeat(MAX_NOTE + 1)).error, "");
 });
+
+test("a required note must have text", () => {
+  assert.equal(checkNote("", true).error, "A reason is required to discard a job.");
+  assert.equal(checkNote(" \n\t ", true).error, "A reason is required to discard a job.");
+  assert.equal(checkNote("too far", true).error, "");
+});
+
+test("an optional note may be empty", () => {
+  assert.equal(checkNote("").error, "");
+  assert.equal(checkNote("", false).error, "");
+});

@@ -1,15 +1,9 @@
-import { insertIndex } from "./order.js";
-
 const tbody = () => document.getElementById("jobs");
 
 function parseHTML(html) {
   const template = document.createElement("template");
   template.innerHTML = html.trim();
   return template.content;
-}
-
-function keyOf(row) {
-  return { company: row.dataset.company, title: row.dataset.title, id: row.dataset.id };
 }
 
 export function setSkipped(count) {
@@ -22,10 +16,8 @@ export function upsertRow(html) {
   if (!row) return;
   const body = tbody();
   const existing = document.getElementById(row.id);
-  if (existing) existing.remove();
-  const others = [...body.rows];
-  const at = insertIndex(others.map(keyOf), keyOf(row));
-  body.insertBefore(row, others[at] ?? null);
+  if (existing) existing.replaceWith(row);
+  else body.append(row);
 }
 
 export function removeRow(id) {
