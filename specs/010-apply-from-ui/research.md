@@ -71,3 +71,11 @@ docs/design.md Apply pipeline: the Apply button, listening mode and the listener
 
 - R7: a `GET /listener` route (session guard, JSON `{"state","text"}`) was added. A page that reconnects after the server was away has missed `event: listener` messages, and the stream sends nothing at connect time (the 002 stream tests expect only the greeting), so `live.js` fetches the line after a resync, as it does for the rows.
 - R7: the ticker's last announced text is set when the server is built, so a change between `New` and the first tick is announced.
+
+## Review (2026-12-10)
+
+- `make lint test build` green.
+- Mutation checks, 15 of 15 killed: the requested and drafting rows of the move table, each `CanRequestApply` reason, withdraw only from requested, the note stored and carried by the event, the SUGGESTED acceptance, the listener refusal over a live waiter, `Waiting` needing no `ended_at`, release only of its own record, the two-minute window, the release on exit of `events --wait`.
+- Real-browser pass in headless Chrome over CDP on a throwaway workspace: 10 of 10 scenarios passed (Apply and Withdraw on rows and the job page, disabled reasons, note counter and limit, SUGGESTED acceptance, one event on a double click and across two tabs, live listener line with listening, between and none, the second waiter refused, agent moves shown live, 008 and 009 regressions, security spot checks). No exception or CSP violation.
+- Fixed after the pass: the request note is shown (label tooltip, job page), and "preparing" is no longer added when nobody listens. The skill's listening section moved after the prepare workflow it builds on.
+- Left: a request body over 8 KiB says "not valid JSON"; unknown JSON fields are ignored; the "ready for review" label can be cut by the role column width.

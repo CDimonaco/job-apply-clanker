@@ -30,4 +30,4 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 - [x] T011 [P] docs/design.md and README.md per R9
 - [x] T012 Run `make lint test build`
-- [ ] T013 (reviewer) mutation checks on R1, R2, R6; real-browser QA pass of the Apply dialog, withdraw, labels, listener line live changes, SUGGESTED acceptance; results in research.md
+- [x] T013 (reviewer) mutation checks on R1, R2, R6; real-browser QA pass of the Apply dialog, withdraw, labels, listener line live changes, SUGGESTED acceptance; results in research.md
