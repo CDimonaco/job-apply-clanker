@@ -122,7 +122,12 @@ func newJobListCmd(a *app) *cobra.Command {
 
 type showOutput struct {
 	job.Job
-	Body string `json:"body"`
+	AgentTrap []string `json:"agent_trap"`
+	Body      string   `json:"body"`
+}
+
+func newShowOutput(j job.Job, body string) showOutput {
+	return showOutput{j, append([]string{}, j.AgentTrap...), body}
 }
 
 func newJobShowCmd(a *app) *cobra.Command {
@@ -146,7 +151,7 @@ func newJobShowCmd(a *app) *cobra.Command {
 
 // printJob prints a job as "job show" does: the file, or the job and its body as JSON.
 func (a *app) printJob(ws *workspace.Workspace, j job.Job, body string) error {
-	return a.print(showOutput{j, body}, func(w io.Writer) error {
+	return a.print(newShowOutput(j, body), func(w io.Writer) error {
 		data, err := os.ReadFile(filepath.Join(ws.Dir, workspace.RelJobPath(j.ID)))
 		if err != nil {
 			return err
@@ -236,7 +241,7 @@ func (a *app) update(id string, fn func(*job.Job) error) error {
 	if err != nil {
 		return err
 	}
-	return a.print(showOutput{j, body}, func(w io.Writer) error {
+	return a.print(newShowOutput(j, body), func(w io.Writer) error {
 		last := j.History[len(j.History)-1]
 		line := fmt.Sprintf("%s: %s on %s", j.ID, last.Status, last.At)
 		if last.Note != "" {

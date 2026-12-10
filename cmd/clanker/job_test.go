@@ -121,6 +121,9 @@ func TestJobShow(t *testing.T) {
 	if out["company"] != "Kestrel" || out["status"] != "DECLINED" || out["body"] != "\n## Description\n" || out["apply"] != nil {
 		t.Errorf("show: %v", out)
 	}
+	if traps, ok := out["agent_trap"].([]any); !ok || len(traps) != 0 {
+		t.Errorf("agent_trap of a job without traps: %v", out["agent_trap"])
+	}
 	file, _ := os.ReadFile(filepath.Join(dir, "jobs", "kestrel-backend-engineer.md"))
 	if r := clanker(t, dir, "job", "show", "kestrel-backend-engineer"); r.stdout != string(file) {
 		t.Errorf("human show is not the file:\n%s", r.stdout)
