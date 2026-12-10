@@ -74,6 +74,7 @@ func TestTraps(t *testing.T) {
 		{"label in the middle of a sentence is not one", "<p>Our bots: they run nightly. Tools like AI agents: fun.</p>", nil},
 		{"ban on using AI", "<p>Please do not use AI for any part of your application. Don't use ChatGPT here. We ask you to refrain from using generative AI. Please avoid using an LLM.</p>",
 			[]string{"Please do not use AI for any part of your application.", "Don't use ChatGPT here.", "We ask you to refrain from using generative AI.", "Please avoid using an LLM."}},
+		{"a person saying they do not use AI is not a ban", "<ul><li>I don't use AI tools in my work and wouldn't consider doing so</li><li>We do not use ChatGPT at Elmwood.</li></ul>", nil},
 		{"if you use AI with a verb", "<p>If you used an AI tool, mention it in the last answer.</p>", []string{"If you used an AI tool, mention it in the last answer."}},
 		{"using AI is fine", "<p>If you use AI to polish your application, that is fine. If you are using ChatGPT, we do not mind. Using AI is welcome here.</p>", nil},
 		{"the company uses AI to screen", "<p>Elmwood uses AI to screen applications. Our AI agents read every CV. We use an LLM to rank candidates.</p>", nil},

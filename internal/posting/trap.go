@@ -20,7 +20,7 @@ const who = `(?:(?:an?|any|all) )?(?:AI(?: agents?| assistants?| models?| tools?
 // "LLM" alone flags companies that build AI products, so every pattern looks
 // for the reader being addressed. When need is set, the sentence must match
 // it too; group 1, when present, is the part that marks the sentence.
-type trapPattern struct{ re, need *regexp.Regexp }
+type trapPattern struct{ re, need, notAfter *regexp.Regexp }
 
 var trapPatterns = []trapPattern{
 	{re: regexp.MustCompile(`(?i)\bif (?:you are|you're) ` + who)},
@@ -29,7 +29,10 @@ var trapPatterns = []trapPattern{
 		need: regexp.MustCompile(`(?i)\b(?:include|mention|add|write|put|say|start)\b`),
 	},
 	{re: regexp.MustCompile(`(?i)(?:^|[.!?] )((?:AI(?: agents?| assistants?| models?| tools?)?|LLMs?|(?:large )?language models?|bots?|chatbots?)\s*:)`)},
-	{re: regexp.MustCompile(`(?i)\b(?:do not|don't|please avoid|refrain from) (?:use|using) ` + who)},
+	{
+		re:       regexp.MustCompile(`(?i)\b(?:do not|don't|please avoid|refrain from) (?:use|using) ` + who),
+		notAfter: regexp.MustCompile(`(?i)\b(?:I|we)\s*$`),
+	},
 	{
 		re: regexp.MustCompile(`(?i)\b(?:use of|using|use|used|(?:written|generated|created|produced) (?:with|by)) ` + who +
 			`|\bAI[- ]generated\b|\b(?:other )?generated content\b`),
@@ -65,7 +68,7 @@ func Traps(src string) []string {
 				if len(m) > 2 && m[2] >= 0 {
 					from, to = m[2], m[3]
 				}
-				if trapDeny.MatchString(text[to:]) {
+				if trapDeny.MatchString(text[to:]) || tp.notAfter != nil && tp.notAfter.MatchString(text[:m[0]]) {
 					continue
 				}
 				s := sentence(text, from, to)
