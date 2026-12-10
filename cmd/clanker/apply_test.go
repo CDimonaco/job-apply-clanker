@@ -254,3 +254,122 @@ func TestJobStatusAppliedSetsSubmitted(t *testing.T) {
 		t.Errorf("no application became %q", got)
 	}
 }
+
+func TestApplyStateNone(t *testing.T) {
+	for _, from := range []string{"requested", "drafting"} {
+		dir := seeded(t)
+		setApply(t, dir, applyID, from)
+		r := clanker(t, dir, "apply", "state", applyID, "none")
+		if r.code != exitOK || applyState(t, dir, applyID) != "" || !strings.Contains(r.stdout, applyID+": application none") {
+			t.Fatalf("%s: %+v state %q", from, r, applyState(t, dir, applyID))
+		}
+	}
+	for _, from := range []string{"", "ready", "approved", "changes_requested", "manual", "submitted"} {
+		dir := seeded(t)
+		if from != "" {
+			setApply(t, dir, applyID, from)
+		}
+		if r := clanker(t, dir, "apply", "state", applyID, "none"); r.code != exitFail || !strings.Contains(r.stderr, "cannot move to none") {
+			t.Errorf("%q: %+v", from, r)
+		}
+		if applyState(t, dir, applyID) != from {
+			t.Errorf("%q: state changed to %q", from, applyState(t, dir, applyID))
+		}
+	}
+	dir := seeded(t)
+	setApply(t, dir, applyID, "requested")
+	if r := clanker(t, dir, "apply", "state", applyID, "none", "--reason", "x"); r.code != exitUsage {
+		t.Errorf("none with a reason: %+v", r)
+	}
+}
+
+func requestApplication(t *testing.T, dir, id, at, note string) {
+	t.Helper()
+	ws, err := workspace.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ws.UpdateJob(id, func(j *job.Job) error {
+		j.Apply = &job.Apply{State: "requested", RequestedAt: at, Note: note}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+type listedApplication struct {
+	ID          string `json:"id"`
+	Company     string `json:"company"`
+	Title       string `json:"title"`
+	State       string `json:"state"`
+	RequestedAt string `json:"requested_at"`
+	Note        string `json:"note"`
+	Feedback    string `json:"feedback"`
+}
+
+func listApplications(t *testing.T, dir string, argv ...string) []listedApplication {
+	t.Helper()
+	r := clanker(t, dir, append([]string{"apply", "list", "--json"}, argv...)...)
+	if r.code != exitOK {
+		t.Fatalf("%+v", r)
+	}
+	var out []listedApplication
+	if err := json.Unmarshal([]byte(r.stdout), &out); err != nil {
+		t.Fatalf("%v: %q", err, r.stdout)
+	}
+	return out
+}
+
+func TestApplyListOrder(t *testing.T) {
+	dir := seeded(t)
+	ws, _ := workspace.Open(dir)
+	ids, _ := ws.JobIDs()
+	if len(ids) < 4 {
+		t.Fatalf("need four fixture jobs, have %d", len(ids))
+	}
+	requestApplication(t, dir, ids[0], "2026-12-10T09:00:00Z", "stress Go")
+	requestApplication(t, dir, ids[1], "2026-12-09T09:00:00Z", "")
+	setApply(t, dir, ids[2], "ready")
+	requestApplication(t, dir, ids[3], "2026-12-10T09:00:00Z", "same minute")
+	got := listApplications(t, dir)
+	want := []string{ids[1], ids[0], ids[3], ids[2]}
+	if len(got) != 4 {
+		t.Fatalf("%+v", got)
+	}
+	for i, id := range want {
+		if got[i].ID != id {
+			t.Errorf("position %d: %s, want %s (%+v)", i, got[i].ID, id, got)
+		}
+	}
+	if got[1].Note != "stress Go" || got[1].State != "requested" || got[1].Company == "" || got[1].Title == "" {
+		t.Errorf("%+v", got[1])
+	}
+	only := listApplications(t, dir, "--state", "requested")
+	if len(only) != 3 || only[2].ID != ids[3] {
+		t.Errorf("--state requested: %+v", only)
+	}
+	if ready := listApplications(t, dir, "--state", "ready"); len(ready) != 1 || ready[0].ID != ids[2] {
+		t.Errorf("--state ready: %+v", ready)
+	}
+}
+
+func TestApplyListEmptyAndErrors(t *testing.T) {
+	dir := seeded(t)
+	if r := clanker(t, dir, "apply", "list", "--json"); r.code != exitOK || strings.TrimSpace(r.stdout) != "[]" {
+		t.Errorf("empty: %+v", r)
+	}
+	if r := clanker(t, dir, "apply", "list"); r.code != exitOK {
+		t.Errorf("empty, human: %+v", r)
+	}
+	if r := clanker(t, dir, "apply", "list", "--state", "dancing"); r.code != exitUsage {
+		t.Errorf("unknown state: %+v", r)
+	}
+	if r := clanker(t, dir, "apply", "list", "extra"); r.code != exitUsage {
+		t.Errorf("extra argument: %+v", r)
+	}
+	requestApplication(t, dir, applyID, "2026-12-10T09:00:00Z", "")
+	r := clanker(t, dir, "apply", "list")
+	if !strings.HasPrefix(r.stdout, "requested "+applyID+" ") {
+		t.Errorf("human line: %q", r.stdout)
+	}
+}
