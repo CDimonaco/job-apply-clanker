@@ -30,7 +30,7 @@ body {
 
 .page {
   margin: 0 auto;
-  max-width: 64rem;
+  max-width: 80rem;
 }
 
 .page .title-bar {
@@ -47,6 +47,53 @@ body {
   border-bottom: 1px solid #000;
   padding: 0.35rem 0.5rem;
   text-align: left;
+}
+
+#jobs-table td:nth-child(2),
+#jobs-table td:nth-child(3),
+#jobs-table td:nth-child(4) {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#jobs-table .sort {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: bold;
+  padding: 0;
+}
+
+#jobs-table th[aria-sort="ascending"] .sort::after {
+  content: " \25B2";
+}
+
+#jobs-table th[aria-sort="descending"] .sort::after {
+  content: " \25BC";
+}
+
+#jobs-table tr.closed td {
+  color: #777;
+}
+
+.label {
+  border: 1px solid #777;
+  font-size: 12px;
+  padding: 0 0.25rem;
+}
+
+.reason {
+  display: block;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.posting-link {
+  text-decoration: none;
 }
 
 #jobs-table select {

@@ -347,3 +347,155 @@ func TestStatusUsesTheStatusOnDisk(t *testing.T) {
 		t.Errorf("second change to the same status: %d", code)
 	}
 }
+
+func emptyWorkspace(t *testing.T) *workspace.Workspace {
+	t.Helper()
+	dir := t.TempDir()
+	if _, err := workspace.Init(dir); err != nil {
+		t.Fatal(err)
+	}
+	ws, err := workspace.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ws
+}
+
+type fictional struct {
+	id, company, title, url, pay string
+	locations                    []string
+	closed                       bool
+	status                       job.Status
+	history                      []job.HistoryEntry
+	trap                         []string
+	body                         string
+}
+
+func addJob(t *testing.T, ws *workspace.Workspace, f fictional) {
+	t.Helper()
+	if f.status == "" {
+		f.status = job.NotApplied
+	}
+	if f.history == nil {
+		f.history = []job.HistoryEntry{{At: "2026-12-01", Status: f.status}}
+	}
+	j := job.Job{
+		ID: f.id, Company: f.company, Title: f.title, URL: f.url, ATS: "other", Source: "manual",
+		Locations: f.locations, Remote: "remote", Comp: job.Comp{Period: "year", Raw: f.pay},
+		Status: f.status, History: f.history, FirstSeen: "2026-12-01", LastSeen: "2026-12-01",
+		Closed: f.closed, AgentTrap: f.trap,
+	}
+	body := f.body
+	if body == "" {
+		body = job.DescriptionBody
+	}
+	if err := ws.CreateJob(j, body); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// rowOf returns the markup of the row of id.
+func rowOf(t *testing.T, body, id string) string {
+	t.Helper()
+	start := strings.Index(body, `<tr id="job-`+id+`"`)
+	if start < 0 {
+		t.Fatalf("no row for %s in %s", id, body)
+	}
+	end := strings.Index(body[start:], "</tr>")
+	return body[start : start+end]
+}
+
+func TestPageShowsTheColumnsAndCells(t *testing.T) {
+	ws := emptyWorkspace(t)
+	addJob(t, ws, fictional{
+		id: "cobalt-data-sdk", company: "Cobalt Data", title: "Go SDK Engineer", url: "https://jobs.example.com/cobalt/1",
+		pay: "€90k–€110k", locations: []string{"IT", "DE", "FR", "ES", "NL"}, status: job.Applied,
+		history: []job.HistoryEntry{
+			{At: "2026-12-01", Status: job.NotApplied},
+			{At: "2026-12-05", Status: job.Applied, Note: "recruiter call with Sam"},
+		},
+	})
+	addJob(t, ws, fictional{id: "tidewater-eu", company: "Tidewater", title: "Backend Engineer", locations: []string{"EU"}})
+	addJob(t, ws, fictional{id: "elmwood-closed", company: "Elmwood", title: "Ingest Engineer", url: "https://jobs.example.com/elmwood/2", locations: []string{"IT", "DE"}, closed: true})
+	addJob(t, ws, fictional{id: "acme-nowhere", company: "Acme", title: "Clerk <script>alert(1)</script>"})
+	s := newServer(t, ws)
+	body := s.do(t, req{path: "/"}).Body.String()
+
+	for _, col := range []string{"company", "role", "location", "pay", "status", "updated"} {
+		if !strings.Contains(body, `data-sort="`+col+`"`) {
+			t.Errorf("no sortable header for %s", col)
+		}
+	}
+	for _, name := range []string{">Company<", ">Role<", ">Location<", ">Pay<", ">Status<", ">Updated<"} {
+		if !strings.Contains(body, name) {
+			t.Errorf("no header %s", name)
+		}
+	}
+
+	cobalt := rowOf(t, body, "cobalt-data-sdk")
+	for _, want := range []string{
+		`<td title="IT, DE, FR, ES, NL">IT, DE &#43;3</td>`,
+		`<td title="€90k–€110k">€90k–€110k</td>`,
+		`<td>2026-12-05</td>`,
+		`<a href="/jobs/cobalt-data-sdk">Go SDK Engineer</a>`,
+		`class="posting-link" href="https://jobs.example.com/cobalt/1" target="_blank" rel="noopener noreferrer"`,
+		`data-covers="DE ES FR IT NL"`,
+		`data-location="IT"`,
+		`data-closed="false"`,
+		`data-status="APPLIED"`,
+		`data-updated="2026-12-05"`,
+		`data-label="Cobalt Data, Go SDK Engineer"`,
+	} {
+		if !strings.Contains(cobalt, want) {
+			t.Errorf("cobalt row lacks %q:\n%s", want, cobalt)
+		}
+	}
+	if !strings.Contains(cobalt, "recruiter call with Sam") || !regexp.MustCompile(`data-search="[^"]*recruiter call with Sam`).MatchString(cobalt) {
+		t.Errorf("data-search lacks the history note:\n%s", cobalt)
+	}
+	if strings.Contains(cobalt, `class="closed"`) || strings.Contains(cobalt, `class="label"`) {
+		t.Error("open job marked closed")
+	}
+
+	tide := rowOf(t, body, "tidewater-eu")
+	if !strings.Contains(tide, `<td title="EU">EU</td>`) || !strings.Contains(tide, `data-covers="AT BE BG`) {
+		t.Errorf("region row: %s", tide)
+	}
+	if strings.Contains(tide, "posting-link") {
+		t.Error("posting link without a URL")
+	}
+	if !strings.Contains(tide, `<td title=""></td>`) && !strings.Contains(tide, `<td></td>`) {
+		t.Errorf("pay cell of a job without pay is not empty: %s", tide)
+	}
+
+	closed := rowOf(t, body, "elmwood-closed")
+	if !strings.Contains(closed, `class="closed"`) || !strings.Contains(closed, `<span class="label">closed</span>`) || !strings.Contains(closed, `data-closed="true"`) {
+		t.Errorf("closed row: %s", closed)
+	}
+	if !strings.Contains(closed, `<td title="IT, DE">IT, DE</td>`) {
+		t.Errorf("two locations not shown in full: %s", closed)
+	}
+
+	nowhere := rowOf(t, body, "acme-nowhere")
+	if !strings.Contains(nowhere, `data-covers=""`) || strings.Contains(nowhere, "<script>") {
+		t.Errorf("row without locations or with markup: %s", nowhere)
+	}
+	if !strings.Contains(nowhere, "&lt;script&gt;") {
+		t.Errorf("title not escaped: %s", nowhere)
+	}
+}
+
+func TestPageEscapesHistoryNotesInSearchData(t *testing.T) {
+	ws := emptyWorkspace(t)
+	addJob(t, ws, fictional{
+		id: "acme-note", company: "Acme", title: "Engineer", locations: []string{"IT"},
+		history: []job.HistoryEntry{{At: "2026-12-01", Status: job.NotApplied, Note: `x" onmouseover="alert(1)<script>alert(2)</script>`}},
+	})
+	s := newServer(t, ws)
+	for _, path := range []string{"/", "/rows"} {
+		body := s.do(t, req{path: path}).Body.String()
+		if strings.Contains(body, "<script>alert(2)") || strings.Contains(body, `" onmouseover="alert(1)`) {
+			t.Errorf("%s: note not escaped", path)
+		}
+	}
+}

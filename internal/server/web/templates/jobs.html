@@ -8,7 +8,14 @@
 <p id="offline" class="notice" role="status" hidden>Offline, reconnecting...</p>
 <p id="skipped" class="notice" role="status"{{if not .Skipped}} hidden{{end}}><span id="skipped-count">{{.Skipped}}</span> job file(s) could not be read and are not shown. Run "clanker validate" to see why.</p>
 <table id="jobs-table">
-<thead><tr><th>Company</th><th>Role</th><th>Status</th></tr></thead>
+<thead><tr>
+<th data-sort="company"><button type="button" class="sort">Company</button></th>
+<th data-sort="role"><button type="button" class="sort">Role</button></th>
+<th data-sort="location"><button type="button" class="sort">Location</button></th>
+<th data-sort="pay"><button type="button" class="sort">Pay</button></th>
+<th data-sort="status"><button type="button" class="sort">Status</button></th>
+<th data-sort="updated"><button type="button" class="sort">Updated</button></th>
+</tr></thead>
 {{template "tbody" .}}
 </table>
 </div>
