@@ -3,6 +3,7 @@ package place
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -132,5 +133,47 @@ func TestKnownCode(t *testing.T) {
 		if got := KnownCode(tt.code); got != tt.want {
 			t.Errorf("KnownCode(%q) = %v, want %v", tt.code, got, tt.want)
 		}
+	}
+}
+
+func TestExpandMatchesCovers(t *testing.T) {
+	values := []string{"EU", "EMEA", "AMER", "GLOBAL", "XK"}
+	for c := range isoCodes {
+		values = append(values, c)
+	}
+	for _, l := range values {
+		got := Expand([]string{l})
+		for _, v := range values {
+			has := slices.Contains(got, v) || slices.Contains(got, "GLOBAL")
+			if has != Covers(l, v) {
+				t.Errorf("location %s filter %s: Expand says %v, Covers says %v", l, v, has, Covers(l, v))
+			}
+		}
+	}
+}
+
+func TestExpand(t *testing.T) {
+	if got := Expand(nil); len(got) != 0 {
+		t.Errorf("Expand(nil) = %v", got)
+	}
+	got := Expand([]string{"DE", "EU", "IT"})
+	if len(got) != 28 || !slices.IsSorted(got) || !slices.Contains(got, "EU") || !slices.Contains(got, "FR") {
+		t.Errorf("Expand = %v", got)
+	}
+	if got := Expand([]string{"GLOBAL"}); !slices.Equal(got, []string{"GLOBAL"}) {
+		t.Errorf("Expand(GLOBAL) = %v", got)
+	}
+}
+
+func TestCountries(t *testing.T) {
+	cs := Countries()
+	if len(cs) != 249 {
+		t.Errorf("%d countries, want 249", len(cs))
+	}
+	if !slices.Contains(cs, Country{Code: "DE", Name: "Germany"}) {
+		t.Error("Germany missing")
+	}
+	if !slices.IsSortedFunc(cs, func(a, b Country) int { return strings.Compare(a.Name, b.Name) }) {
+		t.Error("not sorted by name")
 	}
 }

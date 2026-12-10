@@ -119,3 +119,17 @@ func Parse(text string) (codes, unknown []string) {
 	}
 	return codes, unknown
 }
+
+// Country is an ISO 3166 alpha-2 code with its English name.
+type Country struct{ Code, Name string }
+
+// Countries lists every country of the iso table, sorted by name.
+func Countries() []Country {
+	var out []Country
+	for line := range strings.SplitSeq(iso, "\n") {
+		code, name, _ := strings.Cut(line, " ")
+		out = append(out, Country{Code: code, Name: name})
+	}
+	slices.SortFunc(out, func(a, b Country) int { return strings.Compare(a.Name, b.Name) })
+	return out
+}

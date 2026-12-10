@@ -16,8 +16,9 @@ import (
 )
 
 const (
-	stateDir = ".clanker"
-	jobsDir  = "jobs"
+	stateDir        = ".clanker"
+	jobsDir         = "jobs"
+	applicationsDir = "applications"
 )
 
 var (
@@ -49,6 +50,9 @@ func (w *Workspace) jobPath(id string) (string, error) {
 
 // JobsPath is the folder holding the job files.
 func (w *Workspace) JobsPath() string { return filepath.Join(w.Dir, jobsDir) }
+
+// ApplicationsPath is the folder holding one subfolder of application files per job.
+func (w *Workspace) ApplicationsPath() string { return filepath.Join(w.Dir, applicationsDir) }
 
 // RelJobPath is the path of a job file relative to the workspace.
 func RelJobPath(id string) string { return filepath.Join(jobsDir, id+".md") }

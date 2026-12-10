@@ -1,6 +1,10 @@
 package place
 
-import "strings"
+import (
+	"maps"
+	"slices"
+	"strings"
+)
 
 var regions = map[string]map[string]bool{
 	"EU": set(`AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE`),
@@ -26,4 +30,18 @@ func set(codes string) map[string]bool {
 // When country is a region code itself, only that region and GLOBAL cover it.
 func Covers(location, country string) bool {
 	return location == country || location == "GLOBAL" || regions[location][country]
+}
+
+// Expand returns every code the locations cover: each location itself plus the
+// members of each region, deduplicated and sorted. A country is covered by a
+// job when it is in Expand(locations) or GLOBAL is.
+func Expand(locations []string) []string {
+	seen := map[string]bool{}
+	for _, l := range locations {
+		seen[l] = true
+		for c := range regions[l] {
+			seen[c] = true
+		}
+	}
+	return slices.Sorted(maps.Keys(seen))
 }

@@ -53,3 +53,17 @@ func TestInitKeepsExistingFiles(t *testing.T) {
 		t.Errorf("second init created %v, err %v", again, err)
 	}
 }
+
+func TestApplicationsPath(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Init(dir); err != nil {
+		t.Fatal(err)
+	}
+	ws, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Stat(ws.ApplicationsPath()); err != nil || !info.IsDir() {
+		t.Errorf("%s is not the folder init creates: %v", ws.ApplicationsPath(), err)
+	}
+}

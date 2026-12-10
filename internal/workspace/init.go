@@ -35,7 +35,7 @@ this file and leaves a question empty when the answer is not here.
 // relative to dir. Existing files and folders are left untouched.
 func Init(dir string) ([]string, error) {
 	var created []string
-	for _, d := range []string{"cv", jobsDir, "applications", stateDir} {
+	for _, d := range []string{"cv", jobsDir, applicationsDir, stateDir} {
 		path := filepath.Join(dir, d)
 		if _, err := os.Stat(path); err == nil {
 			continue
