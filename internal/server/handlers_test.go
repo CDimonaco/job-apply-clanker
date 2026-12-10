@@ -734,7 +734,7 @@ func TestJobPageApplicationFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := s.do(t, req{path: "/jobs/cobalt-data-sdk"}).Body.String()
-	if strings.Index(body, "answers.yaml") < 0 || strings.Index(body, "cv.md") < strings.Index(body, "answers.yaml") {
+	if !strings.Contains(body, "answers.yaml") || strings.Index(body, "cv.md") < strings.Index(body, "answers.yaml") {
 		t.Errorf("files missing or not sorted")
 	}
 	for _, bad := range []string{"SECRET", "attachments", "inner.txt", "link.txt", "outside.txt"} {
