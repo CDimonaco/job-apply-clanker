@@ -13,4 +13,4 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 - [x] T007 Update skills/job-apply/SKILL.md (contracts/cli.md "Skill job-apply") and the skill drift tests
 - [x] T008 Update README.md and docs/design.md (commands list, job-apply flow)
 - [x] T009 Run `make lint test build`
-- [ ] T010 (reviewer) Quickstart checks 1 to 7 on a copy of the real workspace; write the R4 counts in research.md
+- [x] T010 (reviewer) Quickstart checks 1 to 7 on a copy of the real workspace; write the R4 counts in research.md

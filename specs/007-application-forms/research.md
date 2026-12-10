@@ -105,3 +105,19 @@ positive to fix before merging.
   `workspace.WriteFileAtomic` under the workspace lock; it replaces an older one.
 - `internal/cvhtml.Render(md []byte, lang, fallbackTitle string) ([]byte, error)` is pure, so tests compare
   output without files.
+
+## R6. Measured on 2026-12-10 (review, T010)
+
+On a copy of the maintainer's workspace (218 jobs), with real endpoints:
+
+- `job fetch --all`: jobs with a trap went from 6 to 16. The 10 new ones are the forms of one company and quote its two ban sentences (R4); all true positives, and the 6 old ones are unchanged.
+- `job form` over the 144 open NOT_APPLIED Ashby jobs: 144 `ok`, 7 with a trap. 6 are one company's form asking applicants not to use AI assistance (true positives). 1 was an answer option written in the first person ("I don't use AI tools in my work"), matched by the older "do not use" pattern now that option labels are scanned; fixed with a `notAfter` guard that skips that pattern after "I" or "we".
+- One Ashby form request timed out at 20 s once and answered in under 3 s on the next tries; the skill's fallback to the browser covers it.
+- The tailored CV of a real application rendered by `cv html` and printed headless to A4 gives 2 pages.
+
+## Deviations
+
+- `Client.Form` repeats the Greenhouse GET that `Fetch` makes instead of sharing its response: two requests for `job form`, no change to `Posting`.
+- `Form.Texts` keeps help text as the ATS serves it (HTML), so hidden comments and attributes are scanned; `Question.Help` is plain text.
+- `job form` answers `unsupported` before any request for Lever, other sites and jobs without an ATS.
+- `cv html` reads a relative path from the workspace folder, refuses a link to a non-`.md` file, and checks the file with `Stat` before opening it (opening a FIFO would block).
