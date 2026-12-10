@@ -37,6 +37,7 @@ func (s *Server) writeHTMLStatus(w http.ResponseWriter, code int, name string, d
 
 func (s *Server) handlePage(w http.ResponseWriter, _ *http.Request) {
 	data, err := loadRows(s.ws, s.log)
+	data.Listener = s.listener()
 	if err != nil {
 		s.log.Error("listing jobs failed", "error", err)
 		http.Error(w, "cannot read the jobs folder", http.StatusInternalServerError)
@@ -66,7 +67,9 @@ func (s *Server) jobFor(id string) (jobView, int) {
 		return jobView{ID: id, Notice: "This job file cannot be read. Run clanker validate to see why."}, http.StatusInternalServerError
 	}
 	files, state := applicationFiles(s.ws, s.log, id)
-	return newJobView(j, body, files, state), http.StatusOK
+	v := newJobView(j, body, files, state)
+	v.Listener = s.listener()
+	return v, http.StatusOK
 }
 
 func (s *Server) handleJob(w http.ResponseWriter, r *http.Request) {

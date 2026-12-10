@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	textListening = "Agent listening"
-	textNobody    = "No agent listening. Open your agent in this workspace and ask it to work from the UI; requests wait until then."
+	wantListening = "Agent listening"
+	wantNobody    = "No agent listening. Open your agent in this workspace and ask it to work from the UI; requests wait until then."
 )
 
 func deadPID(t *testing.T) int {
@@ -35,36 +35,36 @@ func TestListenerState(t *testing.T) {
 		state string
 		text  string
 	}{
-		{"missing file", func(*testing.T, *workspace.Workspace) {}, "none", textNobody},
+		{"missing file", func(*testing.T, *workspace.Workspace) {}, "none", wantNobody},
 		{"live and waiting", func(t *testing.T, ws *workspace.Workspace) {
 			if err := ws.ClaimListener(os.Getpid(), now); err != nil {
 				t.Fatal(err)
 			}
-		}, "listening", textListening},
+		}, "listening", wantListening},
 		{"ended a minute ago", func(t *testing.T, ws *workspace.Workspace) {
 			_ = ws.ClaimListener(os.Getpid(), now.Add(-2*time.Minute))
 			_ = ws.ReleaseListener(os.Getpid(), now.Add(-time.Minute))
-		}, "between", textListening},
+		}, "between", wantListening},
 		{"ended three minutes ago", func(t *testing.T, ws *workspace.Workspace) {
 			_ = ws.ClaimListener(os.Getpid(), now.Add(-5*time.Minute))
 			_ = ws.ReleaseListener(os.Getpid(), now.Add(-3*time.Minute))
-		}, "none", textNobody},
+		}, "none", wantNobody},
 		{"dead pid without ended_at", func(t *testing.T, ws *workspace.Workspace) {
 			if err := ws.ClaimListener(deadPID(t), now); err != nil {
 				t.Fatal(err)
 			}
-		}, "none", textNobody},
+		}, "none", wantNobody},
 		{"broken file", func(t *testing.T, ws *workspace.Workspace) {
 			if err := os.WriteFile(ws.Dir+"/.clanker/listener.json", []byte("{nope"), 0o644); err != nil {
 				t.Fatal(err)
 			}
-		}, "none", textNobody},
+		}, "none", wantNobody},
 		{"unreadable ended_at", func(t *testing.T, ws *workspace.Workspace) {
 			data := `{"pid":1,"started_at":"x","ended_at":"yesterday"}`
 			if err := os.WriteFile(ws.Dir+"/.clanker/listener.json", []byte(data), 0o644); err != nil {
 				t.Fatal(err)
 			}
-		}, "none", textNobody},
+		}, "none", wantNobody},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -91,13 +91,13 @@ func TestListenerNamesTheJobBeingPrepared(t *testing.T) {
 	s := newServer(t, ws)
 	j, _, _ := ws.ReadJob(applyJob)
 	want := " (preparing " + j.Company + ", " + j.Title + ")"
-	if got := s.listener(); got.Text != textNobody+want {
+	if got := s.listener(); got.Text != wantNobody+want {
 		t.Errorf("none: %q", got.Text)
 	}
 	if err := ws.ClaimListener(os.Getpid(), testNow()); err != nil {
 		t.Fatal(err)
 	}
-	if got := s.listener(); got.Text != textListening+want {
+	if got := s.listener(); got.Text != wantListening+want {
 		t.Errorf("listening: %q", got.Text)
 	}
 }
@@ -107,7 +107,7 @@ func TestPagesShowTheListenerLine(t *testing.T) {
 	s := newServer(t, ws)
 	for _, path := range []string{"/", "/jobs/" + applyJob} {
 		body := s.do(t, req{path: path}).Body.String()
-		if !strings.Contains(body, `id="listener"`) || !strings.Contains(body, `data-state="none"`) || !strings.Contains(body, textNobody) {
+		if !strings.Contains(body, `id="listener"`) || !strings.Contains(body, `data-state="none"`) || !strings.Contains(body, wantNobody) {
 			t.Errorf("%s without a listener:\n%s", path, body)
 		}
 	}
@@ -116,7 +116,7 @@ func TestPagesShowTheListenerLine(t *testing.T) {
 	}
 	for _, path := range []string{"/", "/jobs/" + applyJob} {
 		body := s.do(t, req{path: path}).Body.String()
-		if !strings.Contains(body, `data-state="listening"`) || !strings.Contains(body, ">"+textListening+"<") || strings.Contains(body, textNobody) {
+		if !strings.Contains(body, `data-state="listening"`) || !strings.Contains(body, ">"+wantListening+"<") || strings.Contains(body, wantNobody) {
 			t.Errorf("%s with a listener", path)
 		}
 	}
@@ -131,7 +131,7 @@ func TestListenerEndpoint(t *testing.T) {
 	s := newServer(t, ws)
 	rec := s.do(t, req{path: "/listener"})
 	var got listenerView
-	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got.State != "none" || got.Text != textNobody {
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got.State != "none" || got.Text != wantNobody {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
 	if rec := s.do(t, req{path: "/listener", noCookie: true}); rec.Code != http.StatusUnauthorized {
@@ -164,7 +164,7 @@ func TestStreamSendsTheListenerOnlyWhenItChanges(t *testing.T) {
 	if err := ws.ClaimListener(os.Getpid(), testNow()); err != nil {
 		t.Fatal(err)
 	}
-	if v := st.listener(t, 3*time.Second); v.State != "listening" || v.Text != textListening {
+	if v := st.listener(t, 3*time.Second); v.State != "listening" || v.Text != wantListening {
 		t.Errorf("%+v", v)
 	}
 	st.none(t, 200*time.Millisecond)
@@ -178,7 +178,7 @@ func TestStreamSendsTheListenerOnlyWhenItChanges(t *testing.T) {
 	if err := ws.ReleaseListener(os.Getpid(), testNow().Add(-3*time.Minute)); err != nil {
 		t.Fatal(err)
 	}
-	if v := st.listener(t, 3*time.Second); v.State != "none" || v.Text != textNobody {
+	if v := st.listener(t, 3*time.Second); v.State != "none" || v.Text != wantNobody {
 		t.Errorf("%+v", v)
 	}
 	st.none(t, 200*time.Millisecond)

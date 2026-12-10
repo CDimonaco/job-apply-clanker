@@ -69,4 +69,5 @@ docs/design.md Apply pipeline: the Apply button, listening mode and the listener
 
 ## Deviations
 
-None yet.
+- R7: a `GET /listener` route (session guard, JSON `{"state","text"}`) was added. A page that reconnects after the server was away has missed `event: listener` messages, and the stream sends nothing at connect time (the 002 stream tests expect only the greeting), so `live.js` fetches the line after a resync, as it does for the rows.
+- R7: the ticker's last announced text is set when the server is built, so a change between `New` and the first tick is announced.

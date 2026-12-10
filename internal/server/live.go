@@ -19,6 +19,7 @@ import (
 const (
 	coalesceWindow = 200 * time.Millisecond
 	heartbeatEvery = 15 * time.Second
+	listenerEvery  = 2 * time.Second
 	clientBuffer   = 16
 )
 
@@ -104,10 +105,24 @@ func (s *Server) watch(ctx context.Context) error {
 	}
 	changed := map[string]bool{}
 	var fire <-chan time.Time
+	listenerTick := time.NewTicker(s.listenerEvery)
+	defer listenerTick.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return nil
+		case <-listenerTick.C:
+			v := s.listener()
+			if v.Text == s.listenerText {
+				continue
+			}
+			s.listenerText = v.Text
+			msg, err := listenerFrame(v)
+			if err != nil {
+				s.log.Error("building the listener message failed", "error", err)
+				continue
+			}
+			s.hub.broadcast(msg)
 		case ev, ok := <-s.watcher.Events:
 			if !ok {
 				return nil

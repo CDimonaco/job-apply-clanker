@@ -122,6 +122,8 @@ type pageData struct {
 	Review *reviewView
 	// CV is set on the base CV page.
 	CV *cvView
+	// Listener is the line about the waiting agent, on the list.
+	Listener listenerView
 }
 
 func parseTemplates() (*template.Template, error) {
@@ -192,6 +194,7 @@ type jobView struct {
 	Files     []string
 	AppState  string
 	Notice    string
+	Listener  listenerView
 }
 
 func newJobView(j job.Job, body string, files []string, appState string) jobView {

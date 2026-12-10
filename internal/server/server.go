@@ -45,11 +45,14 @@ type Server struct {
 	hub     *hub
 	watcher *fsnotify.Watcher
 	// coalesce and heartbeat are fields so tests can shorten them.
-	coalesce  time.Duration
-	heartbeat time.Duration
-	static    http.Handler
-	handler   http.Handler
-	done      chan struct{}
+	coalesce      time.Duration
+	heartbeat     time.Duration
+	listenerEvery time.Duration
+	// listenerText is the last listener line the stream announced.
+	listenerText string
+	static       http.Handler
+	handler      http.Handler
+	done         chan struct{}
 }
 
 // New binds 127.0.0.1 and builds the router. The listener is open when it
@@ -81,21 +84,23 @@ func New(opts Options) (*Server, error) {
 		return nil, fmt.Errorf("cannot watch the jobs folder: %w", err)
 	}
 	s := &Server{
-		ws:        opts.Workspace,
-		log:       opts.Log,
-		now:       opts.Now,
-		tmpl:      tmpl,
-		ln:        ln,
-		port:      ln.Addr().(*net.TCPAddr).Port,
-		token:     token,
-		session:   session,
-		hub:       newHub(),
-		watcher:   watcher,
-		coalesce:  coalesceWindow,
-		heartbeat: heartbeatEvery,
-		static:    static,
-		done:      make(chan struct{}),
+		ws:            opts.Workspace,
+		log:           opts.Log,
+		now:           opts.Now,
+		tmpl:          tmpl,
+		ln:            ln,
+		port:          ln.Addr().(*net.TCPAddr).Port,
+		token:         token,
+		session:       session,
+		hub:           newHub(),
+		watcher:       watcher,
+		coalesce:      coalesceWindow,
+		heartbeat:     heartbeatEvery,
+		listenerEvery: listenerEvery,
+		static:        static,
+		done:          make(chan struct{}),
 	}
+	s.listenerText = s.listener().Text
 	s.handler = s.routes()
 	return s, nil
 }
@@ -135,6 +140,7 @@ func (s *Server) routes() http.Handler {
 		r.Get("/jobs/{id}/review", s.handleReview)
 		r.Get("/jobs/{id}/review/cv.html", s.handleReviewCV)
 		r.Get("/cv", s.handleCV)
+		r.Get("/listener", s.handleListener)
 		r.Get("/stream", s.handleStream)
 		r.Method(http.MethodGet, "/static/*", s.static)
 		r.With(s.originGuard).Post("/jobs/{id}/status", s.handleStatus)

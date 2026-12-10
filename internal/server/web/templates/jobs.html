@@ -7,6 +7,7 @@
 <div class="window-pane">
 <p id="offline" class="notice" role="status" hidden>Offline, reconnecting...</p>
 <p id="skipped" class="notice" role="status"{{if not .Skipped}} hidden{{end}}><span id="skipped-count">{{.Skipped}}</span> job file(s) could not be read and are not shown. Run "clanker validate" to see why.</p>
+{{template "listener-line" .Listener}}
 <div class="toolbar">
 <div class="toolbar-row">
 <input type="search" id="search" placeholder="Search company, role, place, notes" aria-label="Search" autocomplete="off" autofocus>

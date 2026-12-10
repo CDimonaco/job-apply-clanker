@@ -3,6 +3,7 @@
 <div class="window-pane">
 <p id="offline" class="notice" role="status" hidden>Offline, reconnecting...</p>
 <p><a id="back" href="/">Back to the list</a> <a href="/cv">CV</a></p>
+{{template "listener-line" .Listener}}
 <main id="job-view" data-id="{{.ID}}">{{template "job-view" .}}</main>
 </div>
 </div>
