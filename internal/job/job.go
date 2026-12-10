@@ -31,7 +31,7 @@ var (
 	SourceValues = []string{"ett", "extra", "manual", "search"}
 	RemoteValues = []string{"remote", "hybrid", "onsite"}
 	PeriodValues = []string{"year", "month", "hour"}
-	ApplyStates  = []string{"requested", "drafting", "ready", "approved", "changes_requested", "submitted"}
+	ApplyStates  = []string{"requested", "drafting", "ready", "approved", "changes_requested", "submitted", "manual"}
 	RegionCodes  = []string{"EU", "EMEA", "AMER", "GLOBAL"}
 )
 
@@ -120,6 +120,9 @@ func flowNode(v any) (*yaml.Node, error) {
 func (j *Job) Append(at Date, status Status, note string) {
 	j.Status = status
 	j.History = append(j.History, HistoryEntry{At: at, Status: status, Note: note})
+	if status == Applied && j.Apply != nil && j.Apply.State != "manual" {
+		j.Apply.State = "submitted"
+	}
 }
 
 // SameStatusError is what a status change to the current status returns.
