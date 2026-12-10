@@ -29,7 +29,6 @@ type versionInfo struct {
 func resolveVersion(version, commit, date string, bi *debug.BuildInfo) versionInfo {
 	v := versionInfo{Version: version, Commit: commit, Date: date}
 	if bi != nil {
-		dirty, fromBuildInfo := false, false
 		if v.Version == "" && bi.Main.Version != "" {
 			v.Version = bi.Main.Version
 		}
@@ -37,16 +36,10 @@ func resolveVersion(version, commit, date string, bi *debug.BuildInfo) versionIn
 			switch {
 			case s.Key == "vcs.revision" && v.Commit == "":
 				v.Commit = s.Value
-				fromBuildInfo = true
 			case s.Key == "vcs.time" && v.Date == "":
 				v.Date = s.Value
 				v.DateIsCommit = true
-			case s.Key == "vcs.modified":
-				dirty = s.Value == "true"
 			}
-		}
-		if fromBuildInfo && dirty {
-			v.Commit += "-dirty"
 		}
 	}
 	for _, f := range []*string{&v.Version, &v.Commit, &v.Date} {
@@ -68,7 +61,7 @@ func versionText(v versionInfo) string {
 func newVersionCmd(a *app) *cobra.Command {
 	return &cobra.Command{
 		Use:   "version",
-		Short: "Print version, commit and build date",
+		Short: "Print version, commit and date",
 		Args:  args(0),
 		RunE: func(*cobra.Command, []string) error {
 			bi, _ := debug.ReadBuildInfo()

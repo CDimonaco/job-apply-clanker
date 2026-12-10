@@ -13,10 +13,6 @@ func TestResolveVersion(t *testing.T) {
 			{Key: "vcs.time", Value: "2026-12-01T10:00:00Z"},
 		},
 	}
-	dirty := &debug.BuildInfo{
-		Main:     bi.Main,
-		Settings: append([]debug.BuildSetting{{Key: "vcs.modified", Value: "true"}}, bi.Settings...),
-	}
 	tests := []struct {
 		name                  string
 		version, commit, date string
@@ -25,8 +21,6 @@ func TestResolveVersion(t *testing.T) {
 	}{
 		{"release values win", "v1.0.0", "def456", "2026-12-02", bi, versionInfo{"v1.0.0", "def456", "2026-12-02", false}},
 		{"go install falls back to build info", "", "", "", bi, versionInfo{"v0.2.0", "abc123", "2026-12-01T10:00:00Z", true}},
-		{"dirty build info marks the commit", "", "", "", dirty, versionInfo{"v0.2.0", "abc123-dirty", "2026-12-01T10:00:00Z", true}},
-		{"release commit is not marked dirty", "v1.0.0", "def456", "2026-12-02", dirty, versionInfo{"v1.0.0", "def456", "2026-12-02", false}},
 		{"nothing known", "", "", "", nil, versionInfo{"unknown", "unknown", "unknown", false}},
 		{"empty build info", "", "", "", &debug.BuildInfo{}, versionInfo{"unknown", "unknown", "unknown", false}},
 	}
