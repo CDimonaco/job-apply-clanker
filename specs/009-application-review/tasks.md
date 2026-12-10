@@ -25,9 +25,9 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 4: User Story 2 - Decisions (P1)
 
-- [ ] T011 [P] [US2] Pure module internal/server/web/static/js/review-rules.js with tests in internal/server/web/test/review-rules.test.js: same rules as R5 `Problem` on the values collected from the form, missing count, feedback check (trim, 1 to 2000 characters)
+- [x] T011 [P] [US2] Pure module internal/server/web/static/js/review-rules.js with tests in internal/server/web/test/review-rules.test.js: same rules as R5 `Problem` on the values collected from the form, missing count, feedback check (trim, 1 to 2000 characters)
 - [x] T012 [US2] Server tests first in internal/server/review_test.go for `POST /jobs/{id}/review` (contracts/http.md): approve writes only changed answers with `by: person`, sets approved, one `apply.approved` event; changes writes the answers, sets changes_requested with feedback, one event with feedback; refusals with nothing written and no event: not ready, version mismatch, unknown question id, approval problems (message lists ids), empty and 2001-character feedback, body over 256 KiB, missing answers.yaml; file question values ignored; Origin check enforced
-- [ ] T013 [US2] Decision handler in internal/server/review.go (research R6) and DOM module internal/server/web/static/js/review.js (R7: Approve and Request changes enabling, POST, errors keep the form, reload on success, reload notice on an SSE patch for this job); main.js picks it up on the review page
+- [x] T013 [US2] Decision handler in internal/server/review.go (research R6) and DOM module internal/server/web/static/js/review.js (R7: Approve and Request changes enabling, POST, errors keep the form, reload on success, reload notice on an SSE patch for this job); main.js picks it up on the review page
 
 ## Phase 5: User Story 3 - Base CV upload (P2)
 

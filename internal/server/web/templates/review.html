@@ -23,8 +23,8 @@
 {{if .Warning}}<p class="warning" role="note">{{.Warning}}</p>{{end}}
 {{if eq .Control "text"}}<input type="text" name="q{{.Index}}" value="{{.Text}}" aria-label="{{.Question}}">
 {{else if eq .Control "textarea"}}<textarea name="q{{.Index}}" rows="4" aria-label="{{.Question}}">{{.Text}}</textarea>
-{{else if eq .Control "radio"}}{{$i := .Index}}{{range .Options}}<label class="option"><input type="radio" name="q{{$i}}" value="{{.Value}}"{{if .Checked}} checked{{end}}> {{.Value}}{{if .Invalid}} (not an option){{end}}</label>
-{{end}}{{else if eq .Control "checkbox"}}{{$i := .Index}}{{range .Options}}<label class="option"><input type="checkbox" name="q{{$i}}" value="{{.Value}}"{{if .Checked}} checked{{end}}> {{.Value}}{{if .Invalid}} (not an option){{end}}</label>
+{{else if eq .Control "radio"}}{{$i := .Index}}{{range .Options}}<label class="option"><input type="radio" name="q{{$i}}" value="{{.Value}}"{{if .Checked}} checked{{end}}{{if .Invalid}} data-extra{{end}}> {{.Value}}{{if .Invalid}} (not an option){{end}}</label>
+{{end}}{{else if eq .Control "checkbox"}}{{$i := .Index}}{{range .Options}}<label class="option"><input type="checkbox" name="q{{$i}}" value="{{.Value}}"{{if .Checked}} checked{{end}}{{if .Invalid}} data-extra{{end}}> {{.Value}}{{if .Invalid}} (not an option){{end}}</label>
 {{end}}{{else}}<p>Upload: {{.Text}}</p>
 {{end}}</fieldset>
 {{end}}</fieldset>
