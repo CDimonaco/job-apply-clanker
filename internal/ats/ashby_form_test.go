@@ -131,8 +131,8 @@ func TestAshbyFormFailures(t *testing.T) {
 		"errors array": {`{"errors":[{"message":"boom"}],"data":{"jobPosting":null}}`, 200},
 		"no data":      {`{}`, 200},
 		"not json":     {`<html>`, 200},
-		"status 500":   {`{}`, 500},
-		"status 404":   {`{}`, 404},
+		"status 500":   {`{"data":{"jobPosting":null}}`, 500},
+		"status 404":   {`{"data":{"jobPosting":null}}`, 404},
 	} {
 		var calls []ashbyCall
 		c := newClient(t, ashbyStub(tt.answer, tt.status, &calls))
