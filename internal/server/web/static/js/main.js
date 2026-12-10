@@ -1,20 +1,21 @@
+import { initFilters } from "./filters.js";
 import { initStatus } from "./status.js";
 import { startLive } from "./live.js";
 import { applyPatch, resyncRows, upsertRow } from "./rows.js";
 
-function afterChange() {}
+const refresh = initFilters();
 
 initStatus((html) => {
   upsertRow(html);
-  afterChange();
+  refresh();
 });
 startLive({
   onPatch(patch) {
     applyPatch(patch);
-    afterChange();
+    refresh();
   },
   async onResync() {
     await resyncRows();
-    afterChange();
+    refresh();
   },
 });

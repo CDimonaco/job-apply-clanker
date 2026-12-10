@@ -101,6 +101,46 @@ body {
   width: 11rem;
 }
 
+.toolbar {
+  margin-bottom: 0.75rem;
+}
+
+.toolbar-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.toolbar-row #search {
+  flex: 1 1 14rem;
+}
+
+.toolbar select {
+  font-size: 14px;
+}
+
+.status-filters {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.status-filters legend {
+  float: left;
+  margin-right: 1rem;
+  padding: 0;
+}
+
+#count {
+  font-size: 14px;
+  margin-left: auto;
+}
+
 .notice {
   border: 1px solid #000;
   margin: 0 0 0.75rem;
