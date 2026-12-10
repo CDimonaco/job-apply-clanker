@@ -4,6 +4,7 @@ export function initStatus(onChanged) {
   const dialog = document.getElementById("status-dialog");
   const form = document.getElementById("status-form");
   const title = document.getElementById("status-dialog-title");
+  const label = document.getElementById("status-note-label");
   const note = document.getElementById("status-note");
   const count = document.getElementById("status-note-count");
   const error = document.getElementById("status-error");
@@ -24,7 +25,7 @@ export function initStatus(onChanged) {
   }
 
   function validate() {
-    const result = checkNote(note.value);
+    const result = checkNote(note.value, pending?.status === "DISCARDED");
     count.textContent = `${result.length} / 500`;
     confirm.disabled = result.error !== "";
     showError(result.error);
@@ -37,6 +38,10 @@ export function initStatus(onChanged) {
     if (select.value === select.dataset.current) return;
     pending = { id: select.dataset.id, status: select.value };
     title.textContent = `${select.dataset.label}: change status from ${select.dataset.current} to ${select.value}?`;
+    label.textContent =
+      pending.status === "DISCARDED"
+        ? "Reason (required, up to 500 characters)"
+        : "Note (optional, up to 500 characters)";
     note.value = "";
     validate();
     dialog.showModal();
