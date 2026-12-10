@@ -10,7 +10,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 - [x] T002 [P] Package internal/answers (research R5; data-model "Answer"): `Parse`, `Encode`, `Version`, `Problem`; tests: round trip keeps order, a boolean `true` normalized to "Yes", null to "", unknown key refused, each `Problem` message (required empty string, required empty list, choice outside options, list for a choice, multichoice element outside options, file never), `Version` changes with any byte
 - [x] T003 [P] Events (research R11): `Feedback` and `Kind` fields and the three type constants in internal/workspace/events.go; a test that the new fields round-trip through `ReadEvents` and are omitted when empty
 - [x] T004 [P] `Workspace.SaveBaseCV(kind string, data []byte, now time.Time) (Event, error)` in new internal/workspace/cv.go (research R10, storage part): lock, move the previous `cv/base.<kind>` to `cv/previous/base-<YYYYMMDD-HHMMSS>.<kind>` with `-2`, `-3` on collision, atomic write, append `cv.base_updated` with kind. Tests in internal/workspace/cv_test.go: first upload, replacement keeps the old bytes in previous, two uploads in the same second, the other kinds untouched, unknown kind refused
-- [ ] T005 [P] Line diff (research R4) in internal/server/diff.go with tests in internal/server/diff_test.go: identical, added, removed, changed lines, CRLF and trailing spaces ignored, empty base
+- [x] T005 [P] Line diff (research R4) in internal/server/diff.go with tests in internal/server/diff_test.go: identical, added, removed, changed lines, CRLF and trailing spaces ignored, empty base
 
 ## Phase 2: User Story 2 agent side - `apply state` (P1)
 
