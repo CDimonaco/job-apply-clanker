@@ -38,7 +38,7 @@ Every command takes `--workspace <dir>`. Without it, the command uses `$CLANKER_
 
 ## The workflow
 
-1. Start. Read `profile.md` and `search.md` if they exist, and look in `cv/` for a base CV (read only, never write there). The person may give you a preset name ("backend"), a description of what they want, or nothing.
+1. Start. Read `profile.md` and `search.md` if they exist, and look in `cv/` for a base CV: `base.md` when it exists, otherwise `base.docx` or `base.pdf`, read with what the system offers (on macOS `textutil -convert txt -stdout cv/base.docx`; `pdftotext` for a PDF, if installed). Read only, never write there. The person may give you a preset name ("backend"), a description of what they want, or nothing.
 2. Ask. Always ask a few questions to adapt the search, even with a preset or a full description, in one message, and only for what is still missing. See "Questions".
 3. Write `search.md`. Show it and wait for the ok. Change it until the person agrees.
 4. Search. If the session has the `job-scout` agent, start it and tell it only the workspace folder. It reads `search.md`, does what "Searching" below says and saves what it finds. Without the agent, do "Searching" yourself. The agent cannot ask questions, so never start it before the person has agreed to `search.md`.

@@ -52,7 +52,7 @@ applications/<id>/         what you prepare for one job
   answers.yaml             every form question, the answer, and where it came from
 ```
 
-The base CV in `cv/` is the source of truth about the person's experience. `profile.md` holds personal answers.
+The base CV in `cv/` is the source of truth about the person's experience: `cv/base.md` when it exists, otherwise `base.docx` or `base.pdf` (see "First run"). `profile.md` holds personal answers.
 
 ## Start of every session
 
@@ -67,7 +67,9 @@ When the folder is not a workspace, propose `clanker init`. If a markdown tracke
 
 `profile.md` starts as a template with empty fields. When a workflow needs it and fields are empty, ask for all the missing fields in one message, then write the answers into `profile.md`. This is the one file you edit by hand in the workspace besides what you create under `applications/`. Keep the template's lines, one answer per line.
 
-If the folder has no base CV in `cv/`, ask the person for one before you prepare an application. Never write into `cv/`.
+If the folder has no base CV in `cv/`, ask the person for one before you prepare an application. Never write into `cv/`, with one exception.
+
+When `cv/` has only `base.docx` or `base.pdf`, read it with what the system offers (on macOS `textutil -convert txt -stdout cv/base.docx`; `pdftotext` for a PDF, if installed). Then propose a faithful conversion to `cv/base.md`: the same words, with markdown headings. Write `cv/base.md` only after the person agrees. This is the one time you write into `cv/`. The tailored CV is always `applications/<id>/cv.md`.
 
 ## Statuses
 
