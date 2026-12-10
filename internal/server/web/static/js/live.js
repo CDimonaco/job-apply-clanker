@@ -1,12 +1,7 @@
 import { parsePatch } from "./patch.js";
-import { applyPatch, replaceTbody } from "./rows.js";
 
-async function resync() {
-  const response = await fetch("/rows", { headers: { Accept: "text/html" } });
-  if (response.ok) replaceTbody(await response.text());
-}
-
-export function startLive() {
+// startLive follows /stream: onPatch gets each parsed patch, onResync runs after a reconnect.
+export function startLive({ onPatch, onResync }) {
   const offline = document.getElementById("offline");
   const source = new EventSource("/stream");
   let wasOffline = false;
@@ -15,12 +10,12 @@ export function startLive() {
     offline.hidden = true;
     if (wasOffline) {
       wasOffline = false;
-      resync().catch(() => {});
+      Promise.resolve(onResync()).catch(() => {});
     }
   });
   source.addEventListener("error", () => {
     wasOffline = true;
     offline.hidden = false;
   });
-  source.addEventListener("patch", (event) => applyPatch(parsePatch(event.data)));
+  source.addEventListener("patch", (event) => onPatch(parsePatch(event.data)));
 }

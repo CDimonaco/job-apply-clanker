@@ -1,5 +1,20 @@
 import { initStatus } from "./status.js";
 import { startLive } from "./live.js";
+import { applyPatch, resyncRows, upsertRow } from "./rows.js";
 
-initStatus();
-startLive();
+function afterChange() {}
+
+initStatus((html) => {
+  upsertRow(html);
+  afterChange();
+});
+startLive({
+  onPatch(patch) {
+    applyPatch(patch);
+    afterChange();
+  },
+  async onResync() {
+    await resyncRows();
+    afterChange();
+  },
+});

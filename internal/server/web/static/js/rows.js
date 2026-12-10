@@ -38,3 +38,8 @@ export function replaceTbody(html) {
   tbody().replaceWith(fresh);
   setSkipped(Number(fresh.dataset.skipped) || 0);
 }
+
+export async function resyncRows() {
+  const response = await fetch("/rows", { headers: { Accept: "text/html" } });
+  if (response.ok) replaceTbody(await response.text());
+}

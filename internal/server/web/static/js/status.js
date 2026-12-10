@@ -1,7 +1,6 @@
 import { checkNote } from "./note.js";
-import { upsertRow } from "./rows.js";
-
-export function initStatus() {
+// initStatus wires the status dropdowns of the page; onChanged gets the HTML the server returns for the updated row.
+export function initStatus(onChanged) {
   const dialog = document.getElementById("status-dialog");
   const form = document.getElementById("status-form");
   const title = document.getElementById("status-dialog-title");
@@ -19,7 +18,7 @@ export function initStatus() {
 
   function restore() {
     if (!pending) return;
-    const select = document.querySelector(`#job-${CSS.escape(pending.id)} select.status`);
+    const select = document.querySelector(`select.status[data-id="${CSS.escape(pending.id)}"]`);
     if (select) select.value = select.dataset.current;
     pending = null;
   }
@@ -36,9 +35,8 @@ export function initStatus() {
     const select = event.target;
     if (!(select instanceof HTMLSelectElement) || !select.classList.contains("status")) return;
     if (select.value === select.dataset.current) return;
-    const row = select.closest("tr");
     pending = { id: select.dataset.id, status: select.value };
-    title.textContent = `${row.cells[0].textContent}, ${row.cells[1].textContent}: change status from ${select.dataset.current} to ${select.value}?`;
+    title.textContent = `${select.dataset.label}: change status from ${select.dataset.current} to ${select.value}?`;
     note.value = "";
     validate();
     dialog.showModal();
@@ -74,7 +72,7 @@ export function initStatus() {
         confirm.disabled = false;
         return;
       }
-      upsertRow(await response.text());
+      onChanged(await response.text());
       pending = null;
       dialog.close();
     } catch {
