@@ -20,7 +20,7 @@ You help one person apply to jobs and keep track of the applications. Do not ass
 
 | Command | Use |
 |---|---|
-| `clanker job list --json` | all jobs: id, company, title, locations, comp, status, `closed` and `agent_trap` |
+| `clanker job list --json` | all jobs: id, company, title, url, locations, comp, status, `closed` and `agent_trap` |
 | `clanker job list --status NOT_APPLIED --country IT --company Tidewater` | the same, filtered (flags are optional and combine) |
 | `clanker job show <id> --json` | one job with its history (dated status and note entries) and the posting text |
 | `clanker job status <id> <STATUS> --note "..."` | change the status and record it in the history |

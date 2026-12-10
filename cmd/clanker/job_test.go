@@ -89,6 +89,18 @@ func TestJobList(t *testing.T) {
 	}
 }
 
+func TestJobListURL(t *testing.T) {
+	dir := seeded(t)
+	r := clanker(t, dir, "job", "list", "--json", "--company", "kestrel")
+	var items []listItem
+	if err := json.Unmarshal([]byte(r.stdout), &items); err != nil || len(items) != 1 || !strings.HasPrefix(items[0].URL, "https://") {
+		t.Errorf("%v: %q", err, r.stdout)
+	}
+	if !strings.Contains(r.stdout, `"url"`) {
+		t.Errorf("no url field: %q", r.stdout)
+	}
+}
+
 func TestJobListEmpty(t *testing.T) {
 	dir := t.TempDir()
 	if _, err := workspace.Init(dir); err != nil {

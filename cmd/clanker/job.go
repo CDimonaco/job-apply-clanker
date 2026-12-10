@@ -37,6 +37,7 @@ type listItem struct {
 	ID        string     `json:"id"`
 	Company   string     `json:"company"`
 	Title     string     `json:"title"`
+	URL       string     `json:"url"`
 	Locations []string   `json:"locations"`
 	Comp      job.Comp   `json:"comp"`
 	Status    job.Status `json:"status"`
@@ -93,7 +94,7 @@ func newJobListCmd(a *app) *cobra.Command {
 					company != "" && !strings.EqualFold(j.Company, company) {
 					continue
 				}
-				items = append(items, listItem{j.ID, j.Company, j.Title, j.Locations, j.Comp, j.Status, j.Closed, append([]string{}, j.AgentTrap...)})
+				items = append(items, listItem{j.ID, j.Company, j.Title, j.URL, j.Locations, j.Comp, j.Status, j.Closed, append([]string{}, j.AgentTrap...)})
 			}
 			sort.SliceStable(items, func(x, y int) bool {
 				cx, cy := strings.ToLower(items[x].Company), strings.ToLower(items[y].Company)
