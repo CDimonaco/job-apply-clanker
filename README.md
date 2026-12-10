@@ -14,6 +14,8 @@ With Go 1.26 or later:
 go install github.com/cdimonaco/job-apply-clanker/cmd/clanker@latest
 ```
 
+If Go is managed by asdf, run `asdf reshim golang` afterwards so the `clanker` shim exists.
+
 With Homebrew, once the first release is out:
 
 ```sh

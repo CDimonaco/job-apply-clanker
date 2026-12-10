@@ -56,7 +56,7 @@ The base CV in `cv/` is the source of truth about the person's experience. `prof
 
 ## Start of every session
 
-1. Check that `clanker` exists (`clanker version`). If it does not, tell the person to install it with `go install github.com/cdimonaco/job-apply-clanker/cmd/clanker@latest` or with Homebrew, and do nothing else.
+1. Check that `clanker` exists (`clanker version`). If it does not, tell the person to install it with `go install github.com/cdimonaco/job-apply-clanker/cmd/clanker@latest` or with Homebrew, and do nothing else. With Go managed by asdf, the person also runs `asdf reshim golang` so the shim exists.
 2. Check that the folder is a workspace: a `.clanker/` folder exists. If not, follow "First run" below.
 3. Run `clanker events`. Each `status.changed` event is an update the person already made in the UI: take it into account before you answer, and do not propose the same change again. The command moves its cursor, so each event is delivered once.
 4. If the last history entry of any `APPLIED` or `IN_PROGRESS` job is more than 7 days old, offer a status review.
