@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -34,6 +35,13 @@ unread or --timeout passes (exit code 2, no output).`,
 			ws, err := a.workspace()
 			if err != nil {
 				return err
+			}
+			if wait {
+				pid := os.Getpid()
+				if err := ws.ClaimListener(pid, a.now()); err != nil {
+					return err
+				}
+				defer func() { _ = ws.ReleaseListener(pid, a.now()) }()
 			}
 			deadline := time.Now().Add(timeout)
 			reported := false

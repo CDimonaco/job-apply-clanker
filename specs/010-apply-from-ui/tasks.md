@@ -8,7 +8,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 - [x] T001 [P] States (R1, R2) in internal/job/apply.go and job.go: `Apply.Note`, `RequestApply`, `WithdrawApply`, `CanRequestApply`, target `none` in `SetApplyState`, `requested` no longer read as none. Table tests in internal/job/apply_test.go for every new move and refusal, each eligibility reason, `requested_at` kept on drafting
 - [x] T002 [P] Listener record (R6) in new internal/workspace/listener.go with tests: claim on empty, claim over a dead pid, refusal over a live other pid (use the test process's parent or a started `sleep` process), release only of its own record, `ended_at` set on release, read of a missing or broken file
-- [ ] T003 [US2] `events --wait` claims and releases (R6) in cmd/clanker/events.go; tests in cmd/clanker/events_test.go: a second waiter exits 1 with the contract message while a first one waits, the record has `ended_at` after a timeout and after an event, `--peek --wait` also claims, plain `events` does not touch the record
+- [x] T003 [US2] `events --wait` claims and releases (R6) in cmd/clanker/events.go; tests in cmd/clanker/events_test.go: a second waiter exits 1 with the contract message while a first one waits, the record has `ended_at` after a timeout and after an event, `--peek --wait` also claims, plain `events` does not touch the record
 - [ ] T004 [US2] `clanker apply list` and the `none` target (R5, contracts.md) in cmd/clanker/apply.go with tests: order by `requested_at` then id, empty `requested_at` last, `--state` filter, unknown state exit 64, empty list prints `[]`
 
 ## Phase 2: User Story 1 - Apply request (P1)
