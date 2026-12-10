@@ -86,24 +86,26 @@ Rules:
 
 ## Apply pipeline
 
-The agent prepares an application, the person reviews it in the browser, and the person submits it. The Apply button (starting an application from the UI) is not built; the agent starts when the person asks in the chat.
+The agent prepares an application, the person reviews it in the browser, and the person submits it. The person starts one either in the chat or with the Apply button in the UI; the agent picks a UI request up in listening mode.
 
 `status` says where the person is with the company. `apply` tracks the work on one application and is separate, so the UI can show "ready for review" without inventing statuses:
 
 ```yaml
 apply:
-  state: ready                # drafting | ready | approved | changes_requested | submitted | manual
+  state: ready                # requested | drafting | ready | approved | changes_requested | submitted | manual
   requested_at: 2026-12-03T10:12:00Z
+  note: ""                    # the person's note with the Apply request
   cv: ""                      # unused: the paths are fixed by convention
   answers: ""                 # unused
   feedback: ""                # the person's comment on changes_requested, the reason on manual
 ```
 
-`requested` is still accepted in old files and is treated as no state. The moves are checked in one function (`job.SetApplyState` for the agent, `job.SetApplyStateByPerson` for the review page): the agent moves an application to `drafting`, `ready` or `manual`, the person to `approved` or `changes_requested` and only from `ready`, and `Job.Append` sets `submitted` when the status becomes `APPLIED` (any application state but `manual`).
+"No state" is `apply: null`. The moves are checked in `internal/job/apply.go`: `job.RequestApply` and `job.WithdrawApply` for the Apply button (none to `requested` and back, the request only when `job.CanRequestApply` gives no reason: status NOT_APPLIED or SUGGESTED, posting open, no `agent_trap`, no application state), `job.SetApplyState` for the agent (to `drafting`, `ready`, `manual`, or `none` from `requested` and `drafting`), `job.SetApplyStateByPerson` for the review page (`approved` or `changes_requested`, only from `ready`), and `Job.Append` sets `submitted` when the status becomes `APPLIED` (any application state but `manual`).
 
 The flow, with who does what:
 
-1. The person asks for an application in the chat. The agent runs `clanker apply state <id> drafting`, reads the posting, the base CV and `profile.md`, writes `cv.md`, renders `cv.html` with `clanker cv html` (and `cv.pdf` with pandoc when it is installed), and writes `answers.yaml` from `clanker job form <id>` for Ashby and Greenhouse, or by opening the form in its browser without submitting for other sites. Questions it can't answer from the base CV or `profile.md` are left empty for the person.
+0. From the UI: the person presses Apply on a row or on the job page, optionally writes a note for the agent, and confirms. One write under the lock sets `apply` to `requested` with the time and the note, accepts a `SUGGESTED` job (status `NOT_APPLIED`, history note "accepted to apply from the UI") and appends `apply.requested`. The person can withdraw the request (`apply.withdrawn`) until the agent claims it with `drafting`. In listening mode the agent drains `clanker apply list --state requested --json`, oldest request first, then waits for events; see "Listening mode" below.
+1. In the chat, or after step 0: the agent runs `clanker apply state <id> drafting`, reads the posting, the base CV and `profile.md`, writes `cv.md`, renders `cv.html` with `clanker cv html` (and `cv.pdf` with pandoc when it is installed), and writes `answers.yaml` from `clanker job form <id>` for Ashby and Greenhouse, or by opening the form in its browser without submitting for other sites. Questions it can't answer from the base CV or `profile.md` are left empty for the person.
 2. The agent runs `clanker apply state <id> ready --json`. The command refuses when `answers.yaml` is missing or does not parse, and prints `review_url` while the UI runs: `/auth?token=...&next=/jobs/<id>/review`, so one click signs the person in. The agent gives the link in the chat and waits with `clanker events --wait`.
 3. The review page (`/jobs/<id>/review`) shows the line diff of `cv.md` against `cv/base.md`, the printable `cv.html` in a sandboxed frame, and the answers as a form with their source. Empty required answers are highlighted, and Approve stays disabled until every answer is valid.
 4. The person fills in the empty answers and fixes any other, then clicks Approve (event `apply.approved`; the server writes the answers the person changed into `answers.yaml` with `by: person` first) or Request changes with a comment (event `apply.changes_requested` with `feedback`). Both happen under one lock; the page sends the version of `answers.yaml` it loaded and the server refuses a decision based on an older one.
@@ -140,9 +142,15 @@ The server appends UI actions to `.clanker/events.jsonl`; the agent reads them w
 {"seq": 14, "at": "2026-12-03T10:12:00Z", "type": "apply.changes_requested", "job": "cobalt-data-go-sdk", "feedback": "Shorten the summary."}
 ```
 
-Types: `apply.approved`, `apply.changes_requested` (with `feedback`), `status.changed` (with `from`, `to`, `note`), `cv.base_updated` (with `kind`: `md`, `docx` or `pdf`; its `job` is empty). `apply.requested` belongs to the Apply button and does not exist yet.
+Types: `apply.requested` (with `note`, omitted when empty), `apply.withdrawn`, `apply.approved`, `apply.changes_requested` (with `feedback`), `status.changed` (with `from`, `to`, `note`), `cv.base_updated` (with `kind`: `md`, `docx` or `pdf`; its `job` is empty).
 
 `clanker events --wait [--timeout 30m]` prints the events after the cursor as JSON lines and advances the cursor; if there are none it blocks until one arrives or the timeout expires (exit code 2 on timeout, so the agent can loop). `--peek` prints without advancing. `--wait` polls the log every 250 ms.
+
+### Listening mode
+
+The event cursor is shared, so two waiting agents would split the events between them. `events --wait` therefore claims `.clanker/listener.json` (`pid`, `started_at`, `ended_at`) under the workspace lock and exits 1 with "another agent is already waiting for events (pid N)" when the record names another live process whose wait has not ended. The record is kept when the wait ends, with `ended_at` set, so the UI can tell an agent between two waits from no agent. `--peek --wait` claims too; plain `events` never touches the file.
+
+The server turns the record into a line on the list and the job page: "Agent listening" while a wait runs or ended less than 2 minutes ago, otherwise how to start one, plus "(preparing company, title)" while an application is drafting. It checks every 2 seconds, pushes `event: listener` over the stream when the text changes, and the page fetches `GET /listener` after a reconnect. When no agent listens the Apply dialog says so: the request waits for the next session, which finds it with `clanker apply list --state requested`.
 
 ## CLI
 
@@ -155,6 +163,8 @@ clanker validate
 
 clanker ui [--port 0] [--no-open]
 clanker events [--wait] [--timeout] [--peek]
+clanker apply state <id> <drafting|ready|manual|none> [--reason]
+clanker apply list [--state S]
 
 clanker job list [--status S] [--country XX] [--company C] [--open]
 clanker job show <id>
@@ -195,7 +205,7 @@ No framework and no build step. The server renders pages with Go `html/template`
 - Application state: a row shows a label after the role when the agent has started an application (drafting, ready for review, approved, changes requested, manual); "ready for review" links to the review page, and a submitted application shows no label because the status says it. The job page shows the same with a link to the review.
 - Review page (`/jobs/<id>/review`): the CV diff, the printable CV in an `<iframe sandbox>` served from `/jobs/<id>/review/cv.html` (the only file of an application folder the server ever serves, with its own CSP), the answers as a form, and the decision bar while the state is `ready`. The decision is a JSON POST to the same path. When the agent changes the job while the page is open, a notice offers a reload and the form is left alone.
 - Base CV page (`/cv`): upload by picking or dropping a `.md`, `.docx` or `.pdf` file of at most 10 MB, the content checked against the extension, the replaced file moved to `cv/previous/`, a `cv.base_updated` event, and a warning when `base.md` is missing or older than `base.docx` or `base.pdf`. clanker never converts a Word or PDF file: the agent proposes the conversion at its next session.
-- Not built: the Apply button, which starts an application from the UI.
+- Apply button: on every row and on the job page, after the status dropdown. It opens a dialog with an optional note (500 characters) and posts to `/jobs/<id>/apply`; it is disabled, with the reason as its tooltip, when `job.CanRequestApply` gives one. A requested application shows "waiting for the agent" and a Withdraw button (`/jobs/<id>/apply/withdraw`). The listener line sits above the list and the job view.
 
 ## CV for upload
 

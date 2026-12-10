@@ -4,7 +4,7 @@ clanker helps one person find jobs and apply to them with a coding agent (Claude
 
 clanker calls no AI service and needs no account or API key. Your agent session does the thinking; the binary only reads and writes files.
 
-The design is in [docs/design.md](docs/design.md). The web UI lists, filters and searches the jobs, shows each one in full, changes their status, reviews the applications the agent prepares and uploads your base CV. Starting an application from the UI (an Apply button) is not built yet: you ask the agent in the chat.
+The design is in [docs/design.md](docs/design.md). The web UI lists, filters and searches the jobs, shows each one in full, changes their status, reviews the applications the agent prepares and uploads your base CV. An Apply button starts an application from the UI: a coding agent in listening mode prepares it.
 
 ## Install
 
@@ -84,7 +84,18 @@ clanker events --wait --timeout 30m   # blocks until you change something, print
 clanker events --peek                 # print the unread events without marking them read
 ```
 
-A loop for an agent: run `clanker events --wait`, act on each line (for example `{"seq":3,"type":"status.changed","job":"cobalt-data-go-sdk","from":"NOT_APPLIED","to":"APPLIED"}`), run it again. On exit code 2 run it again too.
+A loop for an agent: run `clanker events --wait`, act on each line (for example `{"seq":3,"type":"status.changed","job":"cobalt-data-go-sdk","from":"NOT_APPLIED","to":"APPLIED"}`), run it again. On exit code 2 run it again too. Only one process can wait at a time: a second `events --wait` exits 1 while another one waits.
+
+## Applying from the UI
+
+Press Apply on a row of the list or on the job page, add a note for the agent if you want, and confirm. The application becomes `requested` ("waiting for the agent") and an `apply.requested` event carries your note; applying to a suggested job also accepts it. Withdraw cancels the request until the agent starts drafting. Apply is disabled, with the reason as its tooltip, for a closed posting, a posting with instructions for AI agents, a job that is not NOT_APPLIED or SUGGESTED, and a job whose application is already under way.
+
+clanker does no AI work and starts no agent, so something has to pick the request up. Open your coding agent in the workspace and say "work from the UI": the agent prepares the requested applications oldest first, then waits for events and handles new requests and your review decisions without you writing in the chat. A line above the list says whether an agent is listening; when none is, a request waits and is found at the start of the next agent session.
+
+```sh
+clanker apply list --state requested --json   # the queue: id, company, title, requested_at, note
+clanker apply state cobalt-data-go-sdk none   # the agent drops a request whose posting closed
+```
 
 ## Reviewing an application
 
