@@ -134,6 +134,7 @@ type reviewView struct {
 	Title   string
 	// Gone is set when there is no job to review; Notice then says so.
 	Gone          bool
+	State         string
 	StateLabel    string
 	Notice        string
 	Editable      bool
@@ -191,6 +192,7 @@ func (s *Server) newReviewView(j job.Job) reviewView {
 	hasFolder := dirErr == nil
 	v := reviewView{
 		ID: id, Company: j.Company, Title: j.Title,
+		State:      state,
 		StateLabel: applyLabels[state],
 		Notice:     stateNotice(j, state, hasFolder),
 	}

@@ -3,7 +3,7 @@
 <div class="window-pane">
 <p id="offline" class="notice" role="status" hidden>Offline, reconnecting...</p>
 <p><a href="/jobs/{{.ID}}">Back to the job</a></p>
-<main id="review" data-id="{{.ID}}">
+<main id="review" data-id="{{.ID}}" data-state="{{.State}}">
 {{if .Gone}}<p class="notice" role="alert">{{.Notice}}</p>{{else}}<h2>{{.Title}}</h2>
 <p class="job-company">{{.Company}}{{if .StateLabel}} <span class="label">{{.StateLabel}}</span>{{end}}</p>
 {{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
@@ -16,15 +16,15 @@
 {{if .PreviewURL}}<iframe sandbox src="{{.PreviewURL}}" title="Printable CV" class="preview"></iframe>{{else}}<p>{{.PreviewNotice}}</p>{{end}}
 <h3>Answers</h3>
 {{if .AnswersNotice}}<p class="notice" role="alert">{{.AnswersNotice}}</p>{{else}}<form id="review-form" data-version="{{.Version}}" novalidate>
-<p id="problems" role="status">{{if .Problems}}{{.Problems}} {{if eq .Problems 1}}answer{{else}}answers{{end}} to fix before you can approve{{else}}Every answer is ready for approval{{end}}</p>
+{{if .Editable}}<p id="problems" role="status">{{if .Problems}}{{.Problems}} {{if eq .Problems 1}}answer{{else}}answers{{end}} to fix before you can approve{{else}}Every answer is ready for approval{{end}}</p>{{end}}
 <fieldset class="questions"{{if not .Editable}} disabled{{end}}>
-{{range .Questions}}<fieldset class="question{{if .Missing}} missing{{end}}{{if .Invalid}} invalid{{end}}" data-qid="{{.ID}}" data-kind="{{.Kind}}" data-required="{{.Required}}">
+{{range .Questions}}<fieldset class="question{{if $.Editable}}{{if .Missing}} missing{{end}}{{if .Invalid}} invalid{{end}}{{end}}" data-qid="{{.ID}}" data-kind="{{.Kind}}" data-required="{{.Required}}">
 <legend>{{.Question}}{{if .Required}} <span class="required">required</span>{{end}} <span class="source">{{.Source}}</span></legend>
 {{if .Warning}}<p class="warning" role="note">{{.Warning}}</p>{{end}}
 {{if eq .Control "text"}}<input type="text" name="q{{.Index}}" value="{{.Text}}" aria-label="{{.Question}}">
 {{else if eq .Control "textarea"}}<textarea name="q{{.Index}}" rows="4" aria-label="{{.Question}}">{{.Text}}</textarea>
-{{else if eq .Control "radio"}}{{$i := .Index}}{{range .Options}}<label class="option"><input type="radio" name="q{{$i}}" value="{{.Value}}"{{if .Checked}} checked{{end}}{{if .Invalid}} data-extra{{end}}> {{.Value}}{{if .Invalid}} (not an option){{end}}</label>
-{{end}}{{else if eq .Control "checkbox"}}{{$i := .Index}}{{range .Options}}<label class="option"><input type="checkbox" name="q{{$i}}" value="{{.Value}}"{{if .Checked}} checked{{end}}{{if .Invalid}} data-extra{{end}}> {{.Value}}{{if .Invalid}} (not an option){{end}}</label>
+{{else if eq .Control "radio"}}{{$i := .Index}}{{range $k, $o := .Options}}<span class="option"><input type="radio" id="q{{$i}}-{{$k}}" name="q{{$i}}" value="{{$o.Value}}"{{if $o.Checked}} checked{{end}}{{if $o.Invalid}} data-extra{{end}}><label for="q{{$i}}-{{$k}}">{{$o.Value}}{{if $o.Invalid}} (not an option){{end}}</label></span>
+{{end}}{{else if eq .Control "checkbox"}}{{$i := .Index}}{{range $k, $o := .Options}}<span class="option"><input type="checkbox" id="q{{$i}}-{{$k}}" name="q{{$i}}" value="{{$o.Value}}"{{if $o.Checked}} checked{{end}}{{if $o.Invalid}} data-extra{{end}}><label for="q{{$i}}-{{$k}}">{{$o.Value}}{{if $o.Invalid}} (not an option){{end}}</label></span>
 {{end}}{{else}}<p>Upload: {{.Text}}</p>
 {{end}}</fieldset>
 {{end}}</fieldset>

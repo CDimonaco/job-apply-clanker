@@ -122,6 +122,7 @@ func TestReviewPageForAReadyApplication(t *testing.T) {
 			t.Errorf("page lacks %q", want)
 		}
 	}
+	checkboxesDrawn(t, body)
 	if !strings.Contains(body, "data-version=") {
 		t.Error("the page does not carry the answers version")
 	}

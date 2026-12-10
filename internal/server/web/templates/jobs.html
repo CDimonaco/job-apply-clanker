@@ -21,14 +21,14 @@
 <select id="company-filter" aria-label="Company">
 <option value="">Any company</option>
 </select>
-<label><input type="checkbox" id="open-only" checked> Open only</label>
-<label><input type="checkbox" id="show-discarded"> Show discarded</label>
+<span class="option"><input type="checkbox" id="open-only" checked><label for="open-only">Open only</label></span>
+<span class="option"><input type="checkbox" id="show-discarded"><label for="show-discarded">Show discarded</label></span>
 <button type="button" id="clear-filters" class="btn">Clear filters</button>
 <a href="/cv" class="btn">CV</a>
 <span id="count" role="status"></span>
 </div>
 <fieldset class="status-filters"><legend>Status</legend>
-{{range .FilterStatuses}}<label><input type="checkbox" name="status" value="{{.}}"> {{.}}</label>
+{{range .FilterStatuses}}<span class="option"><input type="checkbox" id="status-{{.}}" name="status" value="{{.}}"><label for="status-{{.}}">{{.}}</label></span>
 {{end}}</fieldset>
 </div>
 <p id="empty" class="notice" role="status" hidden>No job matches these filters. <button type="button" class="btn clear-filters">Clear filters</button></p>

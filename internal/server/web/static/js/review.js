@@ -108,6 +108,7 @@ export function initReview() {
       update();
     }
 
+    form.addEventListener("submit", (event) => event.preventDefault());
     form.addEventListener("input", update);
     form.addEventListener("change", update);
     approve.addEventListener("click", () => send("approve"));

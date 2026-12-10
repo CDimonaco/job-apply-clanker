@@ -512,8 +512,8 @@ func TestPageHasTheToolbar(t *testing.T) {
 		`<option value="DE">Germany</option>`,
 		`<option value="CI">Côte d&#39;Ivoire</option>`,
 		`id="company-filter"`,
-		`<input type="checkbox" id="open-only" checked>`,
-		`<input type="checkbox" id="show-discarded">`,
+		`<input type="checkbox" id="open-only" checked><label for="open-only">`,
+		`<input type="checkbox" id="show-discarded"><label for="show-discarded">`,
 		`id="clear-filters"`,
 		`id="count"`,
 		`id="empty"`,
@@ -522,7 +522,8 @@ func TestPageHasTheToolbar(t *testing.T) {
 			t.Errorf("toolbar lacks %q", want)
 		}
 	}
-	boxes := regexp.MustCompile(`<input type="checkbox" name="status" value="([A-Z_]+)"`).FindAllStringSubmatch(body, -1)
+	checkboxesDrawn(t, body)
+	boxes := regexp.MustCompile(`<input type="checkbox" id="status-[A-Z_]+" name="status" value="([A-Z_]+)"`).FindAllStringSubmatch(body, -1)
 	var got []string
 	for _, m := range boxes {
 		got = append(got, m[1])

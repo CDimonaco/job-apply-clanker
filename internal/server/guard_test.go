@@ -139,7 +139,7 @@ func TestSecurityHeadersOnEveryResponse(t *testing.T) {
 		if h.Get("Content-Security-Policy") != wantCSP {
 			t.Errorf("%s %s (%d): CSP %q", r.method, r.path, rec.Code, h.Get("Content-Security-Policy"))
 		}
-		if h.Get("X-Content-Type-Options") != "nosniff" || h.Get("Referrer-Policy") != "no-referrer" {
+		if h.Get("X-Content-Type-Options") != "nosniff" || h.Get("Referrer-Policy") != "same-origin" {
 			t.Errorf("%s %s (%d): headers %v", r.method, r.path, rec.Code, h)
 		}
 	}

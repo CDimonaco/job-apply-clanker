@@ -35,11 +35,21 @@ function jobPage() {
   });
 }
 
+// changedState tells whether a patch for the reviewed job moved its application away from the state the page shows;
+// the patch that follows the person's own decision, or a page load, carries the same state.
+function changedState(op) {
+  if (op.op === "remove") return true;
+  const template = document.createElement("template");
+  template.innerHTML = op.html;
+  const state = template.content.querySelector("tr")?.dataset.apply ?? "";
+  return state !== document.getElementById("review").dataset.state;
+}
+
 function reviewPage() {
   const { id, showStale } = initReview();
   startLive({
     onPatch({ ops }) {
-      if (ops.some((op) => op.id === id)) showStale();
+      if (ops.some((op) => op.id === id && changedState(op))) showStale();
     },
     onResync: showStale,
   });

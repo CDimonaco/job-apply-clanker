@@ -280,6 +280,12 @@ body {
   display: block;
 }
 
+.toolbar .option,
+.status-filters .option {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
 .required,
 .source {
   border: 1px solid #777;

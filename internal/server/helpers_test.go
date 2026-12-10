@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -99,4 +100,21 @@ func (s *Server) do(t *testing.T, r req) *httptest.ResponseRecorder {
 	rec := httptest.NewRecorder()
 	s.Handler().ServeHTTP(rec, hr)
 	return rec
+}
+
+var choiceInput = regexp.MustCompile(`<input type="(?:radio|checkbox)" id="([^"]+)"[^>]*>(<label for="[^"]*">)?`)
+
+// checkboxesDrawn fails when a radio or checkbox is not directly followed by its label: system.css hides the
+// input and draws the box only on a sibling label.
+func checkboxesDrawn(t *testing.T, body string) {
+	t.Helper()
+	found := choiceInput.FindAllStringSubmatch(body, -1)
+	if len(found) == 0 {
+		t.Fatal("no radio or checkbox with an id")
+	}
+	for _, m := range found {
+		if m[2] != `<label for="`+m[1]+`">` {
+			t.Errorf("input %s is not followed by its label", m[1])
+		}
+	}
 }
