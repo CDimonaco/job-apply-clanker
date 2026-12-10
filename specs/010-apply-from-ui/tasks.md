@@ -19,7 +19,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 3: User Story 3 - Listener sign (P2)
 
-- [ ] T008 [US3] Tests first: `listenerState` for listening, between (ended 1 minute ago), none (ended 3 minutes ago, dead pid without `ended_at`, missing file); the page renders the line with the right text and the "preparing" suffix for a drafting job; a test with a short ticker that the stream sends `event: listener` once when the state changes and not again while it stays
+- [x] T008 [US3] Tests first: `listenerState` for listening, between (ended 1 minute ago), none (ended 3 minutes ago, dead pid without `ended_at`, missing file); the page renders the line with the right text and the "preparing" suffix for a drafting job; a test with a short ticker that the stream sends `event: listener` once when the state changes and not again while it stays
 - [ ] T009 [US3] `listenerState` and the ticker in internal/server/live.go, `#listener` line in jobs.html and job.html, live.js handler, the warning in the apply dialog when nobody listens (R7)
 
 ## Phase 4: User Story 2 - Skill (P1)
