@@ -131,16 +131,16 @@ func (c *Client) formGreenhouse(ctx context.Context, org, ref string) (Form, err
 				ID: fl.Name, Section: section, Text: text, Help: helpText(q.Description),
 				Kind: f.kindOf("greenhouse", fl.Type, text), ATSKind: fl.Type,
 				Fields: fields, Options: orEmpty(options), Required: q.Required,
-			})
+			}, q.Description)
 		}
 	}
 	addAll("", j.Questions)
 	for _, comp := range j.Compliance {
-		f.Texts = append(f.Texts, helpText(comp.Description))
+		f.Texts = append(f.Texts, html.UnescapeString(comp.Description))
 		addAll("compliance", comp.Questions)
 	}
 	if d := j.Demographic; d != nil {
-		f.Texts = append(f.Texts, plain(d.Header), helpText(d.Description))
+		f.Texts = append(f.Texts, plain(d.Header), html.UnescapeString(d.Description))
 		for _, q := range d.Questions {
 			id := "demographic_" + q.ID.String()
 			var options []string
@@ -152,7 +152,7 @@ func (c *Client) formGreenhouse(ctx context.Context, org, ref string) (Form, err
 				ID: id, Section: "demographic", Text: text,
 				Kind: f.kindOf("greenhouse", q.Type, text), ATSKind: q.Type,
 				Fields: []string{id}, Options: orEmpty(options), Required: q.Required,
-			})
+			}, "")
 		}
 	}
 	if len(f.Questions) == 0 {

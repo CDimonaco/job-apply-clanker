@@ -80,7 +80,7 @@ func TestAshbyForm(t *testing.T) {
 	if len(f.Warnings) != 1 || !strings.Contains(f.Warnings[0], `"Hologram"`) {
 		t.Errorf("warnings %v", f.Warnings)
 	}
-	if !slices.Contains(f.Texts, "Optional.") || !slices.Contains(f.Texts, "Platform") {
+	if !slices.Contains(f.Texts, "<p>Optional.</p>") || !slices.Contains(f.Texts, "Platform") {
 		t.Errorf("texts %q", f.Texts)
 	}
 	b, _ := json.Marshal(f.Questions[0])

@@ -78,9 +78,12 @@ func TestGreenhouseForm(t *testing.T) {
 		t.Errorf("warnings %v", f.Warnings)
 	}
 	for _, w := range []string{"Why Tidewater? & more", "Prefer not to say", "Decline to self-identify", "We are an equal opportunity employer.", "Equality survey"} {
-		if !slices.Contains(f.Texts, w) {
+		if !slices.ContainsFunc(f.Texts, func(t string) bool { return strings.Contains(t, w) }) {
 			t.Errorf("texts miss %q", w)
 		}
+	}
+	if !slices.Contains(f.Texts, "<p>Two  paragraphs,\n at most.</p>") {
+		t.Errorf("the help text must be searched as served: %q", f.Texts)
 	}
 	if s.hits[0] != "/v1/boards/tidewater/jobs/123?pay_transparency=true&questions=true" {
 		t.Errorf("request %v", s.hits)

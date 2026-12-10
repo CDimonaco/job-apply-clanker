@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 )
 
 const ashbyFormQuery = `query ApiJobPosting($organizationHostedJobsPageName: String!, $jobPostingId: String!) {
@@ -70,7 +71,7 @@ func (c *Client) formAshby(ctx context.Context, org, ref string) (Form, error) {
 	if p := r.Data.JobPosting; p != nil && p.ApplicationForm != nil {
 		for _, sec := range p.ApplicationForm.Sections {
 			title := plain(sec.Title)
-			f.Texts = append(f.Texts, title, helpText(sec.DescriptionHTML))
+			f.Texts = append(f.Texts, title, html.UnescapeString(sec.DescriptionHTML))
 			for _, e := range sec.FieldEntries {
 				if e.Field == nil || e.Field.IsDeactivated {
 					continue
@@ -84,7 +85,7 @@ func (c *Client) formAshby(ctx context.Context, org, ref string) (Form, error) {
 					ID: e.Field.Path, Section: title, Text: text, Help: helpText(e.DescriptionHTML),
 					Kind: f.kindOf("ashby", e.Field.Type, text), ATSKind: e.Field.Type,
 					Fields: []string{}, Options: orEmpty(options), Required: e.IsRequired,
-				})
+				}, e.DescriptionHTML)
 			}
 		}
 	}

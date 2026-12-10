@@ -52,12 +52,13 @@ func (f *Form) kindOf(ats, atsKind, text string) string {
 	return "text"
 }
 
-// add keeps a question and its texts. An empty text becomes the id.
-func (f *Form) add(q Question) {
+// add keeps a question and its texts. An empty text becomes the id. The help
+// text is searched as the ATS serves it, because markup can hide instructions.
+func (f *Form) add(q Question, rawHelp string) {
 	if q.Text == "" {
 		q.Text = q.ID
 	}
-	f.Texts = append(f.Texts, q.Text, q.Help)
+	f.Texts = append(f.Texts, q.Text, html.UnescapeString(rawHelp))
 	f.Texts = append(f.Texts, q.Options...)
 	f.Questions = append(f.Questions, q)
 }

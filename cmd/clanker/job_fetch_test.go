@@ -21,6 +21,7 @@ type world struct {
 	ashby      map[string]string // board -> JSON
 	greenhouse map[string]string // "board/id" -> JSON; "board/" -> board JSON
 	lever      map[string]string // "board/id" -> JSON; "board" -> list JSON
+	ashbyForm  map[string]string // jobPostingId -> GraphQL answer
 	status     map[string]int    // path -> forced status
 	hits       []string
 	onRequest  func(path string)
@@ -41,6 +42,12 @@ func (w *world) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 	var body string
 	var ok bool
 	switch parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/"); {
+	case r.URL.Path == "/api/non-user-graphql":
+		var in struct {
+			Variables map[string]string `json:"variables"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&in)
+		body, ok = w.ashbyForm[in.Variables["jobPostingId"]]
 	case len(parts) == 3 && parts[0] == "posting-api":
 		body, ok = w.ashby[parts[2]]
 	case len(parts) >= 3 && parts[0] == "v1" && parts[1] == "boards":
