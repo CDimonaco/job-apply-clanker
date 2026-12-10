@@ -252,3 +252,35 @@ func TestSkillsNameOnlyRealCommandsAndFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestJobApplySkillDrivesTheReviewPage(t *testing.T) {
+	data, err := fs.ReadFile(assets.Assets, "skills/job-apply/SKILL.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	skill := string(data)
+	var table string
+	for _, line := range strings.Split(skill, "\n") {
+		if strings.HasPrefix(line, "| `clanker apply state") {
+			table = line
+		}
+	}
+	if table == "" {
+		t.Error("the commands table has no row for clanker apply state")
+	}
+	for _, want := range []string{
+		"clanker apply state <id> drafting",
+		"clanker apply state <id> ready --json",
+		"review_url",
+		"clanker events --wait",
+		"apply.approved",
+		"apply.changes_requested",
+		"feedback",
+		"cv.base_updated",
+		`clanker apply state <id> manual --reason`,
+	} {
+		if !strings.Contains(skill, want) {
+			t.Errorf("the job-apply skill does not mention %q", want)
+		}
+	}
+}
