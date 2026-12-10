@@ -33,6 +33,15 @@ func newJobCmd(a *app) *cobra.Command {
 	return cmd
 }
 
+// truncate cuts s to at most n runes, ending in an ellipsis when it cuts.
+func truncate(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return string(r[:n-1]) + "…"
+}
+
 type listItem struct {
 	ID        string     `json:"id"`
 	Company   string     `json:"company"`
@@ -122,8 +131,8 @@ func newJobListCmd(a *app) *cobra.Command {
 				tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
 				_, _ = fmt.Fprintln(tw, "ID\tCOMPANY\tTITLE\tLOCATIONS\tRANGE\tSTATUS\tFLAGS")
 				for _, it := range items {
-					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.ID, it.Company, it.Title,
-						strings.Join(it.Locations, " "), it.Comp.Raw, it.Status, it.flags())
+					_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", it.ID, truncate(it.Company, 24), truncate(it.Title, 48),
+						truncate(strings.Join(it.Locations, " "), 30), it.Comp.Raw, it.Status, it.flags())
 				}
 				return tw.Flush()
 			})

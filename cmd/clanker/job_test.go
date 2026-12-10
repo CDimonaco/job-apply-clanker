@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
@@ -138,6 +139,44 @@ func TestJobListOpen(t *testing.T) {
 	}
 	if got := listIDs(t, dir, "--open", "--country", "EMEA"); slices.Contains(got, id) || len(got) != 2 {
 		t.Errorf("--open with --country: %v", got)
+	}
+}
+
+func TestTruncate(t *testing.T) {
+	tests := []struct {
+		in   string
+		n    int
+		want string
+	}{
+		{"short", 10, "short"},
+		{"exactly10!", 10, "exactly10!"},
+		{"eleven char", 10, "eleven ch…"},
+		{"ÅÄÖ日本語テスト株式会社", 6, "ÅÄÖ日本…"},
+		{"", 3, ""},
+	}
+	for _, tt := range tests {
+		got := truncate(tt.in, tt.n)
+		if got != tt.want || !utf8.ValidString(got) || utf8.RuneCountInString(got) > tt.n {
+			t.Errorf("truncate(%q, %d) = %q, want %q", tt.in, tt.n, got, tt.want)
+		}
+	}
+}
+
+func TestJobListTableTruncates(t *testing.T) {
+	dir := seeded(t)
+	long := strings.Repeat("Ü", 60)
+	if r := clanker(t, dir, "job", "company", "kestrel-backend-engineer", long); r.code != exitOK {
+		t.Fatalf("%+v", r)
+	}
+	r := clanker(t, dir, "job", "list")
+	if !strings.Contains(r.stdout, strings.Repeat("Ü", 23)+"…") || strings.Contains(r.stdout, strings.Repeat("Ü", 24)) {
+		t.Errorf("company not cut at 24 runes:\n%s", r.stdout)
+	}
+	if !strings.Contains(r.stdout, "kestrel-backend-engineer") {
+		t.Errorf("id was cut:\n%s", r.stdout)
+	}
+	if got := listIDs(t, dir, "--company", long); len(got) != 1 {
+		t.Errorf("json keeps the full company: %v", got)
 	}
 }
 
