@@ -106,4 +106,8 @@ The page lists the base files with modification times, shows `base.md` in `<pre>
 
 ## Deviations
 
-None yet.
+- Usage errors of `clanker apply state` exit 64, the repo's `exitUsage`, not 2 as contracts/cli.md says: 2 is the timeout code of `events --wait`, and every other command already uses 64.
+- R1: the person's two moves (approved, changes_requested, only from ready) live in `job.SetApplyStateByPerson`, next to `SetApplyState` in internal/job/apply.go, so the agent function cannot be called with a UI state. The table is unchanged. An old `requested` state is treated as no state.
+- R5: `answers.Parse` also refuses an empty or repeated question id and an unknown kind, so `apply state ready` catches those agent mistakes too.
+- R6: a decision body over 256 KiB answers 400 with the other body errors, not 413. The page sends only the answers the person touched, so an answer the page cannot show as a control (a list given to a single choice) is never rewritten by an untouched save. A submitted list for a non-multichoice question, or a string for a multichoice, is refused with 400.
+- R10: an empty upload is refused (400), so a mistaken click cannot replace the base CV with nothing.
