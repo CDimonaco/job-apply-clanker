@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"syscall"
 )
 
 const serverFile = "server.json"
@@ -60,10 +59,4 @@ func (w *Workspace) RemoveServerInfo() error {
 }
 
 // Live reports whether the process that wrote the info still runs.
-func (si ServerInfo) Live() bool {
-	if si.PID <= 0 {
-		return false
-	}
-	err := syscall.Kill(si.PID, 0)
-	return err == nil || errors.Is(err, syscall.EPERM)
-}
+func (si ServerInfo) Live() bool { return pidLive(si.PID) }
