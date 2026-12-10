@@ -91,7 +91,7 @@ func TestListenerNamesTheJobBeingPrepared(t *testing.T) {
 	s := newServer(t, ws)
 	j, _, _ := ws.ReadJob(applyJob)
 	want := " (preparing " + j.Company + ", " + j.Title + ")"
-	if got := s.listener(); got.Text != wantNobody+want {
+	if got := s.listener(); got.Text != wantNobody {
 		t.Errorf("none: %q", got.Text)
 	}
 	if err := ws.ClaimListener(os.Getpid(), testNow()); err != nil {

@@ -35,7 +35,7 @@ func (s *Server) listener() listenerView {
 			v = listenerView{State: "between", Text: textListening}
 		}
 	}
-	if drafting := s.drafting(); drafting != "" {
+	if drafting := s.drafting(); drafting != "" && v.State != "none" {
 		v.Text += " (preparing " + drafting + ")"
 	}
 	return v

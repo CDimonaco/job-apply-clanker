@@ -70,8 +70,11 @@ func newRowView(j job.Job) rowView {
 	v.CannotApply = job.CanRequestApply(j)
 	v.ApplyState = applyState(j)
 	v.ApplyLabel = applyLabels[v.ApplyState]
-	if v.ApplyState == "manual" {
+	switch v.ApplyState {
+	case "manual":
 		v.ApplyReason = j.Apply.Feedback
+	case "requested":
+		v.ApplyReason = j.Apply.Note
 	}
 	if len(j.Locations) > 0 {
 		v.FirstLocation = j.Locations[0]

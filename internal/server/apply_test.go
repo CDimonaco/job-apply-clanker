@@ -60,6 +60,12 @@ func TestApplyRequest(t *testing.T) {
 	if !strings.HasPrefix(body, `<tr id="job-`+applyJob+`"`) || !strings.Contains(body, "waiting for the agent") {
 		t.Errorf("not the updated row: %s", body)
 	}
+	if !strings.Contains(body, `title="stress the Go work">waiting for the agent`) {
+		t.Errorf("the label does not carry the note: %s", body)
+	}
+	if page := s.do(t, req{path: "/jobs/" + applyJob}).Body.String(); !strings.Contains(page, "Note for the agent: stress the Go work") {
+		t.Error("the job page does not show the note")
+	}
 	j, _, _ := ws.ReadJob(applyJob)
 	if j.Apply == nil || j.Apply.State != "requested" || j.Apply.Note != "stress the Go work" || j.Apply.RequestedAt != "2026-12-02T10:00:00Z" {
 		t.Errorf("apply block: %+v", j.Apply)
