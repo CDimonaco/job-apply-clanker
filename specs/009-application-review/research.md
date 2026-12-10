@@ -111,3 +111,9 @@ The page lists the base files with modification times, shows `base.md` in `<pre>
 - R5: `answers.Parse` also refuses an empty or repeated question id and an unknown kind, so `apply state ready` catches those agent mistakes too.
 - R6: a decision body over 256 KiB answers 400 with the other body errors, not 413. The page sends only the answers the person touched, so an answer the page cannot show as a control (a list given to a single choice) is never rewritten by an untouched save. A submitted list for a non-multichoice question, or a string for a multichoice, is refused with 400.
 - R10: an empty upload is refused (400), so a mistaken click cannot replace the base CV with nothing.
+
+## Review (2026-12-10)
+
+- `make lint test build` green; CI green on every push.
+- Mutation checks, 23 of 23 killed: three cells of the R1 table (ready to approved by the agent, approved from drafting by the person, manual to ready); the R2 manual exception; the answers version check; the approval problems; the empty-comment check; `by: person` on changed answers; the unchanged-answer skip; the preview CSP header; `O_NOFOLLOW` on application files; the `next` id check and its `^` anchor; the md NUL check, the docx `word/document.xml` check, the pdf signature; the move of the previous base CV and the collision suffix; choice outside options and list for a single choice in `Problem`; the `agent_trap` refusal, the answers parse before ready and the live check of `apply state`.
+- `review.js` and `cv.js` read by hand (buttons are `type="button"`, only touched answers are sent, the form keeps its values on error); not exercised in a browser by the implementer or the reviewer.
