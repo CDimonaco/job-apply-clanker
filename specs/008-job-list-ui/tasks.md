@@ -44,7 +44,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 6: Polish
 
-- [ ] T020 [P] docs/design.md and README.md per research R13
+- [x] T020 [P] docs/design.md and README.md per research R13
 - [ ] T021 Run `make lint test build`
 - [ ] T022 (reviewer) Quickstart checks 1 to 9 in a throwaway workspace; SC-001 measured with 250 fictional jobs (time of `computeView` plus DOM update per keystroke), result written in research.md; mutation checks on `Expand`, the visibility rule, the DISCARDED reason check and the application file filter
 

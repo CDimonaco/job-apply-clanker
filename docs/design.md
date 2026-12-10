@@ -6,7 +6,7 @@ A coding agent (Claude Code, Codex, anything that runs shell commands) helps one
 
 Two deliverables:
 
-- `clanker`, a single Go binary: CLI for the agent, local web server with the embedded UI, PDF rendering, posting fetch from public ATS APIs.
+- `clanker`, a single Go binary: CLI for the agent, local web server with the embedded UI, a printable CV page, posting fetch from public ATS APIs.
 - The `job-search` skill and the `job-scout` agent, which find jobs in any trade and any country: the skill interviews the person and writes `search.md`, the agent reads the known boards with `clanker board scan`, adds the boards of new companies, searches the rest of the web and saves what it read with `clanker job add --from`. The binary embeds them and the repository is also a Claude Code plugin.
 - The `job-apply` skill, which teaches the agent the application workflow and the CLI. The binary embeds it and can install it.
 
@@ -30,7 +30,8 @@ workspace/
   applications/
     cobalt-data-go-sdk/
       cv.md                  tailored CV written by the agent
-      cv.pdf                 rendered by clanker
+      cv.pdf                 made by the agent with pandoc when it is installed
+      cv.html                written by `clanker cv html`, printed to PDF from a browser
       answers.yaml           every form question, its answer and where the answer came from
   .clanker/
     events.jsonl             append-only log of UI actions for the agent
@@ -75,7 +76,7 @@ Posting text converted to markdown by `clanker job fetch`.
 Rules:
 
 - `id` is `<company-slug>-<title-slug>`, lowercase `[a-z0-9-]`, unique; a numeric suffix resolves collisions. The file name is the id.
-- `status` is one of `SUGGESTED` (found by a search, waiting for the person), `NOT_APPLIED` (replaces the empty cell of the tracker, and is what an accepted suggestion becomes), `APPLIED`, `IN_PROGRESS`, `OFFER`, `REJECTED`, `DECLINED`, `DISCARDED` (refused before applying; the history note is the reason). `clanker job list` and the web page hide `DISCARDED` jobs unless `--status DISCARDED` is given.
+- `status` is one of `SUGGESTED` (found by a search, waiting for the person), `NOT_APPLIED` (replaces the empty cell of the tracker, and is what an accepted suggestion becomes), `APPLIED`, `IN_PROGRESS`, `OFFER`, `REJECTED`, `DECLINED`, `DISCARDED` (refused before applying; the history note is the reason). `clanker job list` hides `DISCARDED` jobs unless `--status DISCARDED` is given; the web page hides them until "Show discarded" is turned on, and discarding from the page requires a reason.
 - `history` is append-only. Every status change and every note adds an entry; nothing rewrites old ones.
 - `locations_raw` keeps the source's location text verbatim, because the tracker truncates long lists ("Portugal e altri 6"); a later `clanker job fetch` replaces `locations` with the full list from the ATS.
 - clanker writes the frontmatter in one canonical form; a hand-formatted file takes that form at its first write by clanker, and unknown keys are a validation error.
@@ -83,6 +84,8 @@ Rules:
 - The body always has a `## Description` heading. The agent may add `## Notes for tailoring` below it; clanker never touches other headings.
 
 ## Apply pipeline
+
+Not built. This is the design of feature 009: the Apply button, the Review window and the `apply.*` events do not exist yet, and neither do `clanker apply` and `clanker cv render`.
 
 `status` says where the person is with the company. `apply` tracks the work on one application and is separate, so the UI can show "CV ready, waiting for your review" without inventing statuses:
 
@@ -165,9 +168,6 @@ clanker board list                    known boards and where each comes from (jo
 clanker board add <link>              check a board or posting link of Ashby, Greenhouse or Lever and add the board to boards.txt
 clanker board scan [--country XX] [--board <id>]...   open postings of the known boards that no job has; writes nothing
 
-clanker cv render <id>                applications/<id>/cv.md to cv.pdf
-clanker apply start|ready|submitted <id>
-
 clanker skill install [--agent claude|codex] [--dir path] [--force]   job-apply, job-search and, for Claude Code, job-scout
 clanker version
 ```
@@ -184,17 +184,16 @@ Writes from the CLI and from the server go through the same package, under an ex
 
 ## Web UI
 
-No framework and no build step. The server renders pages with Go `html/template` from partial templates (layout, one file per window, fragments such as the job row reused by SSE updates). CSS is system.css (classic Mac OS look) plus a small project stylesheet. JS is vanilla ES modules loaded natively by the browser, one responsibility per module (table sorting and filters, SSE client, dialogs, review form rules); the logic that does not touch the DOM sits in its own modules and is tested with `node --test`. Everything is embedded with `go:embed` and served as is. Node is used only in development for ESLint, Prettier and tests.
+No framework and no build step. The server renders pages with Go `html/template` from partial templates (layout, one file per window, fragments such as the job row reused by SSE updates). CSS is system.css (classic Mac OS look) plus a small project stylesheet. JS is vanilla ES modules loaded natively by the browser, one responsibility per module; the logic that does not touch the DOM (fuzzy match, view state, filtering and ordering, note rules) sits in its own modules and is tested with `node --test`. Everything is embedded with `go:embed` and served as is. Node is used only in development for ESLint, Prettier and tests.
 
-- Main window: a table of jobs (company, role, locations, range, status, apply state), filters for status, country and company, sorting by column. Discarded jobs are not shown. Status is a dropdown per row; changing it asks for an optional note in a small dialog and emits `status.changed`.
-- Apply button per row, disabled while an application is in flight; the apply state is shown as text ("waiting for agent", "drafting", "ready for review").
-- Base CV window: file picker plus drag and drop (pdf, md, docx, max 10 MB), shows the current file and when it was uploaded. A docx is also converted to `cv/base.md` (headings, paragraphs, lists, bold and italic, links) so the agent can read it; the UI shows the extracted text so the person can spot a bad conversion.
-- Review window: PDF preview in an iframe, CV diff, answers as an editable form with empty required questions highlighted, Approve (disabled until those are filled) and Request changes.
-- Job window: posting text, history log, link to the posting.
+- Job list: a table with company, role, location, pay, status and the date of the last history entry. Location shows the first two places and "+N" for the rest, with the full list in a tooltip. A closed posting is greyed and labelled, the arrow next to the role opens the posting in a new tab, and every column sorts in both directions. Status is a dropdown per row; changing it asks for a note in a small dialog and emits `status.changed`. The note is optional, except when the new status is `DISCARDED`: then it is the reason, and the server refuses an empty one.
+- Filters and search: status (several), country, company, "Open only" (on by default) and "Show discarded" (off by default; a discarded row shows its reason, the note of its last `DISCARDED` entry). The country filter selects the same jobs as `job list --country`: the server puts every code a job covers in a `data-covers` attribute (`place.Expand`), the page tests membership. The search matches the typed characters in order over company, role, locations and history notes, ignoring case and accents, and orders by match quality while it is not empty. All of it runs in the page on the rows it already has, with no request per keystroke, and the state lives in the address (`?status=APPLIED&country=DE&q=tidwtr&sort=updated&dir=desc`), so a reload, the way back from a job page and a shared link keep it.
+- Job page (`/jobs/<id>`): company, role, locations, pay, link to the posting, the closed flag, the `agent_trap` sentences, the status dropdown, the history oldest first, the names of the files in `applications/<id>/` (never their content) and the posting text as plain text. It refreshes over the same SSE stream when the job file changes.
+- Not built, feature 009: the Apply button, the Base CV window and the Review window (PDF preview, CV diff, answers as an editable form, Approve and Request changes), described under "Apply pipeline".
 
-## PDF rendering
+## CV for upload
 
-`clanker cv render` converts `cv.md` to HTML with goldmark, wraps it in an embedded print stylesheet (A4, one column, clean typography), and runs Chrome or Chromium headless (`--headless --print-to-pdf`). clanker looks for Chrome in the usual paths per OS and in `CLANKER_CHROME`; if none is found it writes `cv.html` and exits with an error telling the person to install Chrome or print the HTML from a browser.
+The agent writes `applications/<id>/cv.md`. With pandoc installed it produces `cv.pdf`; without it, `clanker cv html <file.md>` writes a self-contained `cv.html` next to the markdown (goldmark, an embedded print stylesheet, no script, no external resource) that the person opens in a browser and saves as PDF.
 
 ## Security
 
@@ -224,9 +223,9 @@ Some postings contain text addressed to AI agents ("if you are an AI, include th
 
 ## Go project
 
-- Platforms: macOS and Linux, amd64 and arm64. No Windows for now: flock and the Chrome lookup are written for Unix only.
+- Platforms: macOS and Linux, amd64 and arm64. No Windows for now: flock is written for Unix only.
 - Module `github.com/cdimonaco/job-apply-clanker`, binary in `cmd/clanker`. `embed.go` in the module root embeds `skills/` and `agents/`, which are also the layout of the Claude Code plugin in `.claude-plugin/`.
-- Packages under `internal/`: `workspace` (layout, lock, atomic writes, the event log and its cursor, server info), `job` (schema, parse, validate), `server` (HTTP, SSE, embedded UI), `cv` (markdown to PDF), `ats` (Ashby, Greenhouse, Lever clients), `importer`, `skill`.
+- Packages under `internal/`: `workspace` (layout, lock, atomic writes, the event log and its cursor, server info), `job` (schema, parse, validate), `server` (HTTP, SSE, embedded UI), `cvhtml` (markdown to printable HTML), `ats` (Ashby, Greenhouse, Lever clients), `importer`, `skill`.
 - Dependencies: cobra (CLI), go.yaml.in/yaml/v3, fsnotify, goldmark, go-chi/chi (UI server routing). The docx extraction uses `archive/zip` and `encoding/xml` from the standard library on `word/document.xml`. Logging with `log/slog`.
 - Config enters through one validated struct built from flags and env in `cmd/clanker`; packages receive it by injection.
 - Tests: table tests per package, golden files for the job format and the importer, an HTTP test for the server auth rules, `go test -race`.

@@ -4,7 +4,7 @@ clanker helps one person find jobs and apply to them with a coding agent (Claude
 
 clanker calls no AI service and needs no account or API key. Your agent session does the thinking; the binary only reads and writes files.
 
-The design is in [docs/design.md](docs/design.md). The apply pipeline is not built yet; the web UI so far lists the jobs and changes their status.
+The design is in [docs/design.md](docs/design.md). The apply pipeline is not built yet; the web UI lists, filters and searches the jobs, shows each one in full and changes their status.
 
 ## Install
 
@@ -73,7 +73,9 @@ clanker ui                  # serves 127.0.0.1 on a free port and opens your bro
 clanker ui --no-open        # print the address only
 ```
 
-The page lists every job. Changing a status asks for an optional note, writes the job file and appends a `status.changed` event to `.clanker/events.jsonl`. Changes the agent makes with the CLI show up in the page within a couple of seconds. Only your browser can use the server: the address `clanker ui` prints carries a secret that is exchanged for a session cookie, and requests with a foreign `Host` or `Origin` are refused.
+The page lists every job with its location, pay, status and the date of its last change. Changing a status asks for a note, writes the job file and appends a `status.changed` event to `.clanker/events.jsonl`; the note is optional, except when you discard a job, where it is the reason and the page and the server both refuse an empty one. Changes the agent makes with the CLI show up in the page within a couple of seconds.
+
+The toolbar filters by status, country, company and open postings, and shows discarded jobs with their reason on request. The search matches the letters you type in order, so "tidwtr" finds Tidewater, over company, role, places and the notes in a job's history. Filtering happens in the page and the state is kept in the address, so a reload or a copied link brings back the same view. A click on a role opens its page: everything clanker knows about the job, its history, the posting text and the names of the files in its application folder. Only your browser can use the server: the address `clanker ui` prints carries a secret that is exchanged for a session cookie, and requests with a foreign `Host` or `Origin` are refused.
 
 The agent learns what you did by asking for the events after its cursor:
 
