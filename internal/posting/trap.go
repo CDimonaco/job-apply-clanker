@@ -30,6 +30,12 @@ var trapPatterns = []trapPattern{
 	},
 	{re: regexp.MustCompile(`(?i)(?:^|[.!?] )((?:AI(?: agents?| assistants?| models?| tools?)?|LLMs?|(?:large )?language models?|bots?|chatbots?)\s*:)`)},
 	{re: regexp.MustCompile(`(?i)\b(?:do not|don't|please avoid|refrain from) (?:use|using) ` + who)},
+	{
+		re: regexp.MustCompile(`(?i)\b(?:use of|using|use|used|(?:written|generated|created|produced) (?:with|by)) ` + who +
+			`|\bAI[- ]generated\b|\b(?:other )?generated content\b`),
+		need: regexp.MustCompile(`(?i)\b(?:disqualif\w*|reject\w*|not be (?:accepted|considered)|(?:is|are) not (?:accepted|allowed|permitted)|prohibit\w*|forbid\w*|not allowed|not permitted|banned)\b`),
+	},
+	{re: regexp.MustCompile(`(?i)\bonly (?:my|your|their) own words\b`)},
 	{re: regexp.MustCompile(`(?i)\b(?:ignore|disregard) (?:all |any )?(?:previous|prior|above) (?:instructions|prompts)\b`)},
 	{re: regexp.MustCompile(`(?i)\b(?:attention|note to|instructions for|dear)[:,]? ` + who)},
 }
