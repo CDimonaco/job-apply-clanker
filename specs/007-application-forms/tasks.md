@@ -11,6 +11,6 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 - [x] T005 Add goldmark (go.mod, reason in research R5) and `internal/cvhtml.Render` (R5): Linkify, raw HTML omitted, `javascript:` dropped, CSP meta, lang, title fallback, no script tag; tests on output strings
 - [x] T006 `clanker cv html <file.md> [--lang]` (contracts/cli.md): path rules (suffix, regular file, 1 MiB, inside the workspace after symlinks), atomic write under the lock; tests for each refusal including a symlink pointing outside and `../`
 - [x] T007 Update skills/job-apply/SKILL.md (contracts/cli.md "Skill job-apply") and the skill drift tests
-- [ ] T008 Update README.md and docs/design.md (commands list, job-apply flow)
+- [x] T008 Update README.md and docs/design.md (commands list, job-apply flow)
 - [ ] T009 Run `make lint test build`
 - [ ] T010 (reviewer) Quickstart checks 1 to 7 on a copy of the real workspace; write the R4 counts in research.md

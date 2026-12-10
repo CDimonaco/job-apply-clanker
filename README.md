@@ -34,6 +34,8 @@ clanker job list --country IT --status NOT_APPLIED
 clanker job status cobalt-data-go-sdk APPLIED --note "applied via Ashby"
 clanker job note cobalt-data-go-sdk "recruiter call on the 12th"
 clanker job fetch --all               # posting text, full locations, pay and closed flag from the ATS
+clanker job form cobalt-data-go-sdk   # the questions of the application form (Ashby and Greenhouse)
+clanker cv html applications/cobalt-data-go-sdk/cv.md   # a printable cv.html, to save as PDF without pandoc
 clanker job add https://jobs.ashbyhq.com/cobalt-data/<posting-id>
 clanker validate
 clanker job add --from postings.json  # postings an agent read on any site (JSON on a file or on stdin with -)
@@ -47,6 +49,8 @@ Every command takes `--workspace <dir>` (or `CLANKER_WORKSPACE`) and `--json`. W
 The tracker that `import` reads is a markdown table with the columns `Azienda | Fonte | Ruolo | Dove | IT | Range | Link | STATUS | Note`. Rows that already have a job file are skipped, so running the import twice is safe. When the tracker shortens a location list (for example "Portugal e altri 6"), the import prints a warning and keeps the original text in `locations_raw`.
 
 `job fetch` and `job add` read the public Ashby, Greenhouse and Lever APIs (no key, no account) and send nothing but a generic `clanker` user agent. `job fetch <id>... | --all` refreshes the description, locations, pay, `closed` and `agent_trap`, and touches nothing else in the file. A posting that is gone from a board that still answers is marked `closed`; the status never changes. Sentences that speak to AI agents or ban the use of AI, found in the posting, its HTML comments and attributes, and the Greenhouse form questions, are stored in `agent_trap` and shown in the FLAGS column of `job list`, so you can write those applications by hand. Other sites (Workday and others) are reported as unsupported.
+
+`job form <id>` reads the application form of a job on Ashby or Greenhouse and prints every question in the order of the form: id, text, help text, kind (`text`, `textarea`, `choice`, `multichoice`, `boolean`, `file`), options and whether it is required. It writes nothing. It exits 1 with a `status` of `closed`, `unsupported` (Lever and other sites, whose forms have no public API) or `failed`, and reports `agent_trap` for the questions, help texts and option labels it read. `cv html <file.md>` writes a self-contained `<file>.html` next to a CV in markdown, with print styles and no script, for people without pandoc: open it in a browser and save it as PDF. The file must be a markdown file of at most 1 MiB inside the workspace.
 
 ## Finding jobs
 
