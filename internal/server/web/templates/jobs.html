@@ -7,6 +7,30 @@
 <div class="window-pane">
 <p id="offline" class="notice" role="status" hidden>Offline, reconnecting...</p>
 <p id="skipped" class="notice" role="status"{{if not .Skipped}} hidden{{end}}><span id="skipped-count">{{.Skipped}}</span> job file(s) could not be read and are not shown. Run "clanker validate" to see why.</p>
+<div class="toolbar">
+<div class="toolbar-row">
+<input type="search" id="search" placeholder="Search company, role, place, notes" aria-label="Search" autocomplete="off" autofocus>
+<select id="country-filter" aria-label="Country">
+<option value="">Any country</option>
+<option value="EU">EU</option>
+<option value="EMEA">EMEA</option>
+<option value="AMER">AMER</option>
+<option value="GLOBAL">GLOBAL</option>
+{{range .Countries}}<option value="{{.Code}}">{{.Name}}</option>
+{{end}}</select>
+<select id="company-filter" aria-label="Company">
+<option value="">Any company</option>
+</select>
+<label><input type="checkbox" id="open-only" checked> Open only</label>
+<label><input type="checkbox" id="show-discarded"> Show discarded</label>
+<button type="button" id="clear-filters" class="btn">Clear filters</button>
+<span id="count" role="status"></span>
+</div>
+<fieldset class="status-filters"><legend>Status</legend>
+{{range .FilterStatuses}}<label><input type="checkbox" name="status" value="{{.}}"> {{.}}</label>
+{{end}}</fieldset>
+</div>
+<p id="empty" class="notice" role="status" hidden>No job matches these filters. <button type="button" class="btn clear-filters">Clear filters</button></p>
 <table id="jobs-table">
 <thead><tr>
 <th data-sort="company"><button type="button" class="sort">Company</button></th>

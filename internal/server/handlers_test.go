@@ -499,3 +499,43 @@ func TestPageEscapesHistoryNotesInSearchData(t *testing.T) {
 		}
 	}
 }
+
+func TestPageHasTheToolbar(t *testing.T) {
+	s := newServer(t, seeded(t))
+	body := s.do(t, req{path: "/"}).Body.String()
+	for _, want := range []string{
+		`<input type="search" id="search"`,
+		`id="country-filter"`,
+		`<option value="">Any country</option>`,
+		`<option value="EU">`, `<option value="EMEA">`, `<option value="AMER">`, `<option value="GLOBAL">`,
+		`<option value="DE">Germany</option>`,
+		`<option value="CI">Côte d&#39;Ivoire</option>`,
+		`id="company-filter"`,
+		`<input type="checkbox" id="open-only" checked>`,
+		`<input type="checkbox" id="show-discarded">`,
+		`id="clear-filters"`,
+		`id="count"`,
+		`id="empty"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("toolbar lacks %q", want)
+		}
+	}
+	boxes := regexp.MustCompile(`<input type="checkbox" name="status" value="([A-Z_]+)"`).FindAllStringSubmatch(body, -1)
+	var got []string
+	for _, m := range boxes {
+		got = append(got, m[1])
+	}
+	if want := "SUGGESTED NOT_APPLIED APPLIED IN_PROGRESS OFFER REJECTED DECLINED"; strings.Join(got, " ") != want {
+		t.Errorf("status checkboxes %v, want %s", got, want)
+	}
+	if !strings.Contains(body, `id="empty" class="notice" role="status" hidden`) {
+		t.Error("empty notice should be hidden")
+	}
+	if strings.Count(body, `<option value="`) < 249+4+1 {
+		t.Error("country options missing")
+	}
+	if strings.Index(body, `value="AT">Austria`) > strings.Index(body, `value="DE">Germany`) {
+		t.Error("countries are not sorted by name")
+	}
+}

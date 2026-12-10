@@ -91,9 +91,14 @@ func locationShort(locations []string) string {
 	return fmt.Sprintf("%s, %s +%d", locations[0], locations[1], len(locations)-2)
 }
 
+var filterStatuses = slices.DeleteFunc(slices.Clone(job.Statuses), func(s job.Status) bool { return s == job.Discarded })
+
 type pageData struct {
-	Rows    []rowView
-	Skipped int
+	Rows      []rowView
+	Skipped   int
+	Countries []place.Country
+	// FilterStatuses are the statuses of the filter row; DISCARDED has its own toggle.
+	FilterStatuses []job.Status
 }
 
 func parseTemplates() (*template.Template, error) {
@@ -115,7 +120,7 @@ func loadRows(ws *workspace.Workspace, log *slog.Logger) (pageData, error) {
 	if err != nil {
 		return pageData{}, err
 	}
-	data := pageData{Rows: []rowView{}}
+	data := pageData{Rows: []rowView{}, Countries: place.Countries(), FilterStatuses: filterStatuses}
 	for _, id := range ids {
 		j, _, err := ws.ReadJob(id)
 		if err != nil {

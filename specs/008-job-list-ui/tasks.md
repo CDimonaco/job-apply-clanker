@@ -26,8 +26,8 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 **Independent test**: the pure tests of T004 to T006 plus a handler test for the toolbar.
 
-- [ ] T011 [US2] Handler test: `GET /` renders the toolbar (search, status checkboxes without DISCARDED, country select with Any, the four regions and the ISO countries by name, Open only checked, Show discarded unchecked, Clear filters), the empty notice hidden, and the counter
-- [ ] T012 [US2] Toolbar in internal/server/web/templates/jobs.html (research R12) with the country options from `place.Countries()` passed by internal/server/render.go
+- [x] T011 [US2] Handler test: `GET /` renders the toolbar (search, status checkboxes without DISCARDED, country select with Any, the four regions and the ISO countries by name, Open only checked, Show discarded unchecked, Clear filters), the empty notice hidden, and the counter
+- [x] T012 [US2] Toolbar in internal/server/web/templates/jobs.html (research R12) with the country options from `place.Countries()` passed by internal/server/render.go
 - [ ] T013 [US2] DOM module internal/server/web/static/js/filters.js: read the rows' data attributes, fill the company select from distinct companies, read state from `location.search`, apply `computeView` (hide and reorder rows, counter "N of M jobs", empty notice), write state with `history.replaceState` on every change, Clear filters resets to defaults; main.js calls it on load and from the live and status callbacks
 
 ## Phase 4: User Story 3 - Discarded jobs and why (P2)
