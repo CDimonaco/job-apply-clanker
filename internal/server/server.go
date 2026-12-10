@@ -130,6 +130,8 @@ func (s *Server) routes() http.Handler {
 		r.Use(s.sessionGuard)
 		r.Get("/", s.handlePage)
 		r.Get("/rows", s.handleRows)
+		r.Get("/jobs/{id}", s.handleJob)
+		r.Get("/jobs/{id}/view", s.handleJobView)
 		r.Get("/stream", s.handleStream)
 		r.Method(http.MethodGet, "/static/*", s.static)
 		r.With(s.originGuard).Post("/jobs/{id}/status", s.handleStatus)

@@ -1,0 +1,39 @@
+{{define "job-page"}}<div class="window page">
+<div class="title-bar"><h1 class="title">Job</h1></div>
+<div class="window-pane">
+<p id="offline" class="notice" role="status" hidden>Offline, reconnecting...</p>
+<p><a id="back" href="/">Back to the list</a></p>
+<main id="job-view" data-id="{{.ID}}">{{template "job-view" .}}</main>
+</div>
+</div>
+{{end}}
+
+{{define "job-view"}}{{if .Notice}}<p class="notice" role="alert">{{.Notice}}</p>{{else}}<h2>{{.Row.Title}}{{if .Row.Closed}} <span class="label">closed</span>{{end}}</h2>
+<p class="job-company">{{.Row.Company}}</p>
+{{if .AgentTrap}}<div class="notice" role="note">
+<p>This posting holds text aimed at AI agents:</p>
+<ul>{{range .AgentTrap}}<li>{{.}}</li>{{end}}</ul>
+</div>
+{{end}}<dl class="facts">
+<dt>Status</dt><dd>{{template "status-select" .Row}}</dd>
+<dt>Locations</dt><dd>{{.Row.LocationFull}}</dd>
+<dt>Pay</dt><dd>{{.Row.Pay}}</dd>
+<dt>Remote</dt><dd>{{.Remote}}</dd>
+<dt>Source</dt><dd>{{.Source}}, {{.ATS}}</dd>
+<dt>First seen</dt><dd>{{.FirstSeen}}</dd>
+<dt>Last seen</dt><dd>{{.LastSeen}}</dd>
+<dt>Posting</dt><dd>{{if .Row.URL}}<a class="posting-link" href="{{.Row.URL}}" target="_blank" rel="noopener noreferrer">{{.Row.URL}}</a>{{else}}no link{{end}}</dd>
+</dl>
+<h3>History</h3>
+{{if .History}}<table class="history">
+<thead><tr><th>Date</th><th>Status</th><th>Note</th></tr></thead>
+<tbody>
+{{range .History}}<tr><td>{{.At}}</td><td>{{.Status}}</td><td>{{.Note}}</td></tr>
+{{end}}</tbody>
+</table>
+{{else}}<p>No history.</p>
+{{end}}<h3>Application</h3>
+{{if eq .AppState "files"}}{{if .Files}}<ul class="files">{{range .Files}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>The application folder is empty.</p>{{end}}{{else if eq .AppState "none"}}<p>No application prepared yet.</p>{{else}}<p>The application folder cannot be read.</p>{{end}}
+<h3>Posting</h3>
+<pre class="posting">{{.Body}}</pre>
+{{end}}{{end}}

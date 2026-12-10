@@ -19,6 +19,10 @@ import (
 )
 
 func (s *Server) writeHTML(w http.ResponseWriter, name string, data any) {
+	s.writeHTMLStatus(w, http.StatusOK, name, data)
+}
+
+func (s *Server) writeHTMLStatus(w http.ResponseWriter, code int, name string, data any) {
 	body, err := render(s.tmpl, name, data)
 	if err != nil {
 		s.log.Error("render failed", "template", name, "error", err)
@@ -27,6 +31,7 @@ func (s *Server) writeHTML(w http.ResponseWriter, name string, data any) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(code)
 	_, _ = w.Write(body)
 }
 
@@ -48,6 +53,44 @@ func (s *Server) handleRows(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	s.writeHTML(w, "tbody", data)
+}
+
+// jobFor builds the view of one job and the status code its page answers with.
+func (s *Server) jobFor(id string) (jobView, int) {
+	j, body, err := s.ws.ReadJob(id)
+	switch {
+	case errors.Is(err, workspace.ErrJobNotFound):
+		return jobView{ID: id, Notice: "No job with this id"}, http.StatusNotFound
+	case err != nil:
+		s.log.Warn("job file cannot be read", "id", id, "error", err)
+		return jobView{ID: id, Notice: "This job file cannot be read. Run clanker validate to see why."}, http.StatusInternalServerError
+	}
+	files, state := applicationFiles(s.ws, s.log, id)
+	return newJobView(j, body, files, state), http.StatusOK
+}
+
+func (s *Server) handleJob(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	if !job.ValidID(id) {
+		http.Error(w, "invalid job id", http.StatusBadRequest)
+		return
+	}
+	v, code := s.jobFor(id)
+	s.writeHTMLStatus(w, code, "layout", pageData{Job: &v})
+}
+
+func (s *Server) handleJobView(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	if !job.ValidID(id) {
+		http.Error(w, "invalid job id", http.StatusBadRequest)
+		return
+	}
+	v, code := s.jobFor(id)
+	if code != http.StatusOK {
+		http.Error(w, v.Notice, code)
+		return
+	}
+	s.writeHTML(w, "job-view", v)
 }
 
 func staticHandler() (http.Handler, error) {

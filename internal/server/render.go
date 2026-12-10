@@ -2,9 +2,13 @@ package server
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -99,6 +103,8 @@ type pageData struct {
 	Countries []place.Country
 	// FilterStatuses are the statuses of the filter row; DISCARDED has its own toggle.
 	FilterStatuses []job.Status
+	// Job is set on the page of one job; the layout shows it instead of the list.
+	Job *jobView
 }
 
 func parseTemplates() (*template.Template, error) {
@@ -138,4 +144,84 @@ func loadRows(ws *workspace.Workspace, log *slog.Logger) (pageData, error) {
 		return a.SortTitle < b.SortTitle
 	})
 	return data, nil
+}
+
+type historyView struct {
+	At     string
+	Status job.Status
+	Note   string
+}
+
+// Application folder states of a job page.
+const (
+	appFiles      = "files"
+	appNone       = "none"
+	appUnreadable = "unreadable"
+)
+
+// jobView is what the job page needs: the row fields plus everything the job
+// file holds. Notice replaces the content when the job cannot be shown.
+type jobView struct {
+	ID        string
+	Row       rowView
+	Remote    string
+	ATS       string
+	Source    string
+	FirstSeen string
+	LastSeen  string
+	AgentTrap []string
+	History   []historyView
+	Body      string
+	Files     []string
+	AppState  string
+	Notice    string
+}
+
+func newJobView(j job.Job, body string, files []string, appState string) jobView {
+	v := jobView{
+		ID:        j.ID,
+		Row:       newRowView(j),
+		Remote:    j.Remote,
+		ATS:       j.ATS,
+		Source:    j.Source,
+		FirstSeen: string(j.FirstSeen),
+		LastSeen:  string(j.LastSeen),
+		AgentTrap: j.AgentTrap,
+		Body:      strings.TrimSpace(body),
+		Files:     files,
+		AppState:  appState,
+	}
+	for _, h := range j.History {
+		v.History = append(v.History, historyView{At: string(h.At), Status: h.Status, Note: h.Note})
+	}
+	return v
+}
+
+// applicationFiles lists the names of the regular files directly inside
+// applications/<id>/. The folder itself must be a real folder, not a link.
+func applicationFiles(ws *workspace.Workspace, log *slog.Logger, id string) ([]string, string) {
+	dir := filepath.Join(ws.ApplicationsPath(), id)
+	info, err := os.Lstat(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, appNone
+	}
+	if err == nil && !info.IsDir() {
+		log.Warn("application path is not a folder", "id", id)
+		return nil, appUnreadable
+	}
+	var entries []os.DirEntry
+	if err == nil {
+		entries, err = os.ReadDir(dir)
+	}
+	if err != nil {
+		log.Warn("application folder cannot be read", "id", id, "error", err)
+		return nil, appUnreadable
+	}
+	var files []string
+	for _, e := range entries {
+		if e.Type().IsRegular() {
+			files = append(files, e.Name())
+		}
+	}
+	return files, appFiles
 }

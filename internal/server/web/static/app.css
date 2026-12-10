@@ -141,6 +141,41 @@ body {
   margin-left: auto;
 }
 
+.facts {
+  display: grid;
+  gap: 0.35rem 1rem;
+  grid-template-columns: max-content 1fr;
+  margin: 0 0 1rem;
+}
+
+.facts dt {
+  font-weight: bold;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.history {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.history th,
+.history td {
+  border-bottom: 1px solid #000;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+.posting {
+  border: 1px solid #000;
+  max-height: 32rem;
+  overflow: auto;
+  padding: 0.5rem;
+  white-space: pre-wrap;
+}
+
 .notice {
   border: 1px solid #000;
   margin: 0 0 0.75rem;
