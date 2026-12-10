@@ -88,10 +88,8 @@ func (c *Client) Fetch(ctx context.Context, name, org, ref string) (Posting, err
 	if !Supported(name) {
 		return Posting{}, fmt.Errorf("%s: %w", name, ErrUnsupported)
 	}
-	for _, p := range []string{org, ref} {
-		if !partRE.MatchString(p) || strings.Contains(p, "..") {
-			return Posting{}, fmt.Errorf("%s: %q cannot be part of a request", name, p)
-		}
+	if err := checkParts(name, org, ref); err != nil {
+		return Posting{}, err
 	}
 	switch name {
 	case "ashby":
@@ -100,6 +98,15 @@ func (c *Client) Fetch(ctx context.Context, name, org, ref string) (Posting, err
 		return c.fetchGreenhouse(ctx, org, ref)
 	}
 	return c.fetchLever(ctx, org, ref)
+}
+
+func checkParts(name, org, ref string) error {
+	for _, p := range []string{org, ref} {
+		if !partRE.MatchString(p) || strings.Contains(p, "..") {
+			return fmt.Errorf("%s: %q cannot be part of a request", name, p)
+		}
+	}
+	return nil
 }
 
 // get returns the status and body of a GET to one of the fixed hosts. Only

@@ -59,3 +59,111 @@ func (c *Client) closedOrMissing(ctx context.Context, name, base, boardPath, org
 	}
 	return Posting{Closed: true}, nil
 }
+
+type ghQuestion struct {
+	Label       string `json:"label"`
+	Description string `json:"description"`
+	Required    bool   `json:"required"`
+	Fields      []struct {
+		Name   string `json:"name"`
+		Type   string `json:"type"`
+		Values []struct {
+			Label string `json:"label"`
+		} `json:"values"`
+	} `json:"fields"`
+}
+
+func (c *Client) formGreenhouse(ctx context.Context, org, ref string) (Form, error) {
+	status, body, err := c.get(ctx, "greenhouse", c.hosts.Greenhouse, "/v1/boards/"+esc(org)+"/jobs/"+esc(ref)+"?pay_transparency=true&questions=true")
+	if err != nil {
+		return Form{}, err
+	}
+	if status == 404 {
+		return Form{}, fmt.Errorf("greenhouse has no posting %q", ref)
+	}
+	var j struct {
+		Questions  []ghQuestion `json:"questions"`
+		Compliance []struct {
+			Description string       `json:"description"`
+			Questions   []ghQuestion `json:"questions"`
+		} `json:"compliance"`
+		Demographic *struct {
+			Header      string `json:"header"`
+			Description string `json:"description"`
+			Questions   []struct {
+				ID            json.Number `json:"id"`
+				Label         string      `json:"label"`
+				Required      bool        `json:"required"`
+				Type          string      `json:"type"`
+				AnswerOptions []struct {
+					Label string `json:"label"`
+				} `json:"answer_options"`
+			} `json:"questions"`
+		} `json:"demographic_questions"`
+	}
+	if err := json.Unmarshal(body, &j); err != nil {
+		return Form{}, fmt.Errorf("greenhouse answered something that is not a posting: %w", err)
+	}
+	var f Form
+	addAll := func(section string, qs []ghQuestion) {
+		for _, q := range qs {
+			var fields []string
+			first := -1
+			var options []string
+			for i, fl := range q.Fields {
+				if fl.Type == "input_hidden" {
+					continue
+				}
+				if first < 0 {
+					first = i
+					for _, v := range fl.Values {
+						options = append(options, plain(v.Label))
+					}
+				}
+				fields = append(fields, fl.Name)
+			}
+			if first < 0 {
+				continue
+			}
+			fl := q.Fields[first]
+			text := plain(q.Label)
+			f.add(Question{
+				ID: fl.Name, Section: section, Text: text, Help: helpText(q.Description),
+				Kind: f.kindOf("greenhouse", fl.Type, text), ATSKind: fl.Type,
+				Fields: fields, Options: orEmpty(options), Required: q.Required,
+			})
+		}
+	}
+	addAll("", j.Questions)
+	for _, comp := range j.Compliance {
+		f.Texts = append(f.Texts, helpText(comp.Description))
+		addAll("compliance", comp.Questions)
+	}
+	if d := j.Demographic; d != nil {
+		f.Texts = append(f.Texts, plain(d.Header), helpText(d.Description))
+		for _, q := range d.Questions {
+			id := "demographic_" + q.ID.String()
+			var options []string
+			for _, o := range q.AnswerOptions {
+				options = append(options, plain(o.Label))
+			}
+			text := plain(q.Label)
+			f.add(Question{
+				ID: id, Section: "demographic", Text: text,
+				Kind: f.kindOf("greenhouse", q.Type, text), ATSKind: q.Type,
+				Fields: []string{id}, Options: orEmpty(options), Required: q.Required,
+			})
+		}
+	}
+	if len(f.Questions) == 0 {
+		f.Warnings = append(f.Warnings, "greenhouse lists no questions for this posting")
+	}
+	return f, nil
+}
+
+func orEmpty(s []string) []string {
+	if s == nil {
+		return []string{}
+	}
+	return s
+}
