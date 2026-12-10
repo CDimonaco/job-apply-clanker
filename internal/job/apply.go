@@ -1,6 +1,7 @@
 package job
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -9,7 +10,8 @@ import (
 var (
 	agentMoves = map[string][]string{
 		"":                  {"drafting", "manual"},
-		"drafting":          {"ready", "manual"},
+		"requested":         {"drafting", "manual", "none"},
+		"drafting":          {"ready", "manual", "none"},
 		"ready":             {"drafting", "manual"},
 		"changes_requested": {"drafting", "ready", "manual"},
 		"approved":          {"drafting", "manual"},
@@ -26,6 +28,10 @@ func SetApplyState(j *Job, to string, at time.Time, reason string) error {
 	}
 	if err := checkMove(j, agentMoves, to); err != nil {
 		return err
+	}
+	if to == "none" {
+		j.Apply = nil
+		return nil
 	}
 	if j.Apply == nil {
 		j.Apply = &Apply{}
@@ -72,9 +78,6 @@ func checkMove(j *Job, moves map[string][]string, to string) error {
 	from := ""
 	if j.Apply != nil {
 		from = j.Apply.State
-		if from == "requested" {
-			from = ""
-		}
 	}
 	for _, ok := range moves[from] {
 		if ok == to {
@@ -85,4 +88,43 @@ func checkMove(j *Job, moves map[string][]string, to string) error {
 		return fmt.Errorf("the application has not been started, it cannot move to %s", to)
 	}
 	return fmt.Errorf("the application is %s, it cannot move to %s", from, to)
+}
+
+// CanRequestApply returns why the person cannot ask for an application on j,
+// or "" when they can. The page and the server share it.
+func CanRequestApply(j Job) string {
+	switch {
+	case j.Status != NotApplied && j.Status != Suggested:
+		return "the job is " + string(j.Status)
+	case j.Closed:
+		return "the posting is closed"
+	case len(j.AgentTrap) > 0:
+		return "this posting has instructions for AI agents: apply by hand"
+	case j.Apply != nil && j.Apply.State != "":
+		return "the application is " + j.Apply.State
+	}
+	return ""
+}
+
+// RequestApply records the person's request for an application. A SUGGESTED
+// job is accepted by the caller, in the same write.
+func RequestApply(j *Job, note string, at time.Time) error {
+	if reason := CanRequestApply(*j); reason != "" {
+		return errors.New(reason)
+	}
+	j.Apply = &Apply{State: "requested", RequestedAt: at.UTC().Format(time.RFC3339), Note: note}
+	return nil
+}
+
+// WithdrawApply takes back a request the agent has not started.
+func WithdrawApply(j *Job) error {
+	if j.Apply == nil || j.Apply.State != "requested" {
+		state := "not started"
+		if j.Apply != nil && j.Apply.State != "" {
+			state = j.Apply.State
+		}
+		return fmt.Errorf("the application is %s, it cannot be withdrawn", state)
+	}
+	j.Apply = nil
+	return nil
 }

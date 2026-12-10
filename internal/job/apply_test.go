@@ -184,3 +184,117 @@ func TestAppendAppliedSetsSubmitted(t *testing.T) {
 		t.Errorf("a status other than APPLIED changed the state: %s", j.Apply.State)
 	}
 }
+
+func TestSetApplyStateRequestedAndNone(t *testing.T) {
+	for _, to := range []string{"drafting", "manual", "none"} {
+		j := &Job{Apply: &Apply{State: "requested", RequestedAt: "2026-12-09T08:00:00Z", Note: "stress Go"}}
+		reason := ""
+		if to == "manual" {
+			reason = "ai ban"
+		}
+		if err := SetApplyState(j, to, applyAt, reason); err != nil {
+			t.Fatalf("requested to %s: %v", to, err)
+		}
+		if to == "none" {
+			if j.Apply != nil {
+				t.Errorf("none left %+v", j.Apply)
+			}
+			continue
+		}
+		if j.Apply.RequestedAt != "2026-12-09T08:00:00Z" || j.Apply.Note != "stress Go" {
+			t.Errorf("to %s lost the request: %+v", to, j.Apply)
+		}
+	}
+	for _, to := range []string{"ready", "approved", "changes_requested", "submitted"} {
+		if err := SetApplyState(&Job{Apply: &Apply{State: "requested"}}, to, applyAt, ""); err == nil {
+			t.Errorf("requested to %s accepted", to)
+		}
+	}
+	if err := SetApplyState(&Job{Apply: &Apply{State: "drafting"}}, "none", applyAt, ""); err != nil {
+		t.Errorf("drafting to none: %v", err)
+	}
+	for _, from := range []string{"", "ready", "approved", "changes_requested", "manual", "submitted"} {
+		j := &Job{}
+		if from != "" {
+			j.Apply = &Apply{State: from}
+		}
+		err := SetApplyState(j, "none", applyAt, "")
+		if err == nil {
+			t.Errorf("%q to none accepted", from)
+		} else if from != "" && !strings.Contains(err.Error(), from) {
+			t.Errorf("error does not name %s: %v", from, err)
+		}
+	}
+	if err := SetApplyState(&Job{Apply: &Apply{State: "requested"}}, "none", applyAt, "why"); err == nil {
+		t.Error("none with a reason accepted")
+	}
+}
+
+func TestRequestApply(t *testing.T) {
+	j := &Job{Status: NotApplied}
+	if err := RequestApply(j, "stress Go", applyAt); err != nil {
+		t.Fatal(err)
+	}
+	if j.Apply.State != "requested" || j.Apply.Note != "stress Go" || j.Apply.RequestedAt != "2026-12-10T09:30:00Z" {
+		t.Fatalf("%+v", j.Apply)
+	}
+	if err := RequestApply(j, "", applyAt); err == nil || !strings.Contains(err.Error(), "requested") {
+		t.Errorf("second request: %v", err)
+	}
+	if err := SetApplyState(j, "drafting", applyAt.Add(time.Hour), ""); err != nil {
+		t.Fatal(err)
+	}
+	if j.Apply.RequestedAt != "2026-12-10T09:30:00Z" || j.Apply.Note != "stress Go" {
+		t.Errorf("drafting changed the request: %+v", j.Apply)
+	}
+	s := &Job{Status: Suggested}
+	if err := RequestApply(s, "", applyAt); err != nil {
+		t.Fatalf("suggested: %v", err)
+	}
+	if err := RequestApply(&Job{Status: Applied}, "", applyAt); err == nil {
+		t.Error("request on APPLIED accepted")
+	}
+}
+
+func TestCanRequestApply(t *testing.T) {
+	cases := []struct {
+		name string
+		j    Job
+		want string
+	}{
+		{"not applied", Job{Status: NotApplied}, ""},
+		{"suggested", Job{Status: Suggested}, ""},
+		{"applied", Job{Status: Applied}, "the job is APPLIED"},
+		{"discarded", Job{Status: Discarded}, "the job is DISCARDED"},
+		{"closed", Job{Status: NotApplied, Closed: true}, "the posting is closed"},
+		{"trap", Job{Status: NotApplied, AgentTrap: []string{"x"}}, "this posting has instructions for AI agents: apply by hand"},
+		{"requested", Job{Status: NotApplied, Apply: &Apply{State: "requested"}}, "the application is requested"},
+		{"drafting", Job{Status: NotApplied, Apply: &Apply{State: "drafting"}}, "the application is drafting"},
+		{"manual", Job{Status: NotApplied, Apply: &Apply{State: "manual"}}, "the application is manual"},
+		{"empty state block", Job{Status: NotApplied, Apply: &Apply{}}, ""},
+	}
+	for _, c := range cases {
+		if got := CanRequestApply(c.j); got != c.want {
+			t.Errorf("%s: %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+func TestWithdrawApply(t *testing.T) {
+	j := &Job{Apply: &Apply{State: "requested", RequestedAt: "x", Note: "n"}}
+	if err := WithdrawApply(j); err != nil || j.Apply != nil {
+		t.Fatalf("%v %+v", err, j.Apply)
+	}
+	for _, from := range []string{"", "drafting", "ready", "approved", "manual"} {
+		j := &Job{}
+		if from != "" {
+			j.Apply = &Apply{State: from}
+		}
+		err := WithdrawApply(j)
+		if err == nil {
+			t.Errorf("withdraw from %q accepted", from)
+		} else if from != "" && !strings.Contains(err.Error(), from+", it cannot be withdrawn") {
+			t.Errorf("message: %v", err)
+		}
+	}
+}

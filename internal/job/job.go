@@ -94,6 +94,7 @@ type HistoryEntry struct {
 type Apply struct {
 	State       string `yaml:"state" json:"state"`
 	RequestedAt string `yaml:"requested_at,omitempty" json:"requested_at,omitempty"`
+	Note        string `yaml:"note,omitempty" json:"note,omitempty"`
 	CV          string `yaml:"cv,omitempty" json:"cv,omitempty"`
 	Answers     string `yaml:"answers,omitempty" json:"answers,omitempty"`
 	Feedback    string `yaml:"feedback,omitempty" json:"feedback,omitempty"`
