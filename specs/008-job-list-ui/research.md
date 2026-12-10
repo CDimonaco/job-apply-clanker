@@ -114,3 +114,10 @@ A toolbar above the table: search `<input type="search">` (autofocus), status as
 
 - R8, back link: `document.referrer` is always empty because every response sets `Referrer-Policy: no-referrer` (002), so the page cannot tell whether it was opened from the list. The list page now stores its query string in `sessionStorage` on every change (`filters.js` through `rememberList`), and `job.js` points the "Back to the list" link at `/` plus that query string. Same result for FR-012, no change to the security headers.
 - T010: the column header click handlers are in `filters.js` (T013) with the rest of the view state, not in T010, because they need the state module wired to the page.
+- R3 and R5 disagreed on ties while searching (column sort against company, title, id); the implementation follows R5.
+
+## Review (2026-12-10)
+
+- `make lint test build` green; CI green on every push.
+- Mutation checks, 14 of 14 killed: `Expand` without region members; the DISCARDED reason check in `handleStatus`; the regular-file filter and the not-a-folder check of the application listing; the reason taken from the first instead of the last DISCARDED entry; in `view.js` the GLOBAL clause, the discarded toggle, open only, the empty status filter and empty-last in descending order; in `fuzzy.js` the every-token rule, the adjacency bonus and accent stripping; the required flag of `checkNote`.
+- SC-001: `computeView` over 250 fictional jobs takes 0.03 ms without a search and 0.27 ms with a four-word search (Node 25, Apple silicon). The DOM update (hide and reorder 250 rows) was not timed separately; the implementer's headless Chrome run showed no visible delay.
