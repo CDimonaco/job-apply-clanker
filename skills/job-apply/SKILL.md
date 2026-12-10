@@ -143,7 +143,7 @@ The person names a job, or asks which one to apply to. For suggestions, read `pr
   options: [Yes, No]
   required: true
   answer: Yes
-  by: profile               # profile | cv | agent, or "" when the answer is empty
+  by: profile               # profile | cv | agent | person, or "" when the answer is empty
 - id: q2
   question: Tell us about a time you improved the performance of a client library.
   kind: textarea
@@ -152,7 +152,7 @@ The person names a job, or asks which one to apply to. For suggestions, read `pr
   by: ""
 ```
 
-`by: profile` means the answer comes from `profile.md`, `cv` from the base CV, `agent` from facts in the base CV that you put into your own words. If neither the base CV nor `profile.md` answers a question, leave `answer` empty and `by` empty. Never invent a fact, never guess, never use a placeholder in a required field.
+`by: profile` means the answer comes from `profile.md`, `cv` from the base CV, `agent` from facts in the base CV that you put into your own words, `person` from something the person told you in the conversation for this application (for example a salary figure for this job). If neither the base CV nor `profile.md` answers a question, leave `answer` empty and `by` empty. Never invent a fact, never guess, never use a placeholder in a required field.
 
 ### Show and stop
 
