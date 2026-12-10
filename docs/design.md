@@ -157,6 +157,7 @@ clanker job add --from <file|->       create jobs from postings the agent read o
 clanker job fetch <id>... | --all     refresh description, locations, pay, last_seen, closed and agent_trap
 clanker job status <id> <STATUS> [--note "..."]
 clanker job note <id> "..."
+clanker job company <id> <name>       fix the company name; the id stays, a note records the old name
 
 clanker board list                    known boards and where each comes from (jobs, boards.txt)
 clanker board add <link>              check a board or posting link of Ashby, Greenhouse or Lever and add the board to boards.txt

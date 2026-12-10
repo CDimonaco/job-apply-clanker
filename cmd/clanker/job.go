@@ -29,7 +29,7 @@ func newJobCmd(a *app) *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	cmd.AddCommand(newJobListCmd(a), newJobShowCmd(a), newJobStatusCmd(a), newJobNoteCmd(a), newJobFetchCmd(a), newJobAddCmd(a))
+	cmd.AddCommand(newJobListCmd(a), newJobShowCmd(a), newJobStatusCmd(a), newJobNoteCmd(a), newJobCompanyCmd(a), newJobFetchCmd(a), newJobAddCmd(a))
 	return cmd
 }
 
@@ -191,6 +191,31 @@ func newJobNoteCmd(a *app) *cobra.Command {
 			}
 			return a.update(argv[0], func(j *job.Job) error {
 				j.Append(a.today(), j.Status, argv[1])
+				return nil
+			})
+		},
+	}
+}
+
+func newJobCompanyCmd(a *app) *cobra.Command {
+	return &cobra.Command{
+		Use:   "company <id> <name>",
+		Short: "Set the company name of a job and record it in its history; the id stays",
+		Args:  args(2),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			name := strings.TrimSpace(argv[1])
+			switch {
+			case name == "":
+				return usageError{errors.New("the company name is empty")}
+			case strings.ContainsAny(name, "\r\n"):
+				return usageError{errors.New("the company name must be one line")}
+			}
+			return a.update(argv[0], func(j *job.Job) error {
+				if j.Company == name {
+					return fmt.Errorf("company is already %q", name)
+				}
+				j.Append(a.today(), j.Status, fmt.Sprintf("company renamed from %s to %s", j.Company, name))
+				j.Company = name
 				return nil
 			})
 		},

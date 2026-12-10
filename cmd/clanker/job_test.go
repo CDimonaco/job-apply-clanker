@@ -181,6 +181,47 @@ func TestJobStatusAndNote(t *testing.T) {
 	}
 }
 
+func TestJobCompany(t *testing.T) {
+	dir := seeded(t)
+	const id = "tidewater-senior-backend-engineer"
+	r := clanker(t, dir, "job", "company", id, "  Tidewater Labs ", "--json")
+	var out map[string]any
+	if err := json.Unmarshal([]byte(r.stdout), &out); r.code != exitOK || err != nil {
+		t.Fatalf("%v: %+v", err, r)
+	}
+	if out["id"] != id || out["company"] != "Tidewater Labs" {
+		t.Errorf("renamed job: %v", out)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "jobs", id+".md")); err != nil {
+		t.Errorf("file moved: %v", err)
+	}
+	hist := out["history"].([]any)
+	last := hist[len(hist)-1].(map[string]any)
+	if last["note"] != "company renamed from Tidewater to Tidewater Labs" || last["status"] != out["status"] {
+		t.Errorf("last history entry: %v", last)
+	}
+	path := filepath.Join(dir, "jobs", id+".md")
+	before, _ := os.ReadFile(path)
+	tests := []struct {
+		argv []string
+		code int
+	}{
+		{[]string{id, "Tidewater Labs"}, exitFail},
+		{[]string{id, "   "}, exitUsage},
+		{[]string{id, ""}, exitUsage},
+		{[]string{id, "Tide\nwater"}, exitUsage},
+		{[]string{"missing-job", "Acme"}, exitFail},
+	}
+	for _, tt := range tests {
+		if r := clanker(t, dir, append([]string{"job", "company"}, tt.argv...)...); r.code != tt.code {
+			t.Errorf("%q: exit %d, want %d", tt.argv, r.code, tt.code)
+		}
+	}
+	if after, _ := os.ReadFile(path); string(after) != string(before) {
+		t.Error("a refused rename wrote the file")
+	}
+}
+
 func TestJobListHidesDiscarded(t *testing.T) {
 	dir := seeded(t)
 	const id = "kestrel-backend-engineer"
