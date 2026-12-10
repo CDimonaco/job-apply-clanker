@@ -73,6 +73,7 @@ func newJobListCmd(a *app) *cobra.Command {
 		status  string
 		country string
 		company string
+		open    bool
 	)
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -104,7 +105,8 @@ func newJobListCmd(a *app) *cobra.Command {
 				if status != "" && j.Status != job.Status(status) ||
 					status == "" && j.Status == job.Discarded ||
 					country != "" && !slices.ContainsFunc(j.Locations, func(l string) bool { return place.Covers(l, country) }) ||
-					company != "" && !strings.EqualFold(j.Company, company) {
+					company != "" && !strings.EqualFold(j.Company, company) ||
+					open && j.Closed {
 					continue
 				}
 				items = append(items, listItem{j.ID, j.Company, j.Title, j.URL, j.Locations, j.Comp, j.Status, j.Closed, append([]string{}, j.AgentTrap...)})
@@ -130,6 +132,7 @@ func newJobListCmd(a *app) *cobra.Command {
 	cmd.Flags().StringVar(&status, "status", "", "only jobs with this status ("+job.StatusNames()+")")
 	cmd.Flags().StringVar(&country, "country", "", "only jobs open to this country (two letters, or EU, EMEA, AMER, GLOBAL; regions that hold the country count)")
 	cmd.Flags().StringVar(&company, "company", "", "only jobs at this company (case-insensitive)")
+	cmd.Flags().BoolVar(&open, "open", false, "only jobs whose posting is not closed")
 	return cmd
 }
 

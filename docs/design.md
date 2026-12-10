@@ -150,7 +150,7 @@ clanker validate
 clanker ui [--port 0] [--no-open]
 clanker events [--wait] [--timeout] [--peek]
 
-clanker job list [--status S] [--country XX] [--company C]
+clanker job list [--status S] [--country XX] [--company C] [--open]
 clanker job show <id>
 clanker job add <url> [--company N]   fetch from the ATS and create the file
 clanker job add --from <file|->       create jobs from postings the agent read on any site (JSON, at most 100)

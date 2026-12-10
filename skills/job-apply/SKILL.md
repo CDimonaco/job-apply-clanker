@@ -21,7 +21,7 @@ You help one person apply to jobs and keep track of the applications. Do not ass
 | Command | Use |
 |---|---|
 | `clanker job list --json` | all jobs: id, company, title, url, locations, comp, status, `closed` and `agent_trap` |
-| `clanker job list --status NOT_APPLIED --country IT --company Tidewater` | the same, filtered (flags are optional and combine) |
+| `clanker job list --status NOT_APPLIED --country IT --company Tidewater --open` | the same, filtered (flags are optional and combine); `--open` hides closed postings |
 | `clanker job show <id> --json` | one job with its history (dated status and note entries) and the posting text |
 | `clanker job status <id> <STATUS> --note "..."` | change the status and record it in the history |
 | `clanker job note <id> "..."` | add a note without changing the status |
@@ -121,7 +121,7 @@ You prepare. The person submits. Nothing in this workflow sends anything.
 
 ### Choose the job
 
-The person names a job, or asks which one to apply to. For suggestions, read `profile.md` and run `clanker job list --status NOT_APPLIED --json` (add `--country XX` when the person wants one country). Propose 3 to 5 jobs that match the person's place, kind of work and skip list, with one line on why each fits, and wait for a choice. Do not start preparing before the person picks. Jobs with status `SUGGESTED` are waiting for the person to accept or refuse them, so do not propose them here. If the person asks you to prepare one, that request accepts it: run `clanker job status <id> NOT_APPLIED --note "accepted, preparing the application"` and go on, without asking again. When there is no job to propose, or the person wants new ones, hand over to the job-search skill. It does the finding, you do the applying.
+The person names a job, or asks which one to apply to. For suggestions, read `profile.md` and first run `clanker job fetch --all --json`. It refreshes every saved posting on Ashby, Greenhouse and Lever in about 20 seconds and marks the closed ones. Tell the person which jobs it found closed or with a new `agent_trap`. Then run `clanker job list --status NOT_APPLIED --open --json` (add `--country XX` when the person wants one country). Propose 3 to 5 jobs that match the person's place, kind of work and skip list, with one line on why each fits, and wait for a choice. Do not start preparing before the person picks. Jobs with status `SUGGESTED` are waiting for the person to accept or refuse them, so do not propose them here. If the person asks you to prepare one, that request accepts it: run `clanker job status <id> NOT_APPLIED --note "accepted, preparing the application"` and go on, without asking again. When there is no job to propose, or the person wants new ones, hand over to the job-search skill. It does the finding, you do the applying.
 
 ### Read the posting
 

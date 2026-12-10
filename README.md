@@ -56,7 +56,7 @@ A board is known when a job of the workspace is on it, or when its link is in `b
 
 `job add --from` takes one JSON object or an array of at most 100 (`url`, `company`, `title`, `description` of at least 200 characters, `location`, `remote`, and optionally `pay`, `pay_period`, `status` and `note`). Each posting is handled on its own: the output lists `added`, `duplicates` (a link already in the workspace, discarded jobs included) and `failed` with the field that failed, and the exit code is 1 when something failed. For an Ashby, Greenhouse or Lever link clanker reads the posting itself and ignores the agent's text. clanker never requests the page the agent read.
 
-`job list` hides `DISCARDED` jobs unless you ask for `--status DISCARDED`, and `--country IT` (two letters, or `EU`, `EMEA`, `AMER`, `GLOBAL`) keeps the jobs open to a country, including the ones located in a region that holds it.
+`job list` hides `DISCARDED` jobs unless you ask for `--status DISCARDED`, `--open` hides jobs whose posting is closed, and `--country IT` (two letters, or `EU`, `EMEA`, `AMER`, `GLOBAL`) keeps the jobs open to a country, including the ones located in a region that holds it.
 
 The repository is also a Claude Code plugin (`.claude-plugin/`, `skills/`, `agents/`). `clanker skill install` writes the same files for you: `~/.claude/skills/job-apply`, `~/.claude/skills/job-search` and `~/.claude/agents/job-scout.md`, or the two skills in `~/.agents/skills` with `--agent codex`. An edited skill is reported and skipped, the others are still installed, and the exit code is 1; `--force` overwrites it.
 

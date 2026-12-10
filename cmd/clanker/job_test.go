@@ -116,6 +116,31 @@ func TestCountryFlag(t *testing.T) {
 	}
 }
 
+func TestJobListOpen(t *testing.T) {
+	dir := seeded(t)
+	const id = "kestrel-backend-engineer"
+	path := filepath.Join(dir, "jobs", id+".md")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(strings.Replace(string(data), "closed: false", "closed: true", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if all := listIDs(t, dir, "--status", "DECLINED"); !slices.Contains(all, id) {
+		t.Fatalf("closed job is listed without --open: %v", all)
+	}
+	if got := listIDs(t, dir, "--open"); len(got) != 14 || slices.Contains(got, id) {
+		t.Errorf("--open: %v", got)
+	}
+	if got := listIDs(t, dir, "--open", "--status", "DECLINED"); slices.Contains(got, id) {
+		t.Errorf("--open with --status: %v", got)
+	}
+	if got := listIDs(t, dir, "--open", "--country", "EMEA"); slices.Contains(got, id) || len(got) != 2 {
+		t.Errorf("--open with --country: %v", got)
+	}
+}
+
 func TestJobListURL(t *testing.T) {
 	dir := seeded(t)
 	r := clanker(t, dir, "job", "list", "--json", "--company", "kestrel")
