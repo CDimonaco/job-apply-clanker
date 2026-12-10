@@ -149,6 +149,7 @@ type reviewView struct {
 }
 
 var applyLabels = map[string]string{
+	"requested":         "waiting for the agent",
 	"drafting":          "drafting",
 	"ready":             "ready for review",
 	"approved":          "approved",
@@ -158,7 +159,7 @@ var applyLabels = map[string]string{
 }
 
 func applyState(j job.Job) string {
-	if j.Apply == nil || j.Apply.State == "requested" {
+	if j.Apply == nil {
 		return ""
 	}
 	return j.Apply.State
@@ -166,6 +167,8 @@ func applyState(j job.Job) string {
 
 func stateNotice(j job.Job, state string, hasFolder bool) string {
 	switch state {
+	case "requested":
+		return "The application is waiting for the agent"
 	case "drafting":
 		return "The agent is still drafting"
 	case "approved":

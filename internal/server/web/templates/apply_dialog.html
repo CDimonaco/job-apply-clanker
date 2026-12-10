@@ -1,0 +1,18 @@
+{{define "apply-dialog"}}<dialog id="apply-dialog" aria-labelledby="apply-dialog-title">
+<form id="apply-form" method="dialog">
+<p id="apply-dialog-title"></p>
+<p id="apply-suggested" class="notice" role="note" hidden>This job is suggested: applying also accepts it.</p>
+<p id="apply-nolistener" class="notice" role="note" hidden>No agent is listening. The request will wait for the next agent session.</p>
+<div class="field-stacked">
+<label for="apply-note">Note for the agent (optional, up to 500 characters)</label>
+<textarea id="apply-note" rows="3"></textarea>
+<span id="apply-note-count" class="note-count"></span>
+</div>
+<p id="apply-error" class="notice" role="alert" hidden></p>
+<div class="actions">
+<button type="button" id="apply-cancel" class="btn">Cancel</button>
+<button type="submit" id="apply-confirm" class="btn btn-default">Confirm</button>
+</div>
+</form>
+</dialog>
+{{end}}

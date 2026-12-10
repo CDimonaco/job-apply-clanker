@@ -182,16 +182,19 @@ body {
   padding: 0.35rem 0.5rem;
 }
 
-#status-dialog {
+#status-dialog,
+#apply-dialog {
   max-width: 30rem;
   width: 90%;
 }
 
-#status-dialog::backdrop {
+#status-dialog::backdrop,
+#apply-dialog::backdrop {
   background: rgba(0, 0, 0, 0.25);
 }
 
-#status-note {
+#status-note,
+#apply-note {
   box-sizing: border-box;
   width: 100%;
 }
@@ -322,4 +325,13 @@ body {
 
 .label.apply {
   font-weight: bold;
+}
+
+.apply,
+.withdraw {
+  margin-left: 0.35rem;
+}
+
+#listener {
+  margin: 0 0 0.75rem;
 }

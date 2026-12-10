@@ -1,3 +1,4 @@
+import { initApply } from "./apply.js";
 import { initCV } from "./cv.js";
 import { initFilters } from "./filters.js";
 import { initJob } from "./job.js";
@@ -9,6 +10,10 @@ import { applyPatch, resyncRows, upsertRow } from "./rows.js";
 function listPage() {
   const refresh = initFilters();
   initStatus((html) => {
+    upsertRow(html);
+    refresh();
+  });
+  initApply((html) => {
     upsertRow(html);
     refresh();
   });
@@ -27,6 +32,7 @@ function listPage() {
 function jobPage() {
   const { id, refresh } = initJob();
   initStatus(refresh);
+  initApply(refresh);
   startLive({
     onPatch({ ops }) {
       if (ops.some((op) => op.id === id)) refresh();

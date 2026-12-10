@@ -139,6 +139,8 @@ func (s *Server) routes() http.Handler {
 		r.Method(http.MethodGet, "/static/*", s.static)
 		r.With(s.originGuard).Post("/jobs/{id}/status", s.handleStatus)
 		r.With(s.originGuard).Post("/jobs/{id}/review", s.handleDecision)
+		r.With(s.originGuard).Post("/jobs/{id}/apply", s.handleApply)
+		r.With(s.originGuard).Post("/jobs/{id}/apply/withdraw", s.handleWithdraw)
 		r.With(s.originGuard).Post("/cv", s.handleCVUpload)
 	})
 	return r

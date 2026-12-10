@@ -22,6 +22,8 @@ const (
 	ApplyApproved         = "apply.approved"
 	ApplyChangesRequested = "apply.changes_requested"
 	CVBaseUpdated         = "cv.base_updated"
+	ApplyRequested        = "apply.requested"
+	ApplyWithdrawn        = "apply.withdrawn"
 )
 
 // Event is one line of .clanker/events.jsonl.

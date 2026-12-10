@@ -14,8 +14,8 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 ## Phase 2: User Story 1 - Apply request (P1)
 
 - [x] T005 [US1] Server tests first in new internal/server/apply_test.go: request on NOT_APPLIED writes requested, note, `requested_at` and one `apply.requested` event with the note; on SUGGESTED also status NOT_APPLIED with the history note, still one event; 409 with the reason for each ineligible case (status, closed, agent_trap, any state) with nothing written; second request 409; note over 500 characters 400; withdraw from requested clears the block and records `apply.withdrawn`; withdraw otherwise 409; Origin check enforced; rows render the Apply button enabled or disabled with the reason as `title`, Withdraw for requested, label "waiting for the agent"
-- [ ] T006 [US1] Endpoints in new internal/server/apply.go, routes in server.go, view fields in render.go, buttons in row.html and job.html, `applyState` in review.go no longer hides requested (R1, R3, R4)
-- [ ] T007 [US1] Dialog template internal/server/web/templates/apply_dialog.html in layout.html, internal/server/web/static/js/apply.js wired from main.js on the list and the job page, CSS (R4); the dialog form prevents native submit; any checkbox or radio added follows the sibling-label markup
+- [x] T006 [US1] Endpoints in new internal/server/apply.go, routes in server.go, view fields in render.go, buttons in row.html and job.html, `applyState` in review.go no longer hides requested (R1, R3, R4)
+- [x] T007 [US1] Dialog template internal/server/web/templates/apply_dialog.html in layout.html, internal/server/web/static/js/apply.js wired from main.js on the list and the job page, CSS (R4); the dialog form prevents native submit; any checkbox or radio added follows the sibling-label markup
 
 ## Phase 3: User Story 3 - Listener sign (P2)
 

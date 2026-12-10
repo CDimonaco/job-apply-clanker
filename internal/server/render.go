@@ -46,6 +46,8 @@ type rowView struct {
 	ApplyState  string
 	ApplyLabel  string
 	ApplyReason string
+	// CannotApply is why Apply is disabled ("" when it is not).
+	CannotApply string
 }
 
 func newRowView(j job.Job) rowView {
@@ -65,6 +67,7 @@ func newRowView(j job.Job) rowView {
 		Pay:           j.Comp.Raw,
 		Closed:        j.Closed,
 	}
+	v.CannotApply = job.CanRequestApply(j)
 	v.ApplyState = applyState(j)
 	v.ApplyLabel = applyLabels[v.ApplyState]
 	if v.ApplyState == "manual" {

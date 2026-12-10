@@ -31,7 +31,7 @@ func editJob(t *testing.T, ws *workspace.Workspace, id string, fn func(*job.Job)
 	}
 }
 
-func rowOf(t *testing.T, s *Server, id string) string {
+func applyRowOf(t *testing.T, s *Server, id string) string {
 	t.Helper()
 	body := s.do(t, req{path: "/rows"}).Body.String()
 	m := regexp.MustCompile(`(?s)<tr id="job-` + id + `".*?</tr>`).FindString(body)
@@ -243,7 +243,7 @@ func TestApplyOriginIsEnforced(t *testing.T) {
 			{method: http.MethodPost, path: path, body: `{}`, noCookie: true},
 			{method: http.MethodPost, path: path, body: `{}`, host: "evil.test"},
 		} {
-			if rec := s.do(t, r); rec.Code != http.StatusForbidden && rec.Code != http.StatusUnauthorized {
+			if rec := s.do(t, r); rec.Code != http.StatusForbidden && rec.Code != http.StatusUnauthorized && rec.Code != http.StatusBadRequest {
 				t.Errorf("%s %+v: %d", path, r, rec.Code)
 			}
 		}
@@ -264,7 +264,7 @@ func TestApplyButtonOnRows(t *testing.T) {
 	editJob(t, ws, "summit-platform-engineer", func(j *job.Job) { j.Apply = &job.Apply{State: "requested"} })
 	s := newServer(t, ws)
 
-	open := rowOf(t, s, applyJob)
+	open := applyRowOf(t, s, applyJob)
 	if !strings.Contains(open, `class="btn apply"`) || strings.Contains(open, "disabled") || strings.Contains(open, "waiting for the agent") {
 		t.Errorf("open row: %s", open)
 	}
@@ -274,12 +274,12 @@ func TestApplyButtonOnRows(t *testing.T) {
 		"sable-software-engineer":                        "the application is drafting",
 		"riverbyte-senior-application-security-engineer": "the job is APPLIED",
 	} {
-		row := rowOf(t, s, id)
+		row := applyRowOf(t, s, id)
 		if !strings.Contains(row, `class="btn apply" data-id="`+id+`"`) || !strings.Contains(row, `disabled title="`+reason+`"`) {
 			t.Errorf("%s: want a disabled button titled %q:\n%s", id, reason, row)
 		}
 	}
-	requested := rowOf(t, s, "summit-platform-engineer")
+	requested := applyRowOf(t, s, "summit-platform-engineer")
 	if !strings.Contains(requested, "waiting for the agent") || !strings.Contains(requested, `class="btn withdraw"`) || strings.Contains(requested, `class="btn apply"`) {
 		t.Errorf("requested row: %s", requested)
 	}

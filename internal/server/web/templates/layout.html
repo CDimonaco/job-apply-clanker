@@ -11,6 +11,7 @@
 <body>
 {{if .CV}}{{template "cv-page" .CV}}{{else if .Review}}{{template "review-page" .Review}}{{else if .Job}}{{template "job-page" .Job}}{{else}}{{template "jobs" .}}{{end}}
 {{template "status-dialog"}}
+{{template "apply-dialog"}}
 </body>
 </html>
 {{end}}
