@@ -24,7 +24,7 @@ Tests come before the code they cover. Tick each checkbox in the commit that com
 
 ## Phase 4: User Story 2 - Skill (P1)
 
-- [ ] T010 [US2] skills/job-apply/SKILL.md per R8; the drift test passes with `apply list` and `apply state ... none`
+- [x] T010 [US2] skills/job-apply/SKILL.md per R8; the drift test passes with `apply list` and `apply state ... none`
 
 ## Phase 5: Polish
 

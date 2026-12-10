@@ -284,3 +284,27 @@ func TestJobApplySkillDrivesTheReviewPage(t *testing.T) {
 		}
 	}
 }
+
+func TestJobApplySkillHasTheListeningMode(t *testing.T) {
+	data, err := fs.ReadFile(assets.Assets, "skills/job-apply/SKILL.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	skill := string(data)
+	for _, want := range []string{
+		"clanker apply list --state requested --json",
+		"clanker apply state <id> none",
+		"## Working from the UI",
+		"work from the UI",
+		"apply.requested",
+		"apply.withdrawn",
+		"another agent is already waiting",
+		"oldest first",
+		"`note`",
+		"clanker events --wait --timeout 30m",
+	} {
+		if !strings.Contains(skill, want) {
+			t.Errorf("the job-apply skill does not mention %q", want)
+		}
+	}
+}
