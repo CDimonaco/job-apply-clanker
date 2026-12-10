@@ -18,6 +18,10 @@ const (
 
 	// StatusChanged is the type of the event a status change appends.
 	StatusChanged = "status.changed"
+
+	ApplyApproved         = "apply.approved"
+	ApplyChangesRequested = "apply.changes_requested"
+	CVBaseUpdated         = "cv.base_updated"
 )
 
 // Event is one line of .clanker/events.jsonl.
@@ -29,6 +33,10 @@ type Event struct {
 	From string `json:"from,omitempty"`
 	To   string `json:"to,omitempty"`
 	Note string `json:"note,omitempty"`
+	// Feedback is the person's comment on apply.changes_requested.
+	Feedback string `json:"feedback,omitempty"`
+	// Kind is md, docx or pdf on cv.base_updated.
+	Kind string `json:"kind,omitempty"`
 }
 
 func (w *Workspace) eventsPath() string { return filepath.Join(w.Dir, stateDir, eventsFile) }

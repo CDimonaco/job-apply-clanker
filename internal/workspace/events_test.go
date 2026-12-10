@@ -248,3 +248,40 @@ func TestUpdateJobEmitFailedWriteAppendsNoEvent(t *testing.T) {
 		t.Errorf("event appended after failed job write: %+v", events)
 	}
 }
+
+func TestEventFeedbackAndKindRoundTrip(t *testing.T) {
+	w := newWorkspace(t)
+	for _, e := range []Event{
+		{Type: ApplyChangesRequested, Job: "acme-engineer", Feedback: "shorten the summary"},
+		{Type: CVBaseUpdated, Kind: "docx"},
+		{Type: ApplyApproved, Job: "acme-engineer"},
+	} {
+		if _, err := w.AppendEvent(e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	events, _, err := w.ReadEvents(false)
+	if err != nil || len(events) != 3 {
+		t.Fatalf("%v %+v", err, events)
+	}
+	if events[0].Type != "apply.changes_requested" || events[0].Feedback != "shorten the summary" {
+		t.Errorf("%+v", events[0])
+	}
+	if events[1].Type != "cv.base_updated" || events[1].Kind != "docx" || events[1].Job != "" {
+		t.Errorf("%+v", events[1])
+	}
+	if events[2].Type != "apply.approved" {
+		t.Errorf("%+v", events[2])
+	}
+	data, err := os.ReadFile(w.eventsPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	if strings.Contains(lines[2], "feedback") || strings.Contains(lines[2], "kind") || strings.Contains(lines[0], "kind") {
+		t.Errorf("empty fields are not omitted:\n%s", data)
+	}
+	if !strings.Contains(lines[1], `"job":""`) {
+		t.Errorf("job is not printed for cv.base_updated: %s", lines[1])
+	}
+}
