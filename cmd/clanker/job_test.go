@@ -89,6 +89,33 @@ func TestJobList(t *testing.T) {
 	}
 }
 
+func TestCountryFlag(t *testing.T) {
+	tests := []struct {
+		in, want, err string
+	}{
+		{"", "", ""},
+		{"it", "IT", ""},
+		{" IT ", "IT", ""},
+		{"XK", "XK", ""},
+		{"EMEA", "EMEA", ""},
+		{"amer", "AMER", ""},
+		{"UK", "", `unknown country "UK", did you mean GB?`},
+		{"XX", "", `unknown country "XX" (want an ISO 3166 alpha-2 code, or one of EU, EMEA, AMER, GLOBAL)`},
+	}
+	for _, tt := range tests {
+		got, err := countryFlag(tt.in)
+		if tt.err == "" && (err != nil || got != tt.want) || tt.err != "" && (err == nil || err.Error() != tt.err) {
+			t.Errorf("countryFlag(%q) = %q, %v; want %q, %q", tt.in, got, err, tt.want, tt.err)
+		}
+	}
+	dir := seeded(t)
+	for _, argv := range [][]string{{"job", "list", "--country", "UK"}, {"board", "scan", "--country", "UK"}} {
+		if r := clanker(t, dir, argv...); r.code != exitUsage || !strings.Contains(r.stderr, "did you mean GB?") {
+			t.Errorf("%v: %+v", argv, r)
+		}
+	}
+}
+
 func TestJobListURL(t *testing.T) {
 	dir := seeded(t)
 	r := clanker(t, dir, "job", "list", "--json", "--company", "kestrel")

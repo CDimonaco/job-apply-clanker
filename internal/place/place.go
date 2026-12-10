@@ -53,6 +53,11 @@ func Lookup(name string) ([]string, bool) {
 	return nil, false
 }
 
+// KnownCode tells whether code is an ISO alpha-2 code, XK, or EU, EMEA, AMER or GLOBAL.
+func KnownCode(code string) bool {
+	return isoCodes[code] || code == "XK" || code == "GLOBAL" || regions[code] != nil
+}
+
 var (
 	partSep  = regexp.MustCompile(`,|\(|\)|\s+[-–—]\s+`)
 	joiners  = regexp.MustCompile(`(?i)\s+(?:or|and)\s+`)

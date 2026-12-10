@@ -119,3 +119,18 @@ func TestRegionMembersAreISO(t *testing.T) {
 		}
 	}
 }
+
+func TestKnownCode(t *testing.T) {
+	tests := []struct {
+		code string
+		want bool
+	}{
+		{"IT", true}, {"GB", true}, {"XK", true}, {"EU", true}, {"EMEA", true}, {"AMER", true}, {"GLOBAL", true},
+		{"UK", false}, {"XX", false}, {"it", false}, {"", false}, {"Italy", false},
+	}
+	for _, tt := range tests {
+		if got := KnownCode(tt.code); got != tt.want {
+			t.Errorf("KnownCode(%q) = %v, want %v", tt.code, got, tt.want)
+		}
+	}
+}

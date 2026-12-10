@@ -56,6 +56,18 @@ func (it listItem) flags() string {
 	return strings.Join(f, " ")
 }
 
+// countryFlag uppercases a --country value and rejects what is not a known country or region code.
+func countryFlag(value string) (string, error) {
+	code := strings.ToUpper(strings.TrimSpace(value))
+	if code == "" || place.KnownCode(code) {
+		return code, nil
+	}
+	if codes, ok := place.Lookup(code); ok && len(codes) == 1 && place.KnownCode(codes[0]) {
+		return "", usageError{fmt.Errorf("unknown country %q, did you mean %s?", code, codes[0])}
+	}
+	return "", usageError{fmt.Errorf("unknown country %q (want an ISO 3166 alpha-2 code, or one of %s)", code, strings.Join(job.RegionCodes, ", "))}
+}
+
 func newJobListCmd(a *app) *cobra.Command {
 	var (
 		status  string
@@ -70,10 +82,11 @@ func newJobListCmd(a *app) *cobra.Command {
 			if status != "" && !job.Status(status).Valid() {
 				return usageError{fmt.Errorf("unknown status %q (want one of %s)", status, job.StatusNames())}
 			}
-			country = strings.ToUpper(strings.TrimSpace(country))
-			if country != "" && !job.ValidLocation(country) {
-				return usageError{fmt.Errorf("unknown country %q (want two letters, or one of %s)", country, strings.Join(job.RegionCodes, ", "))}
+			code, err := countryFlag(country)
+			if err != nil {
+				return err
 			}
+			country = code
 			ws, err := a.workspace()
 			if err != nil {
 				return err

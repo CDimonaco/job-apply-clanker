@@ -11,7 +11,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/cdimonaco/job-apply-clanker/internal/ats"
-	"github.com/cdimonaco/job-apply-clanker/internal/job"
 	"github.com/cdimonaco/job-apply-clanker/internal/place"
 	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
@@ -239,10 +238,11 @@ func newBoardScanCmd(a *app) *cobra.Command {
 			"discarded jobs included. Nothing is written. Exits 1 when a board failed, after listing the others.",
 		Args: args(0),
 		RunE: func(*cobra.Command, []string) error {
-			country = strings.ToUpper(strings.TrimSpace(country))
-			if country != "" && !job.ValidLocation(country) {
-				return usageError{fmt.Errorf("unknown country %q (want two letters, or one of %s)", country, strings.Join(job.RegionCodes, ", "))}
+			code, err := countryFlag(country)
+			if err != nil {
+				return err
 			}
+			country = code
 			ws, err := a.workspace()
 			if err != nil {
 				return err
