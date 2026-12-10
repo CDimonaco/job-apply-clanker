@@ -22,6 +22,7 @@ func TestParse(t *testing.T) {
 		{"Remote - Global", "[GLOBAL]", "[]"},
 		{"Home based - Worldwide", "[GLOBAL]", "[]"},
 		{"Home based - EMEA", "[EMEA]", "[]"},
+		{"Home Based - Americas; Home based - EMEA", "[AMER EMEA]", "[]"},
 		{"Home-based, Spain", "[ES]", "[]"},
 		{"Remote, Poland; Global", "[PL]", "[]"},
 		{"Bangalore, India", "[IN]", "[]"},
@@ -63,5 +64,58 @@ func TestISOTable(t *testing.T) {
 			t.Errorf("bad or repeated line %q", l)
 		}
 		seen[l[:2]] = true
+	}
+}
+
+func TestCovers(t *testing.T) {
+	tests := []struct {
+		location, country string
+		want              bool
+	}{
+		{"IT", "IT", true},
+		{"IT", "DE", false},
+		{"EMEA", "IT", true},
+		{"EU", "IT", true},
+		{"GLOBAL", "IT", true},
+		{"AMER", "IT", false},
+		{"EMEA", "US", false},
+		{"EU", "US", false},
+		{"AMER", "US", true},
+		{"AMER", "BR", true},
+		{"GLOBAL", "US", true},
+		{"EMEA", "CH", true},
+		{"EU", "CH", false},
+		{"EMEA", "GB", true},
+		{"EMEA", "ZA", true},
+		{"EMEA", "AE", true},
+		{"EMEA", "JP", false},
+		{"EMEA", "EMEA", true},
+		{"GLOBAL", "EMEA", true},
+		{"EU", "EMEA", false},
+		{"EMEA", "EU", false},
+		{"AMER", "AMER", true},
+	}
+	for _, tt := range tests {
+		if got := Covers(tt.location, tt.country); got != tt.want {
+			t.Errorf("Covers(%q, %q) = %v, want %v", tt.location, tt.country, got, tt.want)
+		}
+	}
+}
+
+func TestRegionMembersAreISO(t *testing.T) {
+	if len(regions["EU"]) != 27 {
+		t.Errorf("%d EU members, want 27", len(regions["EU"]))
+	}
+	for r, members := range regions {
+		for c := range members {
+			if !isoCodes[c] && c != "XK" {
+				t.Errorf("%s lists %q, not in the ISO table", r, c)
+			}
+		}
+	}
+	for c := range regions["EU"] {
+		if !regions["EMEA"][c] {
+			t.Errorf("EU member %s is not in EMEA", c)
+		}
 	}
 }

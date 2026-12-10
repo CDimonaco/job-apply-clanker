@@ -14,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/cdimonaco/job-apply-clanker/internal/job"
+	"github.com/cdimonaco/job-apply-clanker/internal/place"
 	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
 
@@ -88,7 +89,7 @@ func newJobListCmd(a *app) *cobra.Command {
 				}
 				if status != "" && j.Status != job.Status(status) ||
 					status == "" && j.Status == job.Discarded ||
-					country != "" && !slices.Contains(j.Locations, country) ||
+					country != "" && !slices.ContainsFunc(j.Locations, func(l string) bool { return place.Covers(l, country) }) ||
 					company != "" && !strings.EqualFold(j.Company, company) {
 					continue
 				}
@@ -113,7 +114,7 @@ func newJobListCmd(a *app) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&status, "status", "", "only jobs with this status ("+job.StatusNames()+")")
-	cmd.Flags().StringVar(&country, "country", "", "only jobs open to this country (two letters, or EU, EMEA, GLOBAL)")
+	cmd.Flags().StringVar(&country, "country", "", "only jobs open to this country (two letters, or EU, EMEA, AMER, GLOBAL; regions that hold the country count)")
 	cmd.Flags().StringVar(&company, "company", "", "only jobs at this company (case-insensitive)")
 	return cmd
 }

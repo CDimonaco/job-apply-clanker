@@ -12,6 +12,7 @@ import (
 
 	"github.com/cdimonaco/job-apply-clanker/internal/ats"
 	"github.com/cdimonaco/job-apply-clanker/internal/job"
+	"github.com/cdimonaco/job-apply-clanker/internal/place"
 	"github.com/cdimonaco/job-apply-clanker/internal/workspace"
 )
 
@@ -218,12 +219,11 @@ type scanOutput struct {
 	Boards   int           `json:"boards"`
 }
 
-// scanKeeps tells whether a posting is open to country: its places include
-// the country, the EU, EMEA or everywhere, or it has none. EU and EMEA are
-// kept for any country, the agent checks the membership.
+// scanKeeps tells whether a posting is open to country: one of its places
+// covers the country (see place.Covers), or it has none.
 func scanKeeps(locations []string, country string) bool {
 	return len(locations) == 0 || slices.ContainsFunc(locations, func(l string) bool {
-		return l == country || l == "EU" || l == "EMEA" || l == "GLOBAL"
+		return place.Covers(l, country)
 	})
 }
 
@@ -294,7 +294,7 @@ func newBoardScanCmd(a *app) *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&country, "country", "", "only postings open to this country (two letters; EU, EMEA, GLOBAL and unknown places are kept)")
+	cmd.Flags().StringVar(&country, "country", "", "only postings open to this country (two letters, or EU, EMEA, AMER, GLOBAL; postings in a region that holds the country and unknown places are kept)")
 	cmd.Flags().StringArrayVar(&only, "board", nil, "scan only this board id, such as ashby:elmwood (repeatable)")
 	return cmd
 }

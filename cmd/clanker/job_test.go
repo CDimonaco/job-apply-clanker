@@ -62,9 +62,11 @@ func TestJobList(t *testing.T) {
 		argv []string
 		want string
 	}{
-		{[]string{"--country", "IT"}, "[cobalt-data-senior-software-engineer-go-sdk-client-libraries elmworks-infrastructure-security-engineer]"},
+		{[]string{"--country", "IT"}, "[cobalt-data-senior-software-engineer-go-sdk-client-libraries elmwood-senior-software-engineer-ingest elmworks-infrastructure-security-engineer granite-labs-staff-software-engineer kestrel-backend-engineer lumen-product-engineer riverbyte-senior-application-security-engineer sable-software-engineer soren-co-developpeur-go-rust]"},
+		{[]string{"--country", "EMEA"}, "[kestrel-backend-engineer riverbyte-senior-application-security-engineer soren-co-developpeur-go-rust]"},
+		{[]string{"--country", "AMER"}, "[kestrel-backend-engineer soren-co-developpeur-go-rust]"},
 		{[]string{"--status", "REJECTED"}, "[cobalt-data-senior-software-engineer-go-sdk-client-libraries]"},
-		{[]string{"--country", "it", "--status", "NOT_APPLIED"}, "[elmworks-infrastructure-security-engineer]"},
+		{[]string{"--country", "it", "--status", "NOT_APPLIED"}, "[elmwood-senior-software-engineer-ingest elmworks-infrastructure-security-engineer granite-labs-staff-software-engineer sable-software-engineer soren-co-developpeur-go-rust]"},
 		{[]string{"--company", "tidewater"}, "[tidewater-senior-backend-engineer tidewater-senior-backend-engineer-2 tidewater-senior-backend-engineer-3]"},
 		{[]string{"--company", "tele"}, "[]"},
 	}

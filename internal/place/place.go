@@ -1,5 +1,5 @@
 // Package place maps country, region and city names to the location codes of
-// the job file: ISO 3166 alpha-2 codes plus EU, EMEA and GLOBAL.
+// the job file: ISO 3166 alpha-2 codes plus EU, EMEA, AMER and GLOBAL.
 package place
 
 import (
@@ -24,7 +24,7 @@ func buildNames() map[string][]string {
 		"bosnia": {"BA"}, "kosovo": {"XK"}, "czechia": {"CZ"}, "the netherlands": {"NL"}, "holland": {"NL"},
 		"uk": {"GB"}, "great britain": {"GB"}, "england": {"GB"}, "scotland": {"GB"}, "wales": {"GB"},
 		"northern ireland": {"GB"}, "republic of ireland": {"IE"},
-		"us": {"US"}, "usa": {"US"}, "u.s.": {"US"}, "u.s.a.": {"US"}, "united states of america": {"US"}, "america": {"US"},
+		"us": {"US"}, "usa": {"US"}, "u.s.": {"US"}, "u.s.a.": {"US"}, "united states of america": {"US"}, "america": {"US"}, "americas": {"AMER"}, "amer": {"AMER"},
 		"uae": {"AE"}, "russian federation": {"RU"}, "turkiye": {"TR"}, "türkiye": {"TR"}, "viet nam": {"VN"},
 		"korea": {"KR"}, "republic of korea": {"KR"},
 		"north america": {"US", "CA"}, "namer": {"US", "CA"},

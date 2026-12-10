@@ -32,7 +32,7 @@ var (
 	RemoteValues = []string{"remote", "hybrid", "onsite"}
 	PeriodValues = []string{"year", "month", "hour"}
 	ApplyStates  = []string{"requested", "drafting", "ready", "approved", "changes_requested", "submitted"}
-	RegionCodes  = []string{"EU", "EMEA", "GLOBAL"}
+	RegionCodes  = []string{"EU", "EMEA", "AMER", "GLOBAL"}
 )
 
 // Date is a calendar date written as YYYY-MM-DD.

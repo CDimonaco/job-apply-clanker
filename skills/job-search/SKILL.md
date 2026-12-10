@@ -27,7 +27,7 @@ You help one person find jobs. It can be a nurse, a cook, an electrician or a de
 | `clanker job add --from found.json --json` | save postings you read, from a JSON file (see "Saving") |
 | `clanker job list --status SUGGESTED --json` | jobs found and waiting for the person |
 | `clanker job list --status DISCARDED --json` | jobs the person refused (hidden from the normal list) |
-| `clanker job list --country IT --json` | the saved jobs of one country (two letters, or EU, EMEA, GLOBAL) |
+| `clanker job list --country IT --json` | the saved jobs of one country (two letters, or EU, EMEA, AMER, GLOBAL; regions that hold the country match) |
 | `clanker job show <id> --json` | one job with its text and its history |
 | `clanker job status <id> <STATUS> --note "..."` | accept (`NOT_APPLIED`) or refuse (`DISCARDED`) a job and record why |
 | `clanker job note <id> "..."` | add a note without changing the status |

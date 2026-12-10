@@ -94,7 +94,7 @@ func TestBoardScanCountry(t *testing.T) {
 		t.Errorf("IT keeps EMEA, Italy and unknown places: %v", got)
 	}
 	out = decodeScan(t, clankerATS(t, dir, host, "board", "scan", "--country", "US", "--json"))
-	if got := titles(out); !slices.Equal(got, []string{"Data Engineer", "Platform Engineer", "Support Engineer"}) {
+	if got := titles(out); !slices.Equal(got, []string{"Data Engineer", "Support Engineer"}) {
 		t.Errorf("US: %v", got)
 	}
 	if r := clankerATS(t, dir, host, "board", "scan", "--country", "Italy"); r.code != exitUsage {

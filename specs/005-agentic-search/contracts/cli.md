@@ -32,7 +32,7 @@ Unknown fields are invalid. For a supported ATS link only `url`, `status`, `note
 
 ## clanker job list
 
-`--country XX` (two letters, or EU, EMEA, GLOBAL) replaces `--italy`. `italy` leaves the JSON and the table, and the table has no IT column. `DISCARDED` jobs are hidden unless `--status DISCARDED`.
+`--country XX` (two letters, or EU, EMEA, AMER, GLOBAL; a job located in a region that holds the country matches) replaces `--italy`. `italy` leaves the JSON and the table, and the table has no IT column. `DISCARDED` jobs are hidden unless `--status DISCARDED`.
 
 ## clanker skill install
 
