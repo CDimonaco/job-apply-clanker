@@ -152,7 +152,7 @@ The person names a job, or asks which one to apply to. For suggestions, read `pr
   by: ""
 ```
 
-`by: profile` means the answer comes from `profile.md`, `cv` from the base CV, `agent` from facts in the base CV that you put into your own words, `person` from something the person told you in the conversation for this application (for example a salary figure for this job). If neither the base CV nor `profile.md` answers a question, leave `answer` empty and `by` empty. Never invent a fact, never guess, never use a placeholder in a required field.
+`by: profile` means the answer comes from `profile.md`, `cv` from the base CV, `agent` from facts in the base CV that you put into your own words, `person` from something the person told you in the conversation for this application (for example a salary figure for this job). If neither the base CV, `profile.md` nor the person answers a question, leave `answer` empty and `by` empty. Never invent a fact, never guess, never use a placeholder in a required field.
 
 ### Show and stop
 
