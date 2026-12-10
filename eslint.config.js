@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["internal/server/web/static/vendor/**"] },
+  { ignores: ["internal/server/web/static/lib/**"] },
   js.configs.recommended,
   {
     files: ["internal/server/web/static/js/**/*.js"],

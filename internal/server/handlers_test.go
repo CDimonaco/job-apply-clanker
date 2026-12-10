@@ -37,7 +37,7 @@ func TestPageListsJobsInCLIOrder(t *testing.T) {
 		t.Errorf("order: %v", ids)
 	}
 	body := rec.Body.String()
-	for _, want := range []string{"Cobalt Data", "Senior Software Engineer - Go SDK", "<dialog", "/static/js/main.js", "/static/vendor/system.css/system.css"} {
+	for _, want := range []string{"Cobalt Data", "Senior Software Engineer - Go SDK", "<dialog", "/static/js/main.js", "/static/lib/system.css/system.css"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page lacks %q", want)
 		}
@@ -136,7 +136,7 @@ func TestStaticFiles(t *testing.T) {
 			t.Errorf("%s: Cache-Control %q", path, rec.Header().Get("Cache-Control"))
 		}
 	}
-	for _, path := range []string{"/static/", "/static/js/", "/static/vendor/", "/static/nope.js", "/static/../server.go", "/static/%2e%2e/server.go"} {
+	for _, path := range []string{"/static/", "/static/js/", "/static/lib/", "/static/nope.js", "/static/../server.go", "/static/%2e%2e/server.go"} {
 		if rec := s.do(t, req{path: path}); rec.Code != http.StatusNotFound && rec.Code != http.StatusMovedPermanently {
 			t.Errorf("%s: status %d", path, rec.Code)
 		}
@@ -145,7 +145,7 @@ func TestStaticFiles(t *testing.T) {
 
 func TestVendoredCSSResolves(t *testing.T) {
 	s := newServer(t, seeded(t))
-	rec := s.do(t, req{path: "/static/vendor/system.css/system.css"})
+	rec := s.do(t, req{path: "/static/lib/system.css/system.css"})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d", rec.Code)
 	}
@@ -158,7 +158,7 @@ func TestVendoredCSSResolves(t *testing.T) {
 		if strings.HasPrefix(u, "data:") {
 			continue
 		}
-		if r := s.do(t, req{path: "/static/vendor/system.css/" + u}); r.Code != http.StatusOK {
+		if r := s.do(t, req{path: "/static/lib/system.css/" + u}); r.Code != http.StatusOK {
 			t.Errorf("url(%s): status %d", u, r.Code)
 		}
 	}
