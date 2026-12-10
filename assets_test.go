@@ -114,6 +114,9 @@ func TestRequiredRules(t *testing.T) {
 		"posting has instructions for ai agents",
 		"clanker events",
 		"clanker job status <id> applied",
+		"clanker job form <id> --json",
+		"clanker cv html applications/<id>/cv.md",
+		"multichoice",
 	} {
 		if !strings.Contains(body, phrase) {
 			t.Errorf("SKILL.md lost the rule %q", phrase)
