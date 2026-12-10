@@ -13,21 +13,45 @@ func TestResolveVersion(t *testing.T) {
 			{Key: "vcs.time", Value: "2026-12-01T10:00:00Z"},
 		},
 	}
+	dirty := &debug.BuildInfo{
+		Main:     bi.Main,
+		Settings: append([]debug.BuildSetting{{Key: "vcs.modified", Value: "true"}}, bi.Settings...),
+	}
 	tests := []struct {
 		name                  string
 		version, commit, date string
 		bi                    *debug.BuildInfo
 		want                  versionInfo
 	}{
-		{"release values win", "v1.0.0", "def456", "2026-12-02", bi, versionInfo{"v1.0.0", "def456", "2026-12-02"}},
-		{"go install falls back to build info", "", "", "", bi, versionInfo{"v0.2.0", "abc123", "2026-12-01T10:00:00Z"}},
-		{"nothing known", "", "", "", nil, versionInfo{"unknown", "unknown", "unknown"}},
-		{"empty build info", "", "", "", &debug.BuildInfo{}, versionInfo{"unknown", "unknown", "unknown"}},
+		{"release values win", "v1.0.0", "def456", "2026-12-02", bi, versionInfo{"v1.0.0", "def456", "2026-12-02", false}},
+		{"go install falls back to build info", "", "", "", bi, versionInfo{"v0.2.0", "abc123", "2026-12-01T10:00:00Z", true}},
+		{"dirty build info marks the commit", "", "", "", dirty, versionInfo{"v0.2.0", "abc123-dirty", "2026-12-01T10:00:00Z", true}},
+		{"release commit is not marked dirty", "v1.0.0", "def456", "2026-12-02", dirty, versionInfo{"v1.0.0", "def456", "2026-12-02", false}},
+		{"nothing known", "", "", "", nil, versionInfo{"unknown", "unknown", "unknown", false}},
+		{"empty build info", "", "", "", &debug.BuildInfo{}, versionInfo{"unknown", "unknown", "unknown", false}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := resolveVersion(tt.version, tt.commit, tt.date, tt.bi); got != tt.want {
 				t.Errorf("got %+v, want %+v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestVersionText(t *testing.T) {
+	tests := []struct {
+		name string
+		v    versionInfo
+		want string
+	}{
+		{"release", versionInfo{"v1.0.0", "def456", "2026-12-02", false}, "clanker v1.0.0 (commit def456, built 2026-12-02)\n"},
+		{"build info", versionInfo{"v0.2.0", "abc123", "2026-12-01T10:00:00Z", true}, "clanker v0.2.0 (commit abc123, committed 2026-12-01T10:00:00Z)\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := versionText(tt.v); got != tt.want {
+				t.Errorf("got %q, want %q", got, tt.want)
 			}
 		})
 	}
