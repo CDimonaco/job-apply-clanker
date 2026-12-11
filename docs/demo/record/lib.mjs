@@ -119,9 +119,6 @@ export class Browser {
       const dot = document.createElement("div");
       dot.style.cssText = "position:fixed;z-index:2147483647;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(235,70,40,.5);border:2px solid #fff;box-shadow:0 0 0 1px #000;pointer-events:none;display:none;transition:transform .12s";
       document.addEventListener("DOMContentLoaded", () => document.documentElement.appendChild(dot));
-      const css = document.createElement("style");
-      css.textContent = "#jobs-table td:nth-child(2) { max-width: 26rem !important; }";
-      document.addEventListener("DOMContentLoaded", () => document.head.appendChild(css));
       addEventListener("mousemove", (e) => { dot.style.display = "block"; dot.style.left = e.clientX + "px"; dot.style.top = e.clientY + "px"; }, true);
       addEventListener("mousedown", () => (dot.style.transform = "scale(.6)"), true);
       addEventListener("mouseup", () => (dot.style.transform = ""), true);

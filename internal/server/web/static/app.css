@@ -49,7 +49,13 @@ body {
   text-align: left;
 }
 
-#jobs-table td:nth-child(2),
+#jobs-table td:nth-child(2) {
+  max-width: 26rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #jobs-table td:nth-child(3),
 #jobs-table td:nth-child(4) {
   max-width: 16rem;
