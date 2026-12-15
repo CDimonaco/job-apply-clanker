@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MAX_FEEDBACK, checkFeedback, countProblems, problem } from "../static/js/review-rules.js";
+import {
+  MAX_FEEDBACK,
+  checkFeedback,
+  countProblems,
+  patchState,
+  problem,
+} from "../static/js/review-rules.js";
 
 const yesNo = ["Yes", "No"];
 const q = (fields) => ({
@@ -93,4 +99,16 @@ test("feedback keeps its newlines and counts characters, not code units", () => 
   assert.equal(checkFeedback("one\ntwo").feedback, "one\ntwo");
   assert.equal(checkFeedback("😀".repeat(MAX_FEEDBACK)).error, "");
   assert.notEqual(checkFeedback("😀".repeat(MAX_FEEDBACK + 1)).error, "");
+});
+
+test("patchState reads the application state of a row", () => {
+  assert.equal(
+    patchState(
+      '<tr id="job-a" data-id="a" data-status="SUGGESTED" data-apply="ready" data-search="x">',
+    ),
+    "ready",
+  );
+  assert.equal(patchState('<tr id="job-a" data-apply="">'), "");
+  assert.equal(patchState('<tr id="job-a">'), "");
+  assert.equal(patchState(""), "");
 });

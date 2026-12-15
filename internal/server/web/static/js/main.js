@@ -3,6 +3,7 @@ import { initCV } from "./cv.js";
 import { initFilters } from "./filters.js";
 import { initJob } from "./job.js";
 import { initReview } from "./review.js";
+import { patchState } from "./review-rules.js";
 import { initStatus } from "./status.js";
 import { startLive } from "./live.js";
 import { applyPatch, resyncRows, upsertRow } from "./rows.js";
@@ -45,10 +46,7 @@ function jobPage() {
 // the patch that follows the person's own decision, or a page load, carries the same state.
 function changedState(op) {
   if (op.op === "remove") return true;
-  const template = document.createElement("template");
-  template.innerHTML = op.html;
-  const state = template.content.querySelector("tr")?.dataset.apply ?? "";
-  return state !== document.getElementById("review").dataset.state;
+  return patchState(op.html) !== document.getElementById("review").dataset.state;
 }
 
 function reviewPage() {

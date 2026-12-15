@@ -40,3 +40,8 @@ export function checkFeedback(text) {
   }
   return { feedback, length, error: "" };
 }
+
+// patchState reads the application state out of the row html of a live patch, "" when the row has none.
+export function patchState(html) {
+  return /\sdata-apply="([^"]*)"/.exec(html)?.[1] ?? "";
+}

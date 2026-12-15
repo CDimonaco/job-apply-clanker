@@ -294,6 +294,7 @@ func TestCVUploadGuards(t *testing.T) {
 	for name, r := range map[string]req{
 		"no origin":      {method: http.MethodPost, path: "/cv", body: body, contentType: ct, noOrigin: true},
 		"foreign origin": {method: http.MethodPost, path: "/cv", body: body, contentType: ct, origin: "http://evil.test"},
+		"null origin":    {method: http.MethodPost, path: "/cv", body: body, contentType: ct, origin: "null"},
 		"no session":     {method: http.MethodPost, path: "/cv", body: body, contentType: ct, noCookie: true},
 	} {
 		if rec := s.do(t, r); rec.Code != http.StatusForbidden && rec.Code != http.StatusUnauthorized {
