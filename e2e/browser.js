@@ -150,8 +150,8 @@ async function openPage(port, target, shots) {
       })()`);
     },
     // click sends real mouse events to the middle of the element. Right after a scroll Chrome may still route
-    // the press to what was there before, the CV iframe in its own process included: a press the page never
-    // saw is released and tried again, one that landed on another element is an error.
+    // the press or the release to what was there before, the CV iframe in its own process included. When no
+    // click event fired the page did nothing, so it is safe to try again; one on another element is an error.
     async click(selector) {
       // Chrome holds back the input of a tab in the background.
       await send("Page.bringToFront");
@@ -159,28 +159,20 @@ async function openPage(port, target, shots) {
       for (let i = 0; i < 50; i++) {
         const at = await page.point(selector);
         await page.ev(`(() => {
-          window.e2ePress = "";
-          document.addEventListener("mousedown", (event) => {
+          window.e2eClick = "none";
+          document.addEventListener("click", (event) => {
             const hit = event.target.closest(${target}) === document.querySelector(${target});
-            window.e2ePress = hit ? "hit" : event.target.outerHTML.slice(0, 120);
+            window.e2eClick = hit ? "hit" : event.target.outerHTML.slice(0, 120);
           }, { capture: true, once: true });
         })()`);
         await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
-        await send("Input.dispatchMouseEvent", {
-          type: "mousePressed",
-          ...at,
-          button: "left",
-          clickCount: 1,
-        });
-        const press = await page.ev("window.e2ePress");
-        await send("Input.dispatchMouseEvent", {
-          type: "mouseReleased",
-          ...at,
-          button: "left",
-          clickCount: 1,
-        });
-        if (press === "hit") return;
-        if (press) throw new Error(`the click on ${selector} landed on ${press}`);
+        for (const type of ["mousePressed", "mouseReleased"]) {
+          await send("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
+        }
+        // A click that opened another page took the variable, or the whole context, with it.
+        const result = await page.ev("window.e2eClick ?? 'hit'").catch(() => "hit");
+        if (result === "hit") return;
+        if (result !== "none") throw new Error(`the click on ${selector} landed on ${result}`);
         await sleep(20);
       }
       throw new Error(`the click on ${selector} never reached the page`);
