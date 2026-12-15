@@ -1,6 +1,8 @@
 BIN := bin/clanker
+# The browser the e2e tests drive, the same one here and in CI.
+CHROME_VERSION := 159.0.8154.59
 
-.PHONY: lint fmt test build snapshot evals
+.PHONY: lint fmt test e2e build snapshot evals
 
 node_modules: package-lock.json
 	@command -v npm >/dev/null 2>&1 || { echo "Node is required for the frontend checks"; exit 1; }
@@ -18,6 +20,11 @@ fmt: node_modules
 test: node_modules
 	go test -race ./...
 	npm test
+
+# Drives the built binary in a real headless Chrome. Set E2E_SHOTS to a folder to keep screenshots.
+e2e: node_modules build
+	chrome="$$(npx browsers install chrome@$(CHROME_VERSION) --path e2e/.chrome --format '{{path}}')" && \
+		CHROME="$$chrome" npm run e2e
 
 build:
 	CGO_ENABLED=0 go build -o $(BIN) ./cmd/clanker

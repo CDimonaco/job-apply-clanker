@@ -3,3 +3,5 @@
 node_modules/
 /.claude/worktrees/
 /evals/results/
+/e2e/.chrome/
+/e2e/shots/

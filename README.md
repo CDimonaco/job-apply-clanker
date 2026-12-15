@@ -115,6 +115,7 @@ The CV page (`/cv`, the CV link in the list) uploads your base CV: a `.md` file 
 
 ```sh
 make lint test build    # same targets CI runs on Linux and macOS; lint and test also run the frontend checks, which need Node (see .node-version)
+make e2e                # drives the built binary in a pinned headless Chrome, downloaded on the first run; CI runs it on Linux
 make evals              # agent evals with Claude Code: costs money, never run in CI (CASE=<name>, RUNS=<n>)
 make snapshot           # local release build with goreleaser
 ```

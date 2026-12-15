@@ -1,3 +1,4 @@
 internal/server/web/static/lib/
 node_modules/
 specs/
+e2e/.chrome/
