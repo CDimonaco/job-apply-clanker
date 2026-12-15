@@ -94,6 +94,14 @@ describe("applying from the UI", () => {
       return right > cell.right || bottom > cell.bottom;
     })()`);
     assert.equal(cut, false, "the label is cut off");
+    const wrapped = await page.ev(`(() => {
+      const [status, updated] = [...document.querySelectorAll(${JSON.stringify(row(id, "td"))})].slice(-2);
+      const [select, button] = status.children;
+      const text = document.createRange();
+      text.selectNodeContents(updated);
+      return button.getBoundingClientRect().top >= select.getBoundingClientRect().bottom || text.getClientRects().length > 1;
+    })()`);
+    assert.equal(wrapped, false, "the button or the date wraps");
     noProblems(page);
   });
 
