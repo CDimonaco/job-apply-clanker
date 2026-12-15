@@ -77,6 +77,26 @@ describe("applying from the UI", () => {
     noProblems(page);
   });
 
+  it("shows the whole application label next to a long title", async () => {
+    const id = ws.addJob({
+      company: "Cobalt Data",
+      title: "Senior Staff Platform Engineer, Payments and Billing Infrastructure",
+    });
+    await page.goto(ui.base);
+    await page.click(row(id, "button.apply"));
+    await page.click("#apply-confirm");
+    await dialogClosed();
+    await waitText(row(id, ".label.apply"), "waiting for the agent");
+    const cut = await page.ev(`(() => {
+      const label = document.querySelector(${JSON.stringify(row(id, ".label.apply"))});
+      const cell = label.closest("td").getBoundingClientRect();
+      const { right, bottom } = label.getBoundingClientRect();
+      return right > cell.right || bottom > cell.bottom;
+    })()`);
+    assert.equal(cut, false, "the label is cut off");
+    noProblems(page);
+  });
+
   it("accepts a suggested job when applying to it from its page", async () => {
     const id = newJob("SUGGESTED");
     await page.goto(`${ui.base}/jobs/${id}`);
