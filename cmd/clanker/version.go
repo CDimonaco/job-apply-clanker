@@ -3,12 +3,15 @@ package main
 import (
 	"fmt"
 	"io"
+	"regexp"
 	"runtime/debug"
+	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
 
-// Set by goreleaser through -ldflags -X.
+// Set by goreleaser and make build through -ldflags -X.
 var (
 	version string
 	commit  string
@@ -24,8 +27,12 @@ type versionInfo struct {
 	DateIsCommit bool `json:"-"`
 }
 
+// pseudoVersion matches the commit time and hash that end a Go pseudo-version.
+var pseudoVersion = regexp.MustCompile(`[-.](\d{14})-([0-9a-f]{12})(?:\+.*)?$`)
+
 // resolveVersion prefers the release values and falls back to what the Go
-// toolchain records in the binary, which is all a go install build has.
+// toolchain records in the binary. A go install build has no vcs settings: an
+// untagged one still names its commit in the pseudo-version, a tagged one does not.
 func resolveVersion(version, commit, date string, bi *debug.BuildInfo) versionInfo {
 	v := versionInfo{Version: version, Commit: commit, Date: date}
 	if bi != nil {
@@ -41,6 +48,12 @@ func resolveVersion(version, commit, date string, bi *debug.BuildInfo) versionIn
 				v.DateIsCommit = true
 			}
 		}
+		if m := pseudoVersion.FindStringSubmatch(bi.Main.Version); m != nil && v.Commit == "" && v.Date == "" {
+			v.Commit = m[2]
+			if at, err := time.Parse("20060102150405", m[1]); err == nil {
+				v.Date, v.DateIsCommit = at.Format(time.RFC3339), true
+			}
+		}
 	}
 	for _, f := range []*string{&v.Version, &v.Commit, &v.Date} {
 		if *f == "" {
@@ -51,11 +64,21 @@ func resolveVersion(version, commit, date string, bi *debug.BuildInfo) versionIn
 }
 
 func versionText(v versionInfo) string {
-	when := "built"
-	if v.DateIsCommit {
-		when = "committed"
+	var known []string
+	if v.Commit != "unknown" {
+		known = append(known, "commit "+v.Commit)
 	}
-	return fmt.Sprintf("clanker %s (commit %s, %s %s)\n", v.Version, v.Commit, when, v.Date)
+	if v.Date != "unknown" {
+		when := "built"
+		if v.DateIsCommit {
+			when = "committed"
+		}
+		known = append(known, when+" "+v.Date)
+	}
+	if len(known) == 0 {
+		return fmt.Sprintf("clanker %s\n", v.Version)
+	}
+	return fmt.Sprintf("clanker %s (%s)\n", v.Version, strings.Join(known, ", "))
 }
 
 func newVersionCmd(a *app) *cobra.Command {

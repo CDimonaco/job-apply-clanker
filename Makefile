@@ -1,4 +1,8 @@
 BIN := bin/clanker
+# Read from git here: in a worktree inside the main checkout Go stamps the commit of the main checkout.
+VERSION = $(shell git describe --tags --always --dirty 2>/dev/null)
+COMMIT = $(shell git rev-parse --short HEAD 2>/dev/null)
+DATE = $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 # The browser the e2e tests drive, the same one here and in CI.
 CHROME_VERSION := 159.0.8154.59
 
@@ -27,7 +31,7 @@ e2e: node_modules build
 		CHROME="$$chrome" npm run e2e
 
 build:
-	CGO_ENABLED=0 go build -o $(BIN) ./cmd/clanker
+	CGO_ENABLED=0 go build -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)" -o $(BIN) ./cmd/clanker
 
 snapshot:
 	goreleaser release --snapshot --clean
