@@ -447,7 +447,7 @@ func (s *Server) handleDecision(w http.ResponseWriter, r *http.Request) {
 
 	_, err := s.ws.UpdateJobEmit(id, func(j *job.Job) (*workspace.Event, error) {
 		if err := job.SetApplyStateByPerson(j, to, feedback); err != nil {
-			return nil, httpError{http.StatusConflict, err.Error()}
+			return nil, httpError{http.StatusConflict, notReadyMessage(j)}
 		}
 		data, err := s.appFile(id, "answers.yaml", maxTextFile)
 		if errors.Is(err, fs.ErrNotExist) {
@@ -524,4 +524,12 @@ func (s *Server) handleDecision(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{"state": to})
 	}
+}
+
+// notReadyMessage says in the person's words why a decision cannot be taken now.
+func notReadyMessage(j *job.Job) string {
+	if j.Apply == nil || j.Apply.State == "" {
+		return "No application has been prepared for this job yet. Reload the page."
+	}
+	return fmt.Sprintf("This application is no longer ready for review (it is %s). Reload the page to see where it stands.", strings.ReplaceAll(j.Apply.State, "_", " "))
 }

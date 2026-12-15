@@ -202,6 +202,14 @@ func TestReviewPageNotReady(t *testing.T) {
 			if !strings.Contains(body, `class="questions" disabled`) {
 				t.Error("inputs are not disabled")
 			}
+			for _, bad := range []string{"to fix", "ready for approval", `question missing`, `invalid"`} {
+				if strings.Contains(body, bad) {
+					t.Errorf("a read-only page shows %q", bad)
+				}
+			}
+			if !strings.Contains(body, `data-state="`+tt.state+`"`) {
+				t.Error("the page does not carry its state for the stale check")
+			}
 		})
 	}
 }
@@ -526,9 +534,9 @@ func TestDecisionRefusals(t *testing.T) {
 		want    int
 		message string
 	}{
-		{"not ready", "drafting", nil, func(v string) any { return map[string]any{"decision": "approve", "version": v, "answers": full} }, 409, "the application is drafting, it cannot move to approved"},
-		{"already approved", "approved", nil, func(v string) any { return map[string]any{"decision": "changes", "version": v, "feedback": "x"} }, 409, "approved"},
-		{"no application", "", nil, func(v string) any { return map[string]any{"decision": "approve", "version": v} }, 409, "has not been started"},
+		{"not ready", "drafting", nil, func(v string) any { return map[string]any{"decision": "approve", "version": v, "answers": full} }, 409, "no longer ready for review (it is drafting)"},
+		{"already approved", "approved", nil, func(v string) any { return map[string]any{"decision": "changes", "version": v, "feedback": "x"} }, 409, "(it is approved)"},
+		{"no application", "", nil, func(v string) any { return map[string]any{"decision": "approve", "version": v} }, 409, "No application has been prepared"},
 		{"version mismatch", "ready", nil, func(string) any { return map[string]any{"decision": "approve", "version": "abc", "answers": full} }, 409, "Reload to see the new version"},
 		{"unknown question", "ready", nil, func(v string) any {
 			return map[string]any{"decision": "approve", "version": v, "answers": map[string]any{"q2": "x", "q99": "y"}}
