@@ -122,7 +122,7 @@ export const scenes = {
       await br.click("#status-NOT_APPLIED", 600);
       await br.click("#status-SUGGESTED", 1800);
       await br.click("#clear-filters", 600);
-      cap("Fuzzy search: a typo still finds Tidewater");
+      cap("Fuzzy search: a few letters in order find Tidewater");
       await br.click("#search");
       await br.focusType("#search", "tidwtr", { delay: 150 });
       await sleep(2200);

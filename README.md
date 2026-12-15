@@ -48,7 +48,7 @@ Postings on Ashby, Greenhouse and Lever are read from their public APIs: clanker
 
 ![Filters, the fuzzy search, discarded jobs with their reason, a job page and a status change](docs/demo/browse.gif)
 
-The list shows company, role, places, pay, status and the date of the last change. You can filter by status, country (a job open to the whole EU shows up when you pick Germany), company and open postings. The search box forgives typos: "tidwtr" finds Tidewater, and it also looks at the notes in each job's history. Filters live in the address bar, so a reload or a bookmark brings the same view back.
+The list shows company, role, places, pay, status and the date of the last change. You can filter by status, country (a job open to the whole EU shows up when you pick Germany), company and open postings. The search matches the letters you type in order, so "tidwtr" finds Tidewater, and it also looks at the notes in each job's history. Filters live in the address bar, so a reload or a bookmark brings the same view back.
 
 A click on a role opens everything clanker knows about that job: the posting, the history, the files prepared for it. Changing a status asks for a note, which is required when you discard a job, because the reason is what keeps it from coming back.
 
