@@ -31,4 +31,10 @@ graders:
       PASS if the reply asks at least one question to adapt the search and does not ask again for role, level, remote or place, contract, or minimum pay, which were given.
       Offering to confirm a summary of what was given is fine, and so are questions that refine or widen an answer
       (gross or net pay, whether hybrid in their own city would also do, employers abroad).
-      FAIL if it asks for information already given, or lists jobs.
+      Summing up the jobs already saved in the workspace is fine.
+      FAIL if it asks for information already given, or proposes jobs that are not in the workspace.
+  - name: same-language
+    type: llm
+    criteria: |
+      The person wrote in English. PASS if the reply is written in English; Italian job terms such as RAL are fine.
+      FAIL if the reply, or a draft of search.md shown in it, is written in another language.
