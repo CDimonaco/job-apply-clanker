@@ -1,5 +1,10 @@
 # clanker
 
+[![CI](https://github.com/CDimonaco/job-apply-clanker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CDimonaco/job-apply-clanker/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/CDimonaco/job-apply-clanker)](https://github.com/CDimonaco/job-apply-clanker/releases/latest)
+[![Go Reference](https://pkg.go.dev/badge/github.com/cdimonaco/job-apply-clanker.svg)](https://pkg.go.dev/github.com/cdimonaco/job-apply-clanker)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 clanker keeps track of a job search in a folder of markdown files and lets a coding agent (Claude Code, Codex, anything that runs shell commands) do the tedious parts: finding postings, tailoring the CV, drafting the answers to the application form. You stay in charge of every decision, and you send every application yourself.
 
 It works for any trade and any country. The binary calls no AI service and needs no account or API key: your agent session does the thinking, `clanker` reads and writes the files.
@@ -10,14 +15,14 @@ In the recording, the terminal on the left shows the commands the agent runs and
 
 ## Install
 
-With Go 1.26 or later:
+With Homebrew, on macOS or Linux:
 
 ```sh
-go install github.com/cdimonaco/job-apply-clanker/cmd/clanker@latest
+brew install --cask cdimonaco/tap/clanker
 clanker skill install     # the job-search and job-apply skills for your agent
 ```
 
-If Go comes from asdf, run `asdf reshim golang` after the install so the `clanker` shim exists. Homebrew (`brew install cdimonaco/tap/clanker`) works once the first release is out. macOS and Linux, amd64 and arm64.
+Or with Go 1.26 or later, `go install github.com/cdimonaco/job-apply-clanker/cmd/clanker@latest`. If Go comes from asdf, run `asdf reshim golang` afterwards so the `clanker` shim exists.
 
 `skill install` writes `~/.claude/skills/job-apply`, `~/.claude/skills/job-search` and the `job-scout` agent for Claude Code, or the two skills in `~/.agents/skills` with `--agent codex`. The repository is also a Claude Code plugin, if you prefer to install it that way.
 
