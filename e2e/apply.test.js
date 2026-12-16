@@ -105,6 +105,25 @@ describe("applying from the UI", () => {
     noProblems(page);
   });
 
+  it("keeps the list inside the window when a discarded job has a long reason", async () => {
+    const id = ws.addJob({
+      company: "Cobalt Data",
+      title: "Engineering Manager, Ingest",
+      extra: { pay: "$140,000 - $180,000 per year" },
+    });
+    const reason =
+      "Management track, not what I am looking for, and the team sits in another time zone";
+    ws.run("job", "status", id, "DISCARDED", "--note", reason);
+    await page.goto(`${ui.base}/?discarded=1`);
+    assert.equal(await page.text(row(id, ".reason")), `Discarded: ${reason}`);
+    const over = await page.ev(`(() => {
+      const table = document.getElementById("jobs-table");
+      return table.getBoundingClientRect().right - table.parentElement.getBoundingClientRect().right;
+    })()`);
+    assert.ok(over <= 0, `the table is ${over}px wider than its window`);
+    noProblems(page);
+  });
+
   it("accepts a suggested job when applying to it from its page", async () => {
     const id = newJob("SUGGESTED");
     await page.goto(`${ui.base}/jobs/${id}`);
