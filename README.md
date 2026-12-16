@@ -149,3 +149,7 @@ make snapshot           # a local release build with goreleaser
 ```
 
 The GIFs in this file are recorded by `docs/demo/record/` from a made-up workspace; see its README to record them again after a UI change. The project rules are in [.specify/memory/constitution.md](.specify/memory/constitution.md).
+
+## License
+
+[MIT](LICENSE). The bundled system.css has its own [license](internal/server/web/static/lib/system.css/LICENSE).
